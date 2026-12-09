@@ -1,19 +1,20 @@
-# Mythbound: Arena v0.2.0 — Awakening update
+# Mythbound: Arena v0.3.0 — Regional Guardians
 
-## Gameplay
-135 creature forms (41 families including Neutral), 12 fourth-stage branch forms in six families, 20 trainers, 6 regions, 48 equipment items, 30 consumables, 28 named status mechanics (some are related variants), 16 distinct encounters with 48 choices, 75 record/collection-based milestones. All previous content IDs remain stable. Awakening requires stage three, day 6+, ten permanent stat points and the appropriate Sun/Moon stone. Standard evolution stones cannot unlock apex forms. New consumable and encounter actions validate availability before mutation. Sandbox discoveries and completed runs no longer advance normal progression. Older records do not gain missing region metadata retroactively.
+## Content and game rules
+135 creature forms, 41 families, 12 stage-four branching forms, 20 trainers, 6 regions, 48 equipment items, 30 consumables, 28 named status mechanics, 16 encounters / 48 choices, 75 record-based milestones. Existing IDs and save schema remain unchanged.
+- Six unique boss mechanics run every 5 seconds while the boss is alive. Classic-style modes face their region boss every fifth day; Boss Rush rotates the six guardians. Winning awards 5 gold and a random equipment item, once at settlement.
+- 30 data-driven synergies qualify from active abilities, roles, position, equipment, trainers and selected elements. Only actual effects fired in battle are recorded as discovered after settlement. Sandbox does not advance permanent discovery records. The grimoire shows requirements, active eligibility and discoveries. Old saves without the new optional arrays are supported.
+- The UI displays boss previews, battle boss portraits, regional scenes, a synergy preview and result report. Battle initial HP and attack come from the engine (including opening synergy effects). A bounded Canvas overlay draws elemental particles and short projectiles, separate from deterministic simulation, and respects reduced motion. Idle/hit motion and six regional synthesized melodies plus a boss motif are local.
 
-## Implementation
-Rules in engine.mjs, UI and IndexedDB in game.mjs, original vector art in art.mjs. Added statuses to combat playback with expiry and inspection; summons are displayed. Equipment descriptions explain effects. AI equipment selection is role-aware and spends remaining gold; late scaling reduced. Stage-four art has branch-specific ornaments; underlying silhouettes still shared. All runtime files are local, no accounts, backend or API.
+## Artwork provenance
+All visuals generated from original authored SVG paths in art.mjs. Each of 41 families has an additional individually authored motif; each of 135 creature forms has a distinct SVG result. Six environments and six boss portraits use separate authored scene/silhouette paths. Still stylized procedural illustrations using shared base anatomy, not 135 individually painted pixel-art assets. No external art or audio. No physical device or artistic approval claimed.
 
 ## Verification
-Previous v0.1 CI run 48396950342 passed Node tests/build and three Chromium viewports, failed WebKit offline reload under emulated network loss. v0.2 changes worker navigation to canonical cached index, requires actual controller before readiness, and tests with the HTTP origin disconnected and a failed uncached request, including an offline new run and recovery. Initial v0.2 engine execution: 1,000 bounded simulations, 50 deterministic repeats, 48 encounter choices, all original IDs retained; 464 player-side wins in symmetric AI sample, longest 40.25 seconds. CI and physical iPhone validation are separate, not implied.
+v0.2 run 48399862741 passed production build and Chromium/WebKit disconnected-origin offline run and recovery on 390x844, 320x667 and 1024x768. Deployment failed because the GitHub integration could not create a Pages site. The owner must enable GitHub Actions as Pages source in repository settings; no permissions bypass.
+v0.3 engine checks include all six boss pulses, 30 synergy eligibility/activation fixtures, 135 unique SVG strings and 1,000 mixed battles. CI status must be checked separately; no physical iPhone testing or measured real-device FPS.
 
-## Install
-After Pages deployment: Safari → Share → Add to Home Screen. Launch online, Install offline → verify cache. Export regular JSON backups because iOS may evict storage. Service worker v0.2.0 activates an update only on user request when an older worker controls the game.
+## Build and install
+Node 22: npm ci, npm run check, npm test, npm run build. Production dist has all local assets; browser smoke uses Playwright on Ubuntu 24.04. Open deployed site in Safari → Share → Add to Home Screen → launch online → Install offline → confirm cache. Export backups because iOS may evict local data. User-controlled worker update preserves IndexedDB.
 
 ## Remaining limitations
-Not the complete requested specification: 100 equipment / 50 consumables / 50 encounters not reached; no separate global trinket system, full trigger engine, regional bosses and unique full art/music tracks, interactive tutorial, multiple profiles/run slots, historical-team matchmaking, complete synergy database, controller support, fully distinct pixel art, Canvas/WebGL/TypeScript/Vite or measured real-phone FPS. Several modes share core rules. Some related status labels overlap (curse/vulnerability, reflect/thorns). Milestones are threshold-based, not a separate unlock/cosmetic economy. No physical iPhone testing.
-
-## Build
-Node 22: npm ci, npm run check, npm test, npm run build. Output dist. CI installs pinned Playwright on Ubuntu 24.04 and runs Chromium/WebKit smoke tests. Source has no third-party runtime dependencies. See README.
+100 equipment / 50 consumables / 50 encounters not reached; no separate global trinket or set bonus system, exhaustive trigger engine, historical-team matchmaking, interactive tutorial, multiple profiles/run slots, complete controller support, full bespoke pixel art or soundtracks, TypeScript/Phaser/Vite, measured mobile FPS or physical iPhone tests. Regional music is short procedural motifs, and boss portraits are stylized original vector art. Synergies are implemented rules rather than an unrestricted emergent combination engine. Several modes share core rules. Pages enablement remains blocked by integration permissions.
