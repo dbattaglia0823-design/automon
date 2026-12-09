@@ -2,7 +2,7 @@
 
 A mobile-first, offline creature-collecting auto-battler built in the selected AutoMon repository.
 
-**Version:** 0.3.1 (Regional Guardians update; not the full one-prompt specification).
+**Version:** 0.3.2 (Regional Guardians update; not the full one-prompt specification).
 
 - [Implementation, architecture, testing and limitations](docs/INDEX.md)
 - [GitHub Actions](../../actions)
