@@ -126,3 +126,35 @@ dialog{max-height:calc(100dvh - 24px);padding:10px}dialog .bigart{height:90px}di
 @media(max-height:740px){.mode-tile{min-height:0;gap:3px}.mode-emblem{width:27px;height:27px}.trainer-tile{max-height:152px}.trainer-art{max-width:70px}.region-scene{height:53px}.setup-heading .muted{font-size:.71rem}.setup-shell{gap:6px}.hero svg{width:56px;height:56px}.hero{padding:4px}.home{gap:6px}.home .menu{gap:5px}.team-panel .arena .slot{min-height:78px}.team-panel .arena .slot svg{height:38px}.bench .slot{min-height:52px}.bench .slot svg{height:24px}}
 @media(max-width:360px){.shell{padding-left:6px;padding-right:6px}.setup-shell{padding-left:8px;padding-right:8px}.trainer-tile{min-height:0;max-height:148px}.trainer-art{max-width:64px}.trainer-tile b{font-size:.85rem}.trainer-perk{font-size:.65rem}.mode-tile b{font-size:.84rem}.mode-tile .tile-desc{font-size:.66rem}.region-copy .tile-desc{font-size:.65rem}.bench .stats{font-size:.48rem}.team-tools .muted{font-size:.69rem}.shopgrid .offer button{font-size:.68rem}}
 .large .setup-shell{padding-bottom:130px}.large .trainer-tile{max-height:none;min-height:160px;aspect-ratio:auto}
+
+/* v0.3.4: rarity, metadata and pointer-only formation movement */
+.slot.creature-card{border:1px solid var(--rare);background:linear-gradient(155deg,color-mix(in srgb,var(--rare) 16%,#20293a),#101722);box-shadow:inset 0 0 10px color-mix(in srgb,var(--rare) 12%,transparent);padding-top:16px}
+.slot.creature-card .name{color:var(--rare);font-weight:750}.slot.creature-card .name.shiny{color:#fff1ac}
+.slot.creature-card>.creature-badges{position:absolute;top:3px;left:3px;display:flex;align-items:center;gap:2px;z-index:1;pointer-events:none}
+.creature-badges{display:inline-flex;align-items:center;gap:3px;flex:none}
+.creature-icon,.stage-badge{display:inline-flex;align-items:center;justify-content:center;background:#0d1521e8;border:1px solid #49576b;border-radius:4px;height:15px;min-width:15px;padding:1px;color:var(--icon-color,#f4d896);line-height:1;flex:none}
+.stage-badge{font-size:9px;gap:1px;font-weight:800;padding:1px 2px}.stage-badge>span{font-size:8px;color:#f2ce85}
+.creature-icon svg,.slot .creature-icon svg{width:11px;height:11px;max-width:none;flex:none;animation:none!important;filter:none}
+.slot.creature-card .gear{font-size:9px;right:3px;top:4px}
+.team-panel [data-slot]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.team-panel .creature-card{cursor:grab}.team-panel .creature-card:active{cursor:grabbing;transform:none}
+.team-panel .drag-source{opacity:.38}.team-panel .drop-target{outline:2px solid #f6d18c;outline-offset:-2px;box-shadow:0 0 12px #f6d18c77}
+.drag-ghost{position:fixed!important;z-index:1000!important;pointer-events:none!important;transform:translate(-50%,-50%) scale(1.08)!important;opacity:.92;box-shadow:0 8px 24px #000b!important;transition:none!important;margin:0}
+.bench .slot.creature-card{padding-top:15px}.bench .creature-card>.creature-badges{left:2px;top:2px;gap:1px}
+.bench .creature-icon,.bench .stage-badge{min-width:11px;height:12px;border-radius:3px;padding:0 1px}
+.bench .creature-icon svg{width:9px;height:9px}.bench .stage-badge{font-size:8px}.bench .stage-badge>span{font-size:6px}.bench .creature-card .gear{top:auto;bottom:2px;right:2px;font-size:8px}
+.battlefield .slot.creature-card{padding-top:15px}.battlefield .creature-icon svg{width:10px;height:10px}
+.offer .slot.creature-card{border:1px solid var(--rare);padding-top:16px}
+.catalog .slot.creature-card{padding-top:18px}
+dialog.creature-inspector{position:fixed;inset:0 0 0 auto;margin:0;width:min(400px,100vw);height:100dvh;max-height:100dvh;max-width:100vw;border-radius:14px 0 0 14px;padding:calc(env(safe-area-inset-top) + 13px) 14px calc(env(safe-area-inset-bottom) + 13px);overflow:auto;overscroll-behavior:contain}
+dialog.creature-inspector::backdrop{background:#03060b80;backdrop-filter:none}
+.creature-inspector>.row{position:sticky;top:0;background:#17202e;z-index:3;padding:2px 0 7px}
+.creature-inspector .inspect-hero{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:center;padding:8px;background:linear-gradient(145deg,color-mix(in srgb,var(--rare) 18%,#17202e),#17202e);border:1px solid var(--rare);border-radius:10px}
+.creature-inspector .inspect-hero .bigart{width:88px;height:88px;background:none}.inspect-rarity{color:var(--rare);display:block;margin-bottom:5px}
+.inspect-identity{display:grid;gap:5px;font-size:.77rem}.inspect-hero .muted{font-size:.7rem}
+.inspect-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.inspect-stats>div{display:grid;gap:4px;background:#202b3b;border:1px solid #42516a;border-radius:8px;padding:7px 4px;text-align:center}.inspect-stats .label{font-size:.56rem;letter-spacing:.035em}.inspect-stats b{color:var(--gold);font-size:.95rem}
+.inspect-section{display:grid;gap:5px;background:#111a28;border:1px solid #354257;border-radius:8px;padding:9px}.inspect-section h3{font-size:1rem}.inspect-section p{font-size:.8rem}.inspect-section summary{cursor:pointer;font-weight:700;font-size:.84rem;min-height:28px}
+.inspect-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.inspect-actions button{font-size:.82rem;padding:6px 4px;min-height:44px}
+.inspect-section .evolution-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:5px 0}.evolution-strip .slot.creature-card{min-height:78px}
+@media(max-width:599px){dialog.creature-inspector{width:100%;height:auto;max-height:calc(100dvh - env(safe-area-inset-top) - 14px);inset:auto 0 0 0;border-radius:14px 14px 0 0;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px)}.creature-inspector .inspect-hero{grid-template-columns:70px minmax(0,1fr)}.creature-inspector .inspect-hero .bigart{width:70px;height:70px}}
+@media(max-width:360px){.bench .creature-icon,.bench .stage-badge{min-width:10px;height:11px}.bench .creature-icon svg{width:8px;height:8px}.bench .creature-card>.creature-badges{gap:0;left:1px}.bench .slot.creature-card{padding-top:13px}.bench .slot.creature-card>svg{height:19px}.team-panel .arena .slot.creature-card>svg{height:32px}.offer .slot.creature-card>svg{height:40px}}
