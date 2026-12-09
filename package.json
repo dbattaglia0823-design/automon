@@ -1,0 +1,12 @@
+{
+  "name": "mythbound-arena",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "check": "node --check engine.mjs && node --check art.mjs && node --check game.mjs && node --check sw.js",
+    "build": "node scripts/build.mjs",
+    "smoke": "node tests/browser.mjs"
+  }
+}
