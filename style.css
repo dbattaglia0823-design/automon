@@ -79,3 +79,50 @@
 @media(max-width:360px){.setup-shell{padding-left:10px;padding-right:10px;gap:12px}.mode-grid,.trainer-grid,.region-grid{gap:8px}.trainer-tile{aspect-ratio:1;min-height:144px;padding:6px 4px}.trainer-art{width:54%;max-width:76px}.trainer-perk{font-size:.67rem}.mode-tile{padding:9px}.tile-desc{font-size:.73rem}.setup-footer{padding-left:10px;padding-right:10px}.region-copy{padding:8px}.setup-steps li{font-size:.74rem}}
 .large .trainer-tile{aspect-ratio:auto;min-height:190px}.large .setup-shell{padding-bottom:calc(env(safe-area-inset-bottom) + 210px)}
 @media(prefers-reduced-motion:reduce){.setup-choice{transition:none}}
+
+/* v0.3.3 viewport-first interface. Content is not clipped; unusually small
+   viewports and accessibility text sizes may still scroll. */
+.shell{display:grid;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 10px;max-width:1000px}
+.shell.with-nav{padding-bottom:calc(env(safe-area-inset-bottom) + 62px)}
+.bottom{width:min(100%,1000px);padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:4px}
+.bottom button{min-height:44px}
+.panel{padding:10px;gap:8px}.hud{position:relative;top:auto;padding:5px;gap:3px}.hud button{min-height:40px}
+.home{padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 10px);gap:9px}
+.hero{padding:8px 4px 10px}.hero svg{width:72px;height:72px}.hero h1{font-size:clamp(32px,8vw,54px)}.hero .sub{padding:4px 0 7px}
+.home .menu{gap:7px}.home .menu button{min-height:44px}.home .panel{padding:9px}
+.prep-layout{display:grid;gap:8px;min-width:0}.desktop-shop{display:none}
+.team-panel{min-width:0;gap:6px}.bench-section{display:grid;gap:4px}
+.bench .slot{min-height:60px;min-width:0;padding:2px}.bench .slot svg{height:29px}.bench .name{display:block;font-size:.57rem}.bench .stats{font-size:.52rem;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.team-panel .arena{display:grid;gap:4px;padding:6px}
+.team-panel .arena .slot{min-height:88px;padding:3px}.team-panel .arena .slot svg{height:44px}
+.team-tools,.team-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.team-tools button{flex:1;min-height:40px}.team-tools .muted{flex:1}
+.team-meta button{flex:1;min-height:40px}.team-meta .boss-preview{width:auto;display:block;text-align:center;padding:5px;font-size:.72rem}
+#shop{gap:7px}.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.offer{padding:4px;gap:3px}.offer .slot{min-height:88px}.offer .slot svg{height:47px}.offer.sold{min-height:130px}
+.offer .buy,.offer .lock{min-height:40px}.offer .lock{min-width:34px}
+#shop>.row:last-of-type{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#shop>.row:last-of-type button{padding:6px 3px;font-size:.75rem}
+.page-nav{display:grid;grid-template-columns:minmax(60px,1fr) minmax(0,2fr) minmax(60px,1fr);gap:6px;align-items:center;text-align:center}
+.page-nav button{min-height:40px;padding:4px 6px}.page-nav .muted{font-size:.72rem}
+.view-tabs{display:flex;gap:5px}.view-tabs button{flex:1;min-width:0;padding:6px 4px;font-size:.76rem;min-height:42px}
+.lineitem{padding:5px 0;gap:6px;min-width:0;overflow-wrap:anywhere}.inventory-row{gap:6px;padding:3px 0}.item-detail{display:flex;align-items:center;gap:6px;text-align:left;background:none;border:0;padding:4px 2px;flex:1;min-width:0}.item-detail>span:first-child{flex:none}.item-detail>span:last-child{min-width:0;display:grid;gap:3px}.item-detail small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.72rem}.inventory-row>.small{min-height:44px}
+.volume-field{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2fr);align-items:center;text-transform:capitalize}.volume-field input{min-height:40px}
+.setup-shell{max-width:900px;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 94px)}
+.setup-header{gap:6px}.setup-heading{gap:3px}.setup-heading h1{font-size:clamp(1.35rem,4.6vw,2.05rem)}.setup-heading>.label{display:none}.setup-heading .muted{font-size:.75rem;line-height:1.25}
+.setup-header>.row button{min-height:32px;padding:4px 9px}.setup-steps{gap:4px}.setup-steps li{padding:3px 3px 5px;gap:5px}.setup-steps li span{width:21px;height:21px}
+.mode-grid,.trainer-grid,.region-grid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mode-tile{min-height:0;padding:8px;gap:4px}.mode-emblem{width:32px;height:32px;margin:0}.mode-tile b{font-size:.93rem}.tile-kicker{font-size:.57rem}.tile-desc{font-size:.71rem;line-height:1.24}.tile-rule{font-size:.63rem;padding-top:2px}
+.selection-mark{width:21px;height:21px;top:5px;right:5px}
+.trainer-tile{aspect-ratio:1;min-height:0;max-height:178px;padding:6px;gap:3px}.trainer-art{width:52%;max-width:82px}.trainer-category{font-size:.57rem}.trainer-tile b{font-size:.96rem}.trainer-perk{font-size:.71rem}
+.region-tile{gap:0}.region-scene{height:64px;aspect-ratio:auto}.region-copy{gap:4px;padding:7px}.region-copy b{font-size:.9rem}.region-elements{gap:3px}.region-elements span{font-size:.6rem;padding:3px 4px}.region-guardian{font-size:.62rem}
+.seed-inline{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 8px}.seed-inline input{min-height:36px;padding:6px 8px;font-size:.8rem}.seed-inline #seed-note{grid-column:1/-1;font-size:.66rem;line-height:1.2}
+.setup-footer{width:min(100%,900px);gap:5px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}.setup-summary{gap:2px 8px;font-size:.65rem;min-height:1em}.setup-actions button{min-height:44px;padding:6px 4px}
+.battlefield{padding:5px;gap:4px}#battleunits{gap:4px}.battlefield .formation{gap:4px}.battlefield .slot{min-height:66px;padding:2px}.battlefield .slot svg{height:31px}.battlefield .slot .name{font-size:.67rem}.battlefield .stats{font-size:.58rem}.battlefield .effect{font-size:.59rem}.battlefield .meter{height:5px}
+.battleunit{gap:2px;min-height:0}.statuschips{height:19px;max-height:19px;overflow:hidden;flex-wrap:nowrap}.statuschip{min-height:19px;padding:1px 3px;font-size:.56rem}.boss-banner{font-size:.72rem;padding:5px;line-height:1.3}
+[data-screen="battle"] .panel>.row:has([data-act="pause"]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}[data-screen="battle"] .panel>.row:has([data-act="pause"]) button{min-height:36px;padding:4px 1px;font-size:.65rem}
+[data-screen="battle"] h2{font-size:1.1rem}.report-stat{display:grid;gap:4px;padding:5px 0;border-bottom:1px solid var(--line)}.report-stat .muted{font-size:.7rem}.timeline-row{font: .72rem ui-monospace,monospace;line-height:1.35;overflow-wrap:anywhere;padding:3px 0}
+[data-screen="custom"] .formation select{min-width:0;min-height:40px;padding:5px 2px;font-size:.73rem}
+dialog{max-height:calc(100dvh - 24px);padding:10px}dialog .bigart{height:90px}dialog .formation .slot{min-height:78px}dialog .formation .slot svg{height:38px}dialog .stack{gap:5px}dialog p{font-size:.8rem}
+@media(min-width:600px){.mode-grid,.trainer-grid,.region-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.setup-shell{padding-left:20px;padding-right:20px}.setup-choice{min-height:0}.trainer-art{max-width:90px}.region-scene{height:90px}.battlefield .formation{grid-template-columns:repeat(6,minmax(0,1fr))}.battlefield .slot{min-height:94px}.battlefield .slot svg{height:52px}}
+@media(min-width:900px){.mode-grid,.trainer-grid,.region-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.setup-choice{min-height:0}.trainer-tile{max-height:178px}.prep-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.desktop-shop{display:block}.team-panel .arena .slot{min-height:100px}.team-panel .arena .slot svg{height:58px}.bench .slot{min-height:68px}.bench .slot svg{height:34px}.offer .slot{min-height:104px}.offer .slot svg{height:57px}.setup-shell{max-width:900px}}
+@media(max-height:740px){.mode-tile{min-height:0;gap:3px}.mode-emblem{width:27px;height:27px}.trainer-tile{max-height:152px}.trainer-art{max-width:70px}.region-scene{height:53px}.setup-heading .muted{font-size:.71rem}.setup-shell{gap:6px}.hero svg{width:56px;height:56px}.hero{padding:4px}.home{gap:6px}.home .menu{gap:5px}.team-panel .arena .slot{min-height:78px}.team-panel .arena .slot svg{height:38px}.bench .slot{min-height:52px}.bench .slot svg{height:24px}}
+@media(max-width:360px){.shell{padding-left:6px;padding-right:6px}.setup-shell{padding-left:8px;padding-right:8px}.trainer-tile{min-height:0;max-height:148px}.trainer-art{max-width:64px}.trainer-tile b{font-size:.85rem}.trainer-perk{font-size:.65rem}.mode-tile b{font-size:.84rem}.mode-tile .tile-desc{font-size:.66rem}.region-copy .tile-desc{font-size:.65rem}.bench .stats{font-size:.48rem}.team-tools .muted{font-size:.69rem}.shopgrid .offer button{font-size:.68rem}}
+.large .setup-shell{padding-bottom:130px}.large .trainer-tile{max-height:none;min-height:160px;aspect-ratio:auto}
