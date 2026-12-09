@@ -1,24 +1,19 @@
-# Mythbound: Arena v0.1.0 — initial playable build
+# Mythbound: Arena v0.2.0 — Awakening update
 
-This is the AutoMon repository selected by the owner. All code is local, with no runtime network dependencies. Static ES modules and DOM/SVG were chosen instead of TypeScript/Phaser/Vite to make a working dependency-free build within the available execution environment. 
+## Gameplay
+135 creature forms (41 families including Neutral), 12 fourth-stage branch forms in six families, 20 trainers, 6 regions, 48 equipment items, 30 consumables, 28 named status mechanics (some are related variants), 16 distinct encounters with 48 choices, 75 record/collection-based milestones. All previous content IDs remain stable. Awakening requires stage three, day 6+, ten permanent stat points and the appropriate Sun/Moon stone. Standard evolution stones cannot unlock apex forms. New consumable and encounter actions validate availability before mutation. Sandbox discoveries and completed runs no longer advance normal progression. Older records do not gain missing region metadata retroactively.
 
-## Play
-Host the static files over HTTPS (GitHub Pages). On iPhone Safari use Share → Add to Home Screen, launch once online, and check Install offline → cache verified. Export JSON backups because browser storage can be evicted.
-
-## Implemented
-- 40 creature families / 120 three-stage forms, 20 trainers, 6 region shop biases, 16 equipment entries, 10 consumables, 10 status mechanics, 21 ability types.
-- Seeded 6-slot combat and 6 reserves, economy, shop locks/freezing, merging and stones, equipment, consumables, local heuristic AI, replay and analytics.
-- Eight run modes, custom battle, instructional help, local records and six milestones. Modes share most rules; boss rush uses stronger AI rather than bespoke bosses.
-- IndexedDB primary storage, fallback, backup and JSON import/export, service worker cache verification, synthesized audio, procedural SVG art.
+## Implementation
+Rules in engine.mjs, UI and IndexedDB in game.mjs, original vector art in art.mjs. Added statuses to combat playback with expiry and inspection; summons are displayed. Equipment descriptions explain effects. AI equipment selection is role-aware and spends remaining gold; late scaling reduced. Stage-four art has branch-specific ornaments; underlying silhouettes still shared. All runtime files are local, no accounts, backend or API.
 
 ## Verification
-Initial engine execution: 1,035 successful assertions including 1,000 AI-vs-AI battles, 25 deterministic replays, and shop/merge/settlement checks. Player side won 463/1000; longest battle 38.25 seconds. This is a stability sample, not a balance certification. Browser tests and CI must be assessed separately; no physical iPhone testing.
+Previous v0.1 CI run 48396950342 passed Node tests/build and three Chromium viewports, failed WebKit offline reload under emulated network loss. v0.2 changes worker navigation to canonical cached index, requires actual controller before readiness, and tests with the HTTP origin disconnected and a failed uncached request, including an offline new run and recovery. Initial v0.2 engine execution: 1,000 bounded simulations, 50 deterministic repeats, 48 encounter choices, all original IDs retained; 464 player-side wins in symmetric AI sample, longest 40.25 seconds. CI and physical iPhone validation are separate, not implied.
 
-## Known limitations
-Not the full requested specification: no level-four/branching evolutions, 100 trinkets/50 consumables/50 unique encounters, 25 statuses, 75 achievements, regional bosses/art/music tracks, profile/run slots, fully interactive tutorial, exhaustive trigger engine, formal type checks, WebGL/Canvas or advanced effects, touch drag/long-press, historical-team matchmaking, true competitive ratings, per-creature usage statistics, full accessibility/controller support or performance measurement. Artwork is original procedural vector sprites using shared silhouettes, not hand-pixelled unique designs for every form. Combat uses individual HP with aggregate team totals. Some modes are rule variants rather than independent systems. Offline behavior and installation must be verified in CI and on a device.
+## Install
+After Pages deployment: Safari → Share → Add to Home Screen. Launch online, Install offline → verify cache. Export regular JSON backups because iOS may evict storage. Service worker v0.2.0 activates an update only on user request when an older worker controls the game.
 
-## Development
-Node 22: npm test, npm run check, npm run build. Browser smoke uses Playwright installed in CI. Build output is dist. Content arrays and all game rules reside in engine.mjs, artwork in art.mjs, interface/persistence in game.mjs. No third-party art or music. 
+## Remaining limitations
+Not the complete requested specification: 100 equipment / 50 consumables / 50 encounters not reached; no separate global trinket system, full trigger engine, regional bosses and unique full art/music tracks, interactive tutorial, multiple profiles/run slots, historical-team matchmaking, complete synergy database, controller support, fully distinct pixel art, Canvas/WebGL/TypeScript/Vite or measured real-phone FPS. Several modes share core rules. Some related status labels overlap (curse/vulnerability, reflect/thorns). Milestones are threshold-based, not a separate unlock/cosmetic economy. No physical iPhone testing.
 
-## Toolkit
-Read Game-Dev-Toolkit knowledge/INDEX.md, standards/web.md, workflows/verification.md, references/ui-library/USAGE.md and docs/VALIDATION.md. Followed separation of simulation from UI, local save schema, mobile target sizes and truthful verification. No toolkit assets copied.
+## Build
+Node 22: npm ci, npm run check, npm test, npm run build. Output dist. CI installs pinned Playwright on Ubuntu 24.04 and runs Chromium/WebKit smoke tests. Source has no third-party runtime dependencies. See README.
