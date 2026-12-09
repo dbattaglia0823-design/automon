@@ -1,4 +1,4 @@
-# Mythbound: Arena v0.3.0 — Regional Guardians
+# Mythbound: Arena v0.3.1 — Regional Guardians
 
 ## Content and game rules
 135 creature forms, 41 families, 12 stage-four branching forms, 20 trainers, 6 regions, 48 equipment items, 30 consumables, 28 named status mechanics, 16 encounters / 48 choices, 75 record-based milestones. Existing IDs and save schema remain unchanged.
@@ -10,11 +10,11 @@
 All visuals generated from original authored SVG paths in art.mjs. Each of 41 families has an additional individually authored motif; each of 135 creature forms has a distinct SVG result. Six environments and six boss portraits use separate authored scene/silhouette paths. Still stylized procedural illustrations using shared base anatomy, not 135 individually painted pixel-art assets. No external art or audio. No physical device or artistic approval claimed.
 
 ## Verification
-v0.2 run 48399862741 passed production build and Chromium/WebKit disconnected-origin offline run and recovery on 390x844, 320x667 and 1024x768. Deployment failed because the GitHub integration could not create a Pages site. The owner must enable GitHub Actions as Pages source in repository settings; no permissions bypass.
+v0.2 run 48399862741 passed production build and Chromium/WebKit disconnected-origin offline run and recovery on 390x844, 320x667 and 1024x768. Deployment failed because the GitHub integration could not create a Pages site. The original integration could not create the Pages site; subsequently branch publishing was enabled and deployed v0.2. The owner can select GitHub Actions as Pages source for test-gated deployment.
 v0.3 engine checks include all six boss pulses, 30 synergy eligibility/activation fixtures, 135 unique SVG strings and 1,000 mixed battles. CI status must be checked separately; no physical iPhone testing or measured real-device FPS.
 
 ## Build and install
 Node 22: npm ci, npm run check, npm test, npm run build. Production dist has all local assets; browser smoke uses Playwright on Ubuntu 24.04. Open deployed site in Safari → Share → Add to Home Screen → launch online → Install offline → confirm cache. Export backups because iOS may evict local data. User-controlled worker update preserves IndexedDB.
 
 ## Remaining limitations
-100 equipment / 50 consumables / 50 encounters not reached; no separate global trinket or set bonus system, exhaustive trigger engine, historical-team matchmaking, interactive tutorial, multiple profiles/run slots, complete controller support, full bespoke pixel art or soundtracks, TypeScript/Phaser/Vite, measured mobile FPS or physical iPhone tests. Regional music is short procedural motifs, and boss portraits are stylized original vector art. Synergies are implemented rules rather than an unrestricted emergent combination engine. Several modes share core rules. Pages enablement remains blocked by integration permissions.
+100 equipment / 50 consumables / 50 encounters not reached; no separate global trinket or set bonus system, exhaustive trigger engine, historical-team matchmaking, interactive tutorial, multiple profiles/run slots, complete controller support, full bespoke pixel art or soundtracks, TypeScript/Phaser/Vite, measured mobile FPS or physical iPhone tests. Regional music is short procedural motifs, and boss portraits are stylized original vector art. Synergies are implemented rules rather than an unrestricted emergent combination engine. Several modes share core rules. GitHub Pages was enabled via branch publishing; v0.2 branch deployment 48407187637 succeeded. v0.3.1 includes committed PNG icons and .nojekyll for root publishing. Select GitHub Actions as Pages source for deployment only after successful CI. Public URL direct access not independently confirmed.
