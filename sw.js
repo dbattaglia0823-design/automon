@@ -1,5 +1,5 @@
-const VERSION="mythbound-0.6.0";
-const ASSETS=["./","./index.html","./style.css","./engine.mjs","./art.mjs","./game.mjs","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+const VERSION="mythbound-0.6.1";
+const ASSETS=["./","./index.html","./style.css","./engine.mjs","./art.mjs","./game.mjs","./playback.mjs","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener("install",e=>e.waitUntil((async()=>{let c=await caches.open(VERSION);await c.addAll(ASSETS.map(p=>new Request(url(p),{cache:"reload"})))})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith("mythbound-")&&k!==VERSION)await caches.delete(k);await self.clients.claim()})()));

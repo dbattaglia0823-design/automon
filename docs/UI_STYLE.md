@@ -52,3 +52,6 @@ Creature inspection displays the retained family ability name and rank (matching
 
 ## Tactical depth (v0.6.0)
 Formation column headers align with canonical depth and mirrored battlefield ordering. Inspector has a family passive section. Shop relic cards display rarity; Bonuses has a collapsible set checklist. Battle report reuses independently scrolling modal. Existing local artwork is retained; evolution adds a reduced-motion-aware pulse and synthesized merge cue. Custom simulation exposes per-side trainer, relic and numeric bonuses.
+
+## Battle playback controls (v0.6.1)
+Five stable touch targets: Pause/Resume, 1×, 2×, 4× and Skip. Only the playing speed or explicit pause is highlighted, with aria-pressed state. Selecting a speed resumes and remembers it; temporary modal/background suspension does not change manual pause. Clock/progress update independently of battlefield effects; Skip resolves into the ordinary battle report and next-round action even if optional visual rendering fails.

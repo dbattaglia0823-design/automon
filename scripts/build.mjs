@@ -1,5 +1,5 @@
 import {mkdir,copyFile,readFile,writeFile} from "node:fs/promises";
-const files=["index.html","style.css","engine.mjs","art.mjs","game.mjs","manifest.webmanifest","icon.svg","sw.js","icon-192.png","icon-512.png","apple-touch-icon.png"];
+const files=["index.html","style.css","engine.mjs","art.mjs","game.mjs","playback.mjs","manifest.webmanifest","icon.svg","sw.js","icon-192.png","icon-512.png","apple-touch-icon.png"];
 await mkdir("dist",{recursive:true});
 for(const f of files)await copyFile(f,"dist/"+f);
 const sw=await readFile("sw.js","utf8");
