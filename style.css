@@ -380,3 +380,11 @@ dialog::backdrop{background:#05090cb8;backdrop-filter:blur(2px)}
 .dense-setup .selection-mark{width:13px;height:13px}
 [data-screen="setup"] .setup-footer{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom));gap:3px}
 }
+
+/* v0.4.8 — stat changes are anchored to the affected creature, independent of board redraw. */
+.stat-float-layer{position:fixed;z-index:90;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;transform:translate(-50%,-50%);max-width:112px}
+.stat-float{display:block;padding:2px 5px;background:#132326dd;border:1px solid #9ad8ad66;border-radius:4px;font-size:clamp(.62rem,1.6vw,.92rem);font-weight:850;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;text-shadow:0 1px 2px #000;animation:stat-rise 1.35s ease-out both;animation-delay:calc(var(--float-index)*20ms)}
+.stat-float.gain{color:#b6f3c2}.stat-float.loss{color:#ffb0a1;border-color:#d4867866}
+@keyframes stat-rise{0%{opacity:0;transform:translateY(7px) scale(.9)}12%{opacity:1;transform:translateY(0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translateY(-25px)}}
+.reduce .stat-float{animation:none}@media(prefers-reduced-motion:reduce){.stat-float{animation:none}}
+@media(min-width:900px) and (max-height:740px){.dense-setup .trainer-grid{gap:5px}.dense-setup .trainer-tile{min-height:91px;padding:4px;gap:2px}.dense-setup .trainer-art{height:37px;width:37px}.dense-setup .trainer-perk{font-size:.66rem;line-height:1.1}.dense-setup .setup-header{gap:5px}}

@@ -12,10 +12,13 @@ Consulted Game-Dev-Toolkit knowledge/INDEX.md, curated UI library INDEX/USAGE, g
 - Settings, codex, records and dialogs share tokens, borders, typography and focus styling. High-contrast and reduced-motion remain supported. No new animation loops.
 
 ## Integration and verification
-Existing data-act values, state, save schemas, engine and asset cache inventory preserved; icon buttons retain text or accessible names. New CSS is layered over existing proven compact sizes. Tests retain the original 320x667, 390x844, 1024x768, 1280x720 Chromium/WebKit overflow and offline scenarios, with home/inspector screenshots and HUD/item/speed state assertions. No physical iPhone or real-device performance measurements. v0.4.4 CI passed. v0.4.7 adds density-first setup grids, single settings view, tutorial grid and scrollable records without pagination; current checks pending.
+Existing data-act values, state, save schemas, engine and asset cache inventory preserved; icon buttons retain text or accessible names. New CSS is layered over existing proven compact sizes. Tests retain the original 320x667, 390x844, 1024x768, 1280x720 Chromium/WebKit overflow and offline scenarios, with home/inspector screenshots and HUD/item/speed state assertions. No physical iPhone or real-device performance measurements. v0.4.4 CI passed. v0.4.8 adds density-first setup grids, single settings view, tutorial grid and scrollable records without pagination; current checks pending.
 
-## Opposing battle arena (v0.4.7)
+## Opposing battle arena (v0.4.8)
 Player left and enemy right, each 3 columns × 2 rows, with original creature sprites above compact level/attack/HP and status indicators. The supplied screenshot is compositional inspiration only; no third-party assets or sounds copied. Audio synthesizes element-specific casts and combat-event effects locally using the existing Web Audio context. Eight-voice cap and per-event/second throttling prevent burst overload. Physical device audition and current CI remain outstanding.
 
 ## Touch formation gestures
 Dedicated touch event handling starts only on owned formation cards, suppresses native scroll/callout during the gesture, explicitly routes taps to inspection, and uses the same drop hit-testing and move transaction as mouse input. Touch tests distinguish native Chromium input from synthetic WebKit drag fixtures; physical iPhone playtesting remains necessary.
+
+## Stat feedback (v0.4.8)
+Green gain/red loss overlays use signed whole-number deltas and stat abbreviations, anchored to the actual creature across purchases, merges, formation changes and battle state updates. Cooldowns use integer milliseconds when necessary rather than rounded seconds. Live battle inspection pauses playback. Unplaced shop values exclude position/synergy bonuses; archive values are unmodified. Reduced motion keeps the label readable without translation.
