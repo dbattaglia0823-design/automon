@@ -502,3 +502,12 @@ dialog{background:linear-gradient(155deg,#253145,#141c29);border-color:#a4875f;b
 @media(max-width:360px) and (max-height:740px){.home-actions .menu-heading{gap:4px}.home-actions .menu-heading .label{font-size:.53rem}.home-actions button:not(.wide){padding:5px 3px;min-height:38px}.home .hero{padding:3px}.home .hero .sub{padding-bottom:5px}.battle-side-heading{padding-bottom:1px}}
 .high{--text:#fffef5;--muted:#e8eff2;--line:#b5c1d0;--gold:#ffe4aa}.high .panel,.high button{border-color:var(--line)}.high .label{color:#f3f5f7}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+/* Bonus details own their scrolling and keep the board stationary on mobile Safari. */
+html.bonuses-open{overflow:hidden;overscroll-behavior:none}
+html.bonuses-open body{position:fixed;top:var(--bonuses-scroll-y,0px);left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
+dialog.bonuses-dialog[open]{position:fixed;inset:0;margin:auto;display:flex;flex-direction:column;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);overflow:hidden;overscroll-behavior:contain;touch-action:pan-y}
+.bonuses-dialog .dialog-heading{flex:0 0 auto}
+.bonuses-dialog .dialog-body{min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;align-content:start;grid-auto-rows:max-content;padding-right:4px}
+.bonuses-dialog .lineitem{min-width:0}
+.unit-investment{font-variant-numeric:tabular-nums}

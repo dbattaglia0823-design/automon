@@ -40,3 +40,6 @@ All player-facing time values use seconds (including fractional seconds as neede
 
 ## Active evolution placement (v0.5.4)
 When matching active creatures and reserve copies merge, retain the active creature's formation slot and prioritize consuming reserve copies. Cascades follow this rule at each stage. Bench-only merges stay on reserve. No new UI or save schema.
+
+## Resale and bonus scrolling (v0.5.5)
+Inspector shows accumulated gold investment and a single 40%-rounded-down sale value. The bonuses overlay has a fixed close/header area, independently scrollable content, and locks/restores underlying document scroll. Flat-stat relic descriptions identify unlimited copies; capped relics are excluded from shop rolls.
