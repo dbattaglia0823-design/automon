@@ -1,0 +1,15 @@
+# Gilded Covenant — Mythbound visual system
+
+## Reference selection
+Consulted Game-Dev-Toolkit knowledge/INDEX.md, curated UI library INDEX/USAGE, godot-ui.md, web-ui.md, obsidian-ui.md, docs/TEMPLATE_LIBRARY.md, MENU_VARIANTS.md and UI_TEMPLATE_CONTRACT.md. Adopted **conceptual** inspiration from Kenney Adventure/RPG (fantasy surfaces, loot hierarchy), Pixel Fantasy UI (compact game cards), shadcn/ui and Tabler (structured dark interfaces), Obsidian Border/ITS (readable structured fantasy panels), and the toolkit Main Menu Hero Split and character stats/shop focus compositions. These are references only: no upstream files, fonts, screenshots, libraries or assets copied; current upstream licensing was not independently audited because no imports were made.
+
+## Design system
+- Charcoal/forest slate: #101317 background, #1d2328 panel, #303a40 raised surface; antique gold #edc782 primary action and currency, teal #8bc5b2 progress, coral #f2a49a danger. Rarity colors stay unchanged. System UI body and Georgia headings, no web fonts.
+- Main menu: Hero Split on wide screens, compact stacked layout on narrow screens. Primary continue/new, secondary destinations, progression section. Original inline SVG glyphs plus text labels.
+- Setup: three-stage mode/trainer/region selection, same pagination and action contracts, selected gold rim and region-specific artwork.
+- Run board: same reserve-first formation, five creature/one item merchant, two-column desktop and stacked compact phone. HUD color + glyphs and text; rarity rims, separate item tint, named lock controls and existing merge previews. Existing income and tier values retained.
+- Battle: same automatic simulation/playback, stronger opponent/player visual separation, active speed indicator, inline win/loss outcome. Inspector uses existing side drawer/bottom sheet with consistent stats and ability hierarchy.
+- Settings, codex, records and dialogs share tokens, borders, typography and focus styling. High-contrast and reduced-motion remain supported. No new animation loops.
+
+## Integration and verification
+Existing data-act values, state, save schemas, engine and asset cache inventory preserved; icon buttons retain text or accessible names. New CSS is layered over existing proven compact sizes. Tests retain the original 320x667, 390x844, 1024x768, 1280x720 Chromium/WebKit overflow and offline scenarios, with home/inspector screenshots and HUD/item/speed state assertions. No physical iPhone or real-device performance measurements. Current CI verification pending.

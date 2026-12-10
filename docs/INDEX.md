@@ -1,6 +1,9 @@
-# Mythbound: Arena v0.4.3 — Regional Guardians
+# Mythbound: Arena v0.4.4 — Regional Guardians
 
-## v0.4.3 — Quantified ability inspection
+## v0.4.4 — Gilded Covenant UI
+See [UI style guide](UI_STYLE.md) for toolkit-derived visual direction, action mapping, and responsive constraints. Original CSS and inline SVG glyphs; no third-party runtime/assets. Combat engine unchanged. Browser verification pending.
+
+## Quantified ability inspection
 All 135 creature forms show numerical ability effects using the same abilityValues resolver as the battle engine. Includes stage-scaled damage-over-time, durations, direct damage, healing, shields, status magnitudes, summon stats and revival percentages; trainer and permanent stat/relic bonuses included where applicable, with situational combat modifiers explicitly excluded. Removed repeated merge/awakening instructions from creature inspectors; copy progress remains and tutorial retains merge rules. No intended combat balance changes; 300 exact old/new battle payload comparisons and 23 development test groups passed. Browser checks pending.
 
 ## Shop roster
@@ -38,4 +41,4 @@ v0.3 engine checks include all six boss pulses, 30 synergy eligibility/activatio
 Node 22: npm ci, npm run check, npm test, npm run build. Production dist has all local assets; browser smoke uses Playwright on Ubuntu 24.04. Open deployed site in Safari → Share → Add to Home Screen → launch online → Install offline → confirm cache. Export backups because iOS may evict local data. User-controlled worker update preserves IndexedDB.
 
 ## Remaining limitations
-100 equipment / 50 consumables / 50 encounters not reached; no separate global trinket or set bonus system, exhaustive trigger engine, historical-team matchmaking, interactive tutorial, multiple profiles/run slots, complete controller support, full bespoke pixel art or soundtracks, TypeScript/Phaser/Vite, measured mobile FPS or physical iPhone tests. Regional music is short procedural motifs, and boss portraits are stylized original vector art. Synergies are implemented rules rather than an unrestricted emergent combination engine. Several modes share core rules. GitHub Pages was enabled via branch publishing; v0.2 branch deployment 48407187637 succeeded. v0.4.3 includes committed PNG icons and .nojekyll for root publishing. Select GitHub Actions as Pages source for deployment only after successful CI. Public URL direct access not independently confirmed.
+100 equipment / 50 consumables / 50 encounters not reached; no separate global trinket or set bonus system, exhaustive trigger engine, historical-team matchmaking, interactive tutorial, multiple profiles/run slots, complete controller support, full bespoke pixel art or soundtracks, TypeScript/Phaser/Vite, measured mobile FPS or physical iPhone tests. Regional music is short procedural motifs, and boss portraits are stylized original vector art. Synergies are implemented rules rather than an unrestricted emergent combination engine. Several modes share core rules. GitHub Pages was enabled via branch publishing; v0.2 branch deployment 48407187637 succeeded. v0.4.4 includes committed PNG icons and .nojekyll for root publishing. Select GitHub Actions as Pages source for deployment only after successful CI. Public URL direct access not independently confirmed.
