@@ -46,3 +46,6 @@ Inspector shows accumulated gold investment and a single 40%-rounded-down sale v
 
 ## Endless and merchant progression (v0.5.6)
 Merchant tier badge opens the existing detail modal for current rarity odds and next automatic upgrade. Endless multiplier is shown beside the region in the formation header. Shop still has five creature offers and one item; owned family weighting supplements existing jade/gold cues.
+
+## Evolution ability ranks (v0.5.7)
+Creature inspection displays the retained family ability name and rank (matching stage). The description shares the engine's rank-scaled values; awakening branches retain the ability even if their element changes. Wisp inspection identifies Burst. No additional screens or controls.
