@@ -43,3 +43,6 @@ When matching active creatures and reserve copies merge, retain the active creat
 
 ## Resale and bonus scrolling (v0.5.5)
 Inspector shows accumulated gold investment and a single 40%-rounded-down sale value. The bonuses overlay has a fixed close/header area, independently scrollable content, and locks/restores underlying document scroll. Flat-stat relic descriptions identify unlimited copies; capped relics are excluded from shop rolls.
+
+## Endless and merchant progression (v0.5.6)
+Merchant tier badge opens the existing detail modal for current rarity odds and next automatic upgrade. Endless multiplier is shown beside the region in the formation header. Shop still has five creature offers and one item; owned family weighting supplements existing jade/gold cues.
