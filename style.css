@@ -541,3 +541,65 @@ button.shop-tier{min-height:0;padding:3px 6px;font:inherit;font-size:.66rem;line
 
 /* Semi-cartoon illustrations retain smooth alpha at compact mobile sizes. */
 svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:auto!important;overflow:visible}svg[data-illustrated-creature] image{image-rendering:auto;pointer-events:none}
+
+/* v0.6.6: short landscape battles. Allocate the available height instead of
+   deriving two combat rows from landscape width. Only the battle screen changes. */
+@media (orientation:landscape) and (min-height:260px) and (max-height:500px){
+  [data-screen="battle"] .shell{
+    --battle-safe-top:env(safe-area-inset-top,0px);
+    --battle-safe-right:env(safe-area-inset-right,0px);
+    --battle-safe-bottom:env(safe-area-inset-bottom,0px);
+    --battle-safe-left:env(safe-area-inset-left,0px);
+    width:100%;max-width:1120px;height:100vh;height:100dvh;
+    padding:calc(var(--battle-safe-top) + 4px) calc(var(--battle-safe-right) + 6px) calc(var(--battle-safe-bottom) + 4px) calc(var(--battle-safe-left) + 6px);
+    grid-template-rows:auto minmax(0,1fr);gap:4px;min-height:0;
+  }
+  [data-screen="battle"] #results:empty{display:none}
+  [data-screen="battle"] .hud{gap:4px;padding:2px 4px;align-items:stretch}
+  [data-screen="battle"] .hud .hud-stat{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:2px 3px}
+  [data-screen="battle"] .hud .label{font-size:.67rem;letter-spacing:.02em;white-space:normal}
+  [data-screen="battle"] .hud .hud-stat b{font-size:1rem;white-space:nowrap}
+  [data-screen="battle"] .hud .hud-settings{min-height:44px;min-width:44px;padding:3px 8px}
+  [data-screen="battle"] .battle-panel{display:flex;flex-direction:column;min-height:0;min-width:0;gap:3px;padding:4px;border-radius:10px}
+  [data-screen="battle"] .battle-heading{flex:none;flex-wrap:nowrap;gap:5px;min-width:0}
+  [data-screen="battle"] .battle-heading>div{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:1px}
+  [data-screen="battle"] .battle-heading .label{font-size:.64rem;line-height:1.15;letter-spacing:.04em}
+  [data-screen="battle"] .battle-heading h2{font-size:1rem;line-height:1.15;overflow-wrap:anywhere}
+  [data-screen="battle"] #clock{white-space:nowrap;font-size:.9rem}
+  [data-screen="battle"] #battlefield{flex:1 1 0;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr);padding:3px 5px;gap:0}
+  [data-screen="battle"] #battleunits{min-height:0;min-width:0;grid-template-rows:minmax(0,1fr);align-items:stretch;gap:clamp(8px,3vw,28px)}
+  [data-screen="battle"] .battle-side{min-height:0;grid-template-rows:auto auto minmax(0,1fr);gap:2px}
+  [data-screen="battle"] .battle-side-heading{font-size:.78rem;line-height:1.1;padding-bottom:1px}
+  [data-screen="battle"] .battle-position-labels{font-size:.58rem;margin:0;gap:2px}
+  [data-screen="battle"] .battle-position-labels span{padding:1px 0}
+  [data-screen="battle"] .battle-lineup{min-height:0;gap:3px;grid-template-rows:repeat(2,minmax(0,1fr))}
+  [data-screen="battle"] .battleunit{height:100%;min-height:0;max-height:none;aspect-ratio:auto;align-items:stretch;gap:0}
+  [data-screen="battle"] .battleunit.vacant{height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+  [data-screen="battle"] .battle-figure{height:100%;min-height:0;max-height:none;aspect-ratio:auto;gap:0;padding:0 5px 1px}
+  [data-screen="battle"] .battle-sprite{display:flex;align-items:center;justify-content:center;flex:1 1 0;height:auto;min-height:0;min-width:0;width:100%}
+  [data-screen="battle"] .battle-sprite svg{width:100%;height:100%;max-width:144px;min-height:0;min-width:0}
+  [data-screen="battle"] .battle-name{display:block;flex:none;font-size:.63rem;line-height:1.05}
+  [data-screen="battle"] .battle-level{font-size:.62rem}
+  [data-screen="battle"] .battle-statline{flex:none;font-size:.73rem;line-height:1.05;gap:2px}
+  [data-screen="battle"] .battle-statline span{padding:1px 4px}
+  [data-screen="battle"] .battle-statuses{height:13px;min-height:13px;gap:2px}
+  [data-screen="battle"] .battle-status{font-size:.56rem;padding:1px 2px}
+  [data-screen="battle"] .battle-footprint{bottom:23%}
+  [data-screen="battle"] .ability-charge{width:4px;top:17%;height:43%}
+  [data-screen="battle"] .boss-banner{flex:none;font-size:.66rem;line-height:1.15;padding:3px 5px;overflow-wrap:anywhere}
+  [data-screen="battle"] #battle-controls{flex:none;gap:5px}
+  [data-screen="battle"] #battle-controls button{min-height:44px;font-size:.84rem;padding:3px 5px}
+  [data-screen="battle"] .round-outcome{gap:4px}
+  [data-screen="battle"] .round-outcome b{font-size:1rem}
+  [data-screen="battle"] .round-outcome .muted{font-size:.67rem}
+  [data-screen="battle"] .battle-panel>.meter{flex:none;height:4px}
+}
+@media (orientation:landscape) and (min-height:260px) and (max-height:340px){
+  [data-screen="battle"] .hud .label{font-size:.62rem}
+  [data-screen="battle"] .battle-side-heading{font-size:.7rem}
+  [data-screen="battle"] .battle-position-labels{font-size:.54rem}
+  [data-screen="battle"] .battle-name{font-size:.56rem}
+  [data-screen="battle"] .battle-statline{font-size:.65rem}
+  [data-screen="battle"] .battle-statuses{height:11px;min-height:11px}
+  [data-screen="battle"] .battle-status{font-size:.49rem;padding:0 2px}
+}

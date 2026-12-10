@@ -38,14 +38,49 @@ async function skipBattle(page){await page.evaluate(()=>document.querySelector("
 async function recruit(page,engine){await page.locator("#shop").waitFor();assert.equal(await page.locator("#shop .creature-card").count(),5);assert.equal(await page.locator("#shop .instant-item").count(),1);assert.equal(await page.locator("[data-act='upgrade']").count(),0);assert.ok(await page.locator(".income-preview").isVisible());await page.locator("[data-act='incomeinfo']").click();assert.equal(await page.locator(".income-details .lineitem").count(),7);await page.getByRole("button",{name:"Close"}).click();assert.match(await page.locator(".shop-tier").textContent(),/Tier 1 · Next: Day 4/);await page.locator("[data-act='shopodds']").click();assert.equal(await page.locator(".shop-odds-list .lineitem").count(),2);assert.equal((await page.locator(".shop-odds-list b").allTextContents()).reduce((n,v)=>n+parseInt(v),0),100);await page.getByRole("button",{name:"Close"}).click();await fits(page,"unified shop and team");let price=Number((await page.locator("[data-act='buy:0']").getAttribute("aria-label")).match(/\d+/)[0]),recruited=await page.locator("#shop .recruit-offer").first().locator("[data-creature]").getAttribute("data-creature");await page.locator("[data-act='buy:0']").click();let matching=page.locator("#shop .recruit-offer").filter({has:page.locator('[data-creature="'+recruited+'"]')});for(let el of await matching.all())assert.ok(await el.evaluate(x=>x.classList.contains("owned-match")||x.classList.contains("will-merge")));await fits(page,"team populated");assert.equal(await page.locator(".team-panel .prep-figure").count(),12);assert.deepEqual(await page.locator(".formation-columns [data-slot]").evaluateAll(els=>els.map(x=>Number(x.dataset.slot))),[4,2,0,5,3,1]);assert.deepEqual(await page.locator(".team-panel .position-labels span").allTextContents(),["Rear","Middle","Front →"]);assert.ok(await page.locator(".team-panel .prep-sprite").count());assert.equal(await page.locator(".hud-stat").count(),4);assert.equal(await page.locator("#shop .relic-offer").count(),1);await creatureControls(page,engine,price);await page.locator("[data-act='fight']").click();await fits(page,"battle");assert.equal(await page.locator(".player-side .battleunit").count(),6);assert.equal(await page.locator(".enemy-side .battleunit").count(),6);assert.ok(await page.evaluate(()=>document.querySelector(".player-side").getBoundingClientRect().right<=document.querySelector(".enemy-side").getBoundingClientRect().left));assert.equal(await page.locator("#battlefield .creature-card").count(),0);assert.ok(await page.locator(".ability-charge").count());assert.equal(await page.locator(".battle-health").count(),0);await page.locator("[data-act='speed:4']").click();assert.equal(await page.locator("[data-act='speed:4']").getAttribute("aria-pressed"),"true");await page.waitForTimeout(450);await skipBattle(page);await page.screenshot({path:"reports/battle-"+engine+"-"+page.viewportSize().width+".png"});await fits(page,"inline outcome");await page.getByRole("button",{name:"Battle report"}).click();assert.ok(await page.locator(".battle-report-list .report-row").count());await page.getByRole("button",{name:"Close"}).click();assert.ok(await page.locator("#battlefield").count());await page.getByRole("button",{name:"Next round"}).click({force:true})}
 async function settingsFromRun(page){await page.locator("[data-act='settings']").click();await page.getByRole("button",{name:"Settings",exact:true}).click()}
 
+
+async function landscapeBattleFits(page,label,height){
+  await page.setViewportSize({width:874,height});
+  // Browser desktop emulation has zero env(safe-area-inset-*) values.
+  // Use conservative notch/home-indicator insets to exercise the real layout math.
+  await page.locator(".shell").evaluate(el=>{
+    for(const [edge,value] of [["left","62px"],["right","62px"],["bottom","21px"],["top","0px"]])el.style.setProperty("--battle-safe-"+edge,value);
+  });
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await fits(page,label);
+  const metrics=await page.evaluate(()=>{
+    const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height}};
+    const shell=document.querySelector(".shell"),field=document.querySelector("#battlefield"),controls=document.querySelector("#battle-controls"),arena=box(field);
+    const elements=[...document.querySelectorAll(".hud,.battle-heading,#battlefield,.boss-banner,#battle-controls,.battle-panel>.meter")].map(el=>({name:el.className,...box(el)}));
+    const units=[...field.querySelectorAll(".battleunit")].map(el=>box(el));
+    const sprites=[...field.querySelectorAll(".battle-sprite")].map(el=>box(el));
+    const buttons=[...controls.querySelectorAll("button")].map(el=>({label:el.textContent,...box(el)}));
+    const safe={left:62,right:innerWidth-62,top:0,bottom:innerHeight-21};
+    return {elements,units,sprites,buttons,arena,safe,scrollY,viewport:innerHeight,shell:box(shell)};
+  });
+  const inside=(b,a)=>b.x>=a.left-1&&b.right<=a.right+1&&b.y>=a.top-1&&b.bottom<=a.bottom+1&&b.w>0&&b.h>0;
+  assert.equal(metrics.scrollY,0,label+" scroll");
+  assert.equal(metrics.units.length,12);
+  for(const b of metrics.elements)assert.ok(inside(b,metrics.safe),label+" safe area "+JSON.stringify(b));
+  for(const b of metrics.units)assert.ok(inside(b,{left:metrics.arena.x,right:metrics.arena.right,top:metrics.arena.y,bottom:metrics.arena.bottom}),label+" formation "+JSON.stringify(b));
+  for(const b of metrics.sprites)assert.ok(b.h>=16&&b.w>=16,label+" sprite "+JSON.stringify(b));
+  for(const b of metrics.buttons)assert.ok(inside(b,metrics.safe)&&b.h>=43&&b.w>=43,label+" control "+JSON.stringify(b));
+  assert.ok(metrics.arena.bottom<=metrics.buttons[0].y+1,label+" arena overlaps controls");
+}
+async function restorePortraitBattle(page){
+  await page.locator(".shell").evaluate(el=>{for(const edge of ["left","right","bottom","top"])el.style.removeProperty("--battle-safe-"+edge)});
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>window.scrollTo(0,0));
+}
+
 async function checkPlaybackControls(page){
   // A real deterministic long battle is persisted, then replayed with the origin offline.
   let expected=await page.evaluate(async()=>{
     const {E}=await import("./engine.mjs");
     const db=await new Promise((resolve,reject)=>{let req=indexedDB.open("mythbound-arena",1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
     let data=await new Promise((resolve,reject)=>{let tx=db.transaction("state","readonly"),req=tx.objectStore("state").get("active");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-    let s=E.start("playback-controls",0,0),u=E.unit(s,0);u.hp=10000;s.team[0]=u;
-    let enemy={team:[{id:3,attack:0,defense:0,hp:10000,equip:-1}],trainer:4,name:"Playback opponent",focus:"timing"},result=E.battle(s,enemy,"playback-controls");
+    let s=E.start("playback-controls",0,0);for(let i=0;i<6;i++){let u=E.unit(s,[0,12,18,24,30,36][i]);u.hp=10000;s.team[i]=u}
+    let enemy={team:[3,6,9,15,21,27].map(id=>({id,attack:0,defense:0,hp:10000,equip:-1})),trainer:4,name:"Playback opponent",focus:"timing"},result=E.battle(s,enemy,"playback-controls");
     s.pending={enemy,result};s.phase="result";data.run=s;data.settings.speed=8;
     await new Promise((resolve,reject)=>{let tx=db.transaction("state","readwrite");tx.objectStore("state").put(data,"active");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();return {duration:result.duration,win:result.win};
   });
@@ -60,6 +95,11 @@ async function checkPlaybackControls(page){
   const tap=action=>controls.locator("[data-act='"+action+"']").tap();
   await tap("pause");assert.equal(await controls.locator("[data-act='pause']").textContent(),"Resume");
   let frozen=await elapsed();await page.waitForTimeout(350);assert.equal(await elapsed(),frozen);
+  assert.equal(await page.locator(".battle-sprite").count(),12);
+  await landscapeBattleFits(page,"iPhone 16 Pro landscape",402);
+  await landscapeBattleFits(page,"iPhone landscape reduced browser height",320);
+  assert.equal(await elapsed(),frozen,"rotation must not restart playback");
+  await restorePortraitBattle(page);
   for(let speed of [1,2,4]){
     await tap("speed:"+speed);assert.equal(await controls.locator("[data-act='speed:"+speed+"']").getAttribute("aria-pressed"),"true");
     let rate=await page.evaluate(async()=>{let clock=document.querySelector("#clock"),a=Number(clock.dataset.elapsed),start=performance.now();await new Promise(r=>setTimeout(r,550));return (Number(clock.dataset.elapsed)-a)/((performance.now()-start)/1000)});
@@ -67,8 +107,11 @@ async function checkPlaybackControls(page){
   }
   await tap("pause");frozen=await elapsed();await page.waitForTimeout(300);assert.equal(await elapsed(),frozen);
   await tap("pause");await page.waitForFunction(a=>Number(document.querySelector("#clock").dataset.elapsed)>a,frozen);
-  await tap("pause");await tap("skip");
+  await tap("pause");await landscapeBattleFits(page,"landscape before skip",402);await tap("skip");
   await page.getByRole("button",{name:"Next round"}).waitFor({timeout:5000});
+  await landscapeBattleFits(page,"landscape resolved outcome",402);
+  await landscapeBattleFits(page,"short landscape resolved outcome",320);
+  await restorePortraitBattle(page);
   assert.equal(await controls.locator(".round-outcome b").textContent(),expected.win?"Victory":"Defeat");
   assert.equal(await elapsed(),expected.duration);
   assert.equal(await controls.locator("[data-act='skip']").count(),0);
@@ -91,6 +134,6 @@ await disconnect(server);server=null;
 await assert.rejects(fetch(origin+"/network-probe-"+Date.now(),{cache:"no-store"}), "origin is unreachable");
 await page.goto(url+"?offline=1",{waitUntil:"domcontentloaded"});assert.equal(await page.evaluate(async()=>{const {illustratedIds}=await import("./art.mjs");let images=await Promise.all(illustratedIds.map(id=>new Promise((ok,fail)=>{let image=new Image();image.onload=()=>ok(image.naturalWidth===192&&image.naturalHeight===192);image.onerror=()=>fail(Error("Missing offline creature "+id));image.src="./assets/creatures/"+String(id).padStart(3,"0")+".webp"})));return images.every(Boolean)}),true);await page.getByRole("button",{name:/Continue/}).click();await page.locator("[data-act='bonuses']").click();await page.getByRole("button",{name:"Close"}).click();await fits(page,"unified board");assert.ok(await page.locator(".hud").count());
 await settingsFromRun(page);await page.getByRole("button",{name:"Home"}).click();await page.getByRole("button",{name:"New run"}).click();await page.getByRole("button",{name:"Start new run"}).click();await pick(page,"mode","Draft");await page.locator("[data-act='setupnext']").click();await pick(page,"trainer",17);await page.locator("[data-act='setupcancel']").click();await page.getByRole("button",{name:/Continue · Day 2/}).waitFor();await page.getByRole("button",{name:"New run"}).click();await page.getByRole("button",{name:"Start new run"}).click();await selectSetup(page);await recruit(page,name);await page.waitForTimeout(300);
-await page.goto(url+"?offline=2",{waitUntil:"domcontentloaded"});await page.getByRole("button",{name:/Continue · Day 2/}).waitFor();if(size.width===390){await page.getByRole("button",{name:"Creature codex"}).click();assert.equal(await page.locator(".archive-filters").count(),1);assert.match(await page.locator("#archive-count").textContent(),/720 shown/);await page.locator("[data-act='db:trainers']").click();assert.equal(await page.locator(".lineitem").count(),10);await page.locator("[data-act='codex']").first().click();await page.locator("[data-act='synergies']").click();await page.getByRole("heading",{name:"Synergy grimoire"}).waitFor();assert.equal(await page.locator(".synergy-row").count(),33);await page.locator("[data-act='synergyinfo:wildfire']").click();await page.getByText("Burn spreads a smaller burn to another foe.").waitFor();await page.getByRole("button",{name:"Close"}).click();await page.getByRole("button",{name:"Home"}).click();await page.getByRole("button",{name:"New run"}).click();await page.getByRole("button",{name:"Start new run"}).click();await selectSetup(page,"Boss Rush",0,0);await page.locator(".boss-preview").waitFor();await page.locator("[data-act='buy:0']").click();await page.locator("[data-act='fight']").click();await page.locator("#combatfx").waitFor();await fits(page,"boss battle");await page.locator(".boss-banner").waitFor();await page.screenshot({path:"reports/"+name+"-boss.png",fullPage:true});await skipBattle(page);await page.getByRole("button",{name:"Next round"}).click({force:true});}if(size.width===390){await page.waitForTimeout(300);await checkPlaybackControls(page);await page.waitForTimeout(300);await checkEndless(page)}assert.equal(errors.length,0,errors.join("\n"));console.log(name,size,"online, disconnected origin, offline run and recovery passed");
+await page.goto(url+"?offline=2",{waitUntil:"domcontentloaded"});await page.getByRole("button",{name:/Continue · Day 2/}).waitFor();if(size.width===390){await page.getByRole("button",{name:"Creature codex"}).click();assert.equal(await page.locator(".archive-filters").count(),1);assert.match(await page.locator("#archive-count").textContent(),/720 shown/);await page.locator("[data-act='db:trainers']").click();assert.equal(await page.locator(".lineitem").count(),10);await page.locator("[data-act='codex']").first().click();await page.locator("[data-act='synergies']").click();await page.getByRole("heading",{name:"Synergy grimoire"}).waitFor();assert.equal(await page.locator(".synergy-row").count(),33);await page.locator("[data-act='synergyinfo:wildfire']").click();await page.getByText("Burn spreads a smaller burn to another foe.").waitFor();await page.getByRole("button",{name:"Close"}).click();await page.getByRole("button",{name:"Home"}).click();await page.getByRole("button",{name:"New run"}).click();await page.getByRole("button",{name:"Start new run"}).click();await selectSetup(page,"Boss Rush",0,0);await page.locator(".boss-preview").waitFor();await page.locator("[data-act='buy:0']").click();await page.locator("[data-act='fight']").click();await page.locator("#combatfx").waitFor();await fits(page,"boss battle");await page.locator(".boss-banner").waitFor();if(await page.locator("[data-act='pause']").count()){await page.locator("[data-act='pause']").click();await landscapeBattleFits(page,"boss landscape",402);await landscapeBattleFits(page,"short boss landscape",320);await restorePortraitBattle(page)}await skipBattle(page);await page.screenshot({path:"reports/"+name+"-boss.png",fullPage:true});await page.getByRole("button",{name:"Next round"}).click({force:true});}if(size.width===390){await page.waitForTimeout(300);await checkPlaybackControls(page);await page.waitForTimeout(300);await checkEndless(page)}assert.equal(errors.length,0,errors.join("\n"));console.log(name,size,"online, disconnected origin, offline run and recovery passed");
 }finally{await context.close();if(server)await disconnect(server)}
 }}finally{await browser.close()}}
