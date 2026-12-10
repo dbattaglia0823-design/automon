@@ -37,3 +37,6 @@ The refreshed palette uses obsidian navy (#0d1119), raised slate (#2d384a), parc
 
 ## Timing display (v0.5.3)
 All player-facing time values use seconds (including fractional seconds as needed). This supersedes the earlier millisecond display convention; internal millisecond stat snapshots and integer point values stay unchanged.
+
+## Active evolution placement (v0.5.4)
+When matching active creatures and reserve copies merge, retain the active creature's formation slot and prioritize consuming reserve copies. Cascades follow this rule at each stage. Bench-only merges stay on reserve. No new UI or save schema.

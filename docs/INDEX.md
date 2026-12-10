@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.5.3 — Seconds display
+# Mythbound: Arena v0.5.4 — Active evolution placement
+
+## v0.5.4 — Active-slot evolution priority
+Automatic purchases, cascades, explicit merges and legacy migration retain an active formation slot whenever an active matching creature participates. Existing active object identity, permanent stats, shiny state and held equipment are retained; consumed copies' equipment follows the existing recovery rules. Reserve copies are consumed first to avoid unnecessary active-slot vacancies. Bench-only evolutions remain on the bench. Auto-merge scans until stable, including chains that move to earlier active slots. 35 development engine test groups passed, including the former reserve-to-active Stage 3 bug, multiple positions, Evolutionist, legacy stone and migration. Previous v0.5.3 Pages succeeded and four Chromium plus two WebKit viewports passed; WebKit desktop smoke encountered a Next round stable-position wait, adjusted the test click to bypass stability waiting while retaining actual action. Current CI pending.
 
 ## v0.5.3 — Player-facing seconds
 All shared duration descriptions, cooldown inspector values and timing stat floats now use seconds with up to three fractional digits (e.g. 1.5s, 0.75s). Integer internal cooldown snapshots and point stats are unchanged; no balance or save changes. All 32 development engine groups passed, plus 100 identical old/new battle payload comparisons. Previous v0.5.2 full CI and deployment succeeded; new browser validation pending.
