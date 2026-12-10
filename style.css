@@ -538,3 +538,6 @@ button.shop-tier{min-height:0;padding:3px 6px;font:inherit;font-size:.66rem;line
 #battle-controls:not(.resolved) button{min-width:0;min-height:44px;padding:5px 3px;white-space:nowrap;touch-action:manipulation;font-variant-numeric:tabular-nums;transform:none}
 #battle-controls:not(.resolved) button:active{transform:none;filter:brightness(1.25)}
 @media(max-width:360px) and (max-height:740px){#battle-controls:not(.resolved){gap:3px}#battle-controls:not(.resolved) button{min-height:38px;font-size:.75rem}}
+
+/* Semi-cartoon illustrations retain smooth alpha at compact mobile sizes. */
+svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:auto!important;overflow:visible}svg[data-illustrated-creature] image{image-rendering:auto;pointer-events:none}

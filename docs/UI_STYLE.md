@@ -55,3 +55,6 @@ Formation column headers align with canonical depth and mirrored battlefield ord
 
 ## Battle playback controls (v0.6.1)
 Five stable touch targets: Pause/Resume, 1×, 2×, 4× and Skip. Only the playing speed or explicit pause is highlighted, with aria-pressed state. Selecting a speed resumes and remembers it; temporary modal/background suspension does not change manual pause. Clock/progress update independently of battlefield effects; Skip resolves into the ordinary battle report and next-round action even if optional visual rendering fails.
+
+## Illustrated creature pilot (v0.6.2)
+Twelve original transparent semi-cartoon WebP sprites use stable creature IDs and existing SVG wrappers. Remaining forms retain SVG fallback. No scene, labels or UI mockups included in runtime assets.
