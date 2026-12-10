@@ -33,7 +33,7 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
-          name: mythbound-arena-0.5.0
+          name: mythbound-arena-0.5.1
           path: dist
       - uses: actions/upload-pages-artifact@v3
         with:
