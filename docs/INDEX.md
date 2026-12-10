@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.6.4 — Illustrated creatures batch 3
+# Mythbound: Arena v0.6.5 — Independent rarity catalog
+
+## v0.6.5 — Independent rarity catalog
+Every one of 16 elements has at least two distinct stage-one recruit families in each of seven rarity bands. 236 families and 720 forms total; all 135 existing IDs, abilities, stats, rarity progression and illustrated art are retained. New families have thematic names, roles, scaling passives, three contiguous evolution forms and distinct procedural SVG fallbacks (not individually illustrated). Day 18 unlocks Mythical base recruits, Day 23 unlocks Celestial base recruits; Day 30 odds 6/10/16/20/28/14/6%. Relic odds unchanged; eggs cannot bypass the two new rarity gates. Existing owned-family bias, regional weighting, lock and purchase investment rules retained. Larger pool may make merging slower; balance playtesting and physical-device rendering remain pending. 53 engine groups passed using a JavaScript assertion adapter; official Node and browser CI pending.
 
 ## v0.6.4 — Illustrated creatures batch 3 (36/135 forms)
 Twelve new transparent 192×192 WebP sprites for Tidejaw, Shellwarden, Mistfin and Briarling stages 1–3 (IDs 15–23 and 27–29). Source generation af3c0914-2bc1-42d9-910c-8326175ed18a. Explicit alpha-component mapping with a 24/255 threshold and two-pixel fringe preservation, reviewed on dark and light gameplay-scale contact sheets. Each exported binary matches its uploaded Git blob hash. All 12 illustrated families use stable IDs; 99 forms retain the existing fallback. Registry, precache and art tests updated; no gameplay changes. Previous v0.6.3 CI and Pages passed. Current browser/device validation pending.
