@@ -515,3 +515,20 @@ dialog.bonuses-dialog[open]{position:fixed;inset:0;margin:auto;display:flex;flex
 /* v0.5.6: clickable tier badge retains the previous compact dimensions. */
 button.shop-tier{min-height:0;padding:3px 6px;font:inherit;font-size:.66rem;line-height:1.15;white-space:nowrap;color:var(--gold);cursor:pointer}.shop-odds-list .lineitem{padding:5px 0}.shop-odds-list b{font-variant-numeric:tabular-nums}
 @media(max-width:360px){button.shop-tier{padding:2px 4px;font-size:.58rem}}
+
+/* v0.6.0: shared column semantics for the mirrored battle and preparation board. */
+.position-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-items:center;text-align:center;color:#e8c99b;font-size:.66rem;letter-spacing:.04em;font-weight:750;line-height:1.15}
+.position-labels span{border-bottom:1px solid #a9a28c55;padding:2px 0}
+.battle-position-labels{font-size:.6rem;margin:1px 0}
+.formation-columns{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px}
+.unified-board .team-panel .formation-columns{grid-template-columns:repeat(3,minmax(0,1fr))}
+.passive-details{margin-top:6px;border-top:1px solid #566681;padding-top:5px}
+.passive-details .label{color:var(--gold)}
+.offer.relic-offer{border-color:var(--offer-rarity,#92764c)}
+.report-row .meter{height:6px;margin:4px 0}.report-row .meter span{background:#d28d78}.battle-report-list{display:grid;gap:6px}
+.relic-set-list{margin-bottom:5px}.relic-set-list p{font-size:.72rem}
+@media(max-width:599px){.position-labels{font-size:.56rem}.battle-position-labels{font-size:.48rem}.battle-position-labels span{padding:1px 0}.battle-controls.resolved button{font-size:.68rem;padding:3px 5px;min-height:32px}}
+
+.evolution-glow .prep-sprite{animation:evolution-pulse .8s ease-out}
+@keyframes evolution-pulse{0%{filter:brightness(1.8) drop-shadow(0 0 12px #ffdc8a);transform:scale(.8)}45%{filter:brightness(1.4) drop-shadow(0 0 8px #ffd28a);transform:scale(1.12)}100%{filter:none;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.evolution-glow .prep-sprite{animation:none}}

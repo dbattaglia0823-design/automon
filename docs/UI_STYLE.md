@@ -49,3 +49,6 @@ Merchant tier badge opens the existing detail modal for current rarity odds and 
 
 ## Evolution ability ranks (v0.5.7)
 Creature inspection displays the retained family ability name and rank (matching stage). The description shares the engine's rank-scaled values; awakening branches retain the ability even if their element changes. Wisp inspection identifies Burst. No additional screens or controls.
+
+## Tactical depth (v0.6.0)
+Formation column headers align with canonical depth and mirrored battlefield ordering. Inspector has a family passive section. Shop relic cards display rarity; Bonuses has a collapsible set checklist. Battle report reuses independently scrolling modal. Existing local artwork is retained; evolution adds a reduced-motion-aware pulse and synthesized merge cue. Custom simulation exposes per-side trainer, relic and numeric bonuses.

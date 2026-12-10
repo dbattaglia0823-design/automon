@@ -2,7 +2,7 @@
 
 A mobile-first, offline creature-collecting auto-battler built in the selected AutoMon repository.
 
-**Version:** 0.5.7 (Obsidian Atlas UI refresh; not the full one-prompt specification).
+**Version:** 0.6.0 (Tactical depth; not the full one-prompt specification).
 
 - [Implementation, architecture, testing and limitations](docs/INDEX.md)
 - [GitHub Actions](../../actions)
@@ -19,3 +19,6 @@ npm test
 npm run build
 ```
 The dependency-free static production site is in `dist`. Serve it over HTTPS or localhost. For GitHub Pages, choose Settings → Pages → Source → GitHub Actions if automatic enablement fails. Browser smoke tests are configured for Chromium and WebKit. No real-device testing has been performed.
+
+## Balance simulations
+`npm run balance -- 1 30` runs seeded synthetic expeditions over every selectable trainer, region and three heuristic strategies. Arguments are repetitions per scenario and battle horizon. Results are diagnostics, not player telemetry.
