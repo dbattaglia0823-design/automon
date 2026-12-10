@@ -271,3 +271,56 @@ dialog::backdrop{background:#05090cb8;backdrop-filter:blur(2px)}
 @media(max-width:599px){.hud .ui-glyph{width:10px;height:10px}.hud-settings .ui-glyph{width:17px;height:17px}.hud .label{font-size:.58rem}.unified-board .team-meta .ui-glyph,.unified-board .shop-actions .ui-glyph{display:none}.offer .lock .ui-glyph{width:12px;height:12px}.hero h1{letter-spacing:.035em}.shop-tier{font-size:.61rem}}
 @media(prefers-reduced-motion:reduce){button,.setup-choice{transition:none!important}}
 .high{--muted:#f0f0e8;--line:#aebcb9;--gold:#ffe4aa;--text:#fffef5}.high .slot.empty{border-color:#e0e7df}.high .label{color:#f1f3ec}.high button{border-color:#bec8c1}.high .panel{border-color:#aebcb9}
+
+/* v0.4.5 — density-first menus. All finite setup choices are present together. */
+[data-screen="setup"] #app{min-height:100dvh;display:flex;flex-direction:column}
+.dense-setup{width:100%;max-width:1080px;flex:1;align-content:start;gap:8px;padding-bottom:8px}
+[data-screen="setup"] .setup-footer{position:sticky;bottom:0;left:auto;transform:none;margin:0 auto;width:min(100%,1080px);gap:5px}
+.selection-context{display:flex;flex-wrap:wrap;gap:3px 9px;color:var(--muted);font-size:.65rem;line-height:1.2}
+.selection-context:empty{display:none}
+.selection-detail{display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap;min-width:0;line-height:1.25}
+.selection-detail b{color:var(--gold);font-size:.78rem}.selection-detail span{color:var(--text);font-size:.72rem}
+.dense-setup .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dense-setup .mode-tile{min-height:70px;padding:6px;gap:3px}.dense-setup .mode-emblem{width:23px;height:23px}.dense-setup .tile-kicker{font-size:.53rem}
+.dense-setup .mode-tile .tile-desc{display:none}.dense-setup .mode-tile .tile-rule{font-size:.65rem;margin-top:0;padding:0}
+.dense-setup .trainer-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.dense-setup .trainer-tile{aspect-ratio:auto;min-height:70px;max-height:none;padding:4px 2px;gap:2px}
+.dense-setup .trainer-category{font-size:.53rem;line-height:1.15;margin:0}
+.dense-setup .trainer-art{width:32px;max-width:100%;height:32px;aspect-ratio:1}
+.dense-setup .trainer-tile b{font-size:clamp(.65rem,2.65vw,.89rem);line-height:1.12;overflow-wrap:anywhere}
+.dense-setup .trainer-perk{display:none}
+.dense-setup .selection-mark{width:15px;height:15px;font-size:.63rem;top:3px;right:3px}
+.dense-setup .region-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dense-setup .region-scene{height:44px}.dense-setup .region-copy{padding:5px;gap:3px}
+.dense-setup .region-copy .tile-desc,.dense-setup .region-guardian{display:none}
+.dense-setup .region-elements{gap:2px}.dense-setup .region-elements span{padding:2px 3px;font-size:.57rem}
+.dense-setup .seed-inline input{min-height:32px}
+.settings-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.settings-grid .panel{min-width:0;align-content:start;gap:6px}
+.settings-grid h3{font-size:1rem;color:var(--gold)}
+.settings-grid .volume-field{grid-template-columns:minmax(48px,auto) minmax(0,1fr);gap:4px;font-size:.78rem;min-height:32px}
+.settings-grid input[type=range]{min-height:32px;padding:0;min-width:0}
+.settings-display label{font-size:.76rem}.settings-display .row{flex-wrap:nowrap;min-height:30px;gap:4px}
+.settings-display input[type=checkbox]{width:20px;min-width:20px;min-height:24px;margin:0}
+.settings-display .speed-field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+.settings-display select{min-height:32px;padding:3px;width:52px}
+.settings-save{grid-column:1/-1}.save-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.save-grid button{font-size:.76rem;padding:5px;min-height:40px}
+.records-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:calc(100dvh - 190px - env(safe-area-inset-top));min-height:70px;overflow-y:auto;overscroll-behavior:contain;padding:1px}
+.records-grid .lineitem{display:grid;gap:3px;align-content:start;min-width:0;background:var(--surface-deep);border:1px solid var(--line);border-radius:6px;padding:6px;line-height:1.2}
+.records-grid .lineitem b{font-size:.73rem}.records-grid .lineitem .muted{font-size:.65rem;line-height:1.2}.records-grid .tag{font-size:.62rem;justify-self:start;padding:2px 4px}
+.lesson-grid{display:grid;gap:6px}.lesson{background:var(--surface-deep);border:1px solid var(--line);border-radius:6px;padding:7px}.lesson h3{font-size:.94rem;margin-bottom:3px;color:var(--gold)}.lesson p{font-size:.75rem;line-height:1.35}
+@media(min-width:600px){
+.dense-setup .mode-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.dense-setup .mode-tile{padding:9px;min-height:112px}.dense-setup .mode-tile .tile-desc{display:block;font-size:.72rem}.dense-setup .mode-emblem{width:30px;height:30px}
+.dense-setup .trainer-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.dense-setup .trainer-tile{min-height:99px;padding:5px;gap:3px}.dense-setup .trainer-art{width:44px;height:44px}.dense-setup .trainer-tile b{font-size:.94rem}.dense-setup .trainer-category{font-size:.59rem}.dense-setup .trainer-perk{display:block;font-size:.68rem;line-height:1.15}
+.dense-setup .region-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dense-setup .region-scene{height:72px}.dense-setup .region-copy{padding:8px}.dense-setup .region-copy .tile-desc,.dense-setup .region-guardian{display:block}
+.records-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(100dvh - 165px)}.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson p{font-size:.86rem}
+}
+@media(min-width:900px){.dense-setup .trainer-tile{min-height:105px}.dense-setup .trainer-art{width:48px;height:48px}.dense-setup .trainer-perk{font-size:.72rem}.records-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.save-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.settings-grid .volume-field{font-size:.9rem}.settings-display label{font-size:.9rem}}
+@media(max-width:360px){.dense-setup{padding:5px 6px;gap:5px}.dense-setup .trainer-grid{gap:4px}.dense-setup .trainer-tile{min-height:67px}.dense-setup .trainer-art{width:29px;height:29px}.dense-setup .mode-tile{min-height:66px}.dense-setup .region-scene{height:39px}.selection-detail span{font-size:.69rem}.settings-grid{gap:5px}.settings-grid .panel{padding:7px;gap:4px}.settings-display .speed-field{grid-template-columns:1fr}.settings-grid .volume-field{font-size:.72rem}.lesson{padding:5px}.lesson p{font-size:.72rem}}
+.large .dense-setup .trainer-grid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.large .dense-setup .trainer-tile{min-height:88px}.large .dense-setup .trainer-tile b{font-size:1rem}.large .dense-setup .trainer-perk{display:block}.large .dense-setup{padding-bottom:8px}
+
+/* Let the archive list occupy exactly the remaining viewport; preserve scroll fallback. */
+[data-screen="records"] .shell{min-height:100dvh;height:100dvh;grid-template-rows:auto minmax(0,1fr)}
+[data-screen="records"] .shell>.panel{min-height:0;grid-template-rows:auto auto auto minmax(0,1fr)}
+[data-screen="records"] .records-grid{min-height:0;max-height:none;align-content:start}
+[data-screen="setup"] .setup-summary{display:grid;gap:3px}
+.large[data-screen="records"] .shell{height:auto;min-height:100dvh;grid-template-rows:auto auto}.large[data-screen="records"] .records-grid{max-height:70dvh}
