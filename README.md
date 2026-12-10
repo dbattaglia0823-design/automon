@@ -2,7 +2,7 @@
 
 A mobile-first, offline creature-collecting auto-battler built in the selected AutoMon repository.
 
-**Version:** 0.5.1 (Ten distinct trainers; not the full one-prompt specification).
+**Version:** 0.5.2 (Obsidian Atlas UI refresh; not the full one-prompt specification).
 
 - [Implementation, architecture, testing and limitations](docs/INDEX.md)
 - [GitHub Actions](../../actions)

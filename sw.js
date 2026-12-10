@@ -1,4 +1,4 @@
-const VERSION="mythbound-0.5.1";
+const VERSION="mythbound-0.5.2";
 const ASSETS=["./","./index.html","./style.css","./engine.mjs","./art.mjs","./game.mjs","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener("install",e=>e.waitUntil((async()=>{let c=await caches.open(VERSION);await c.addAll(ASSETS.map(p=>new Request(url(p),{cache:"reload"})))})()));
