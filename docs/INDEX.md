@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.5.2 — Obsidian Atlas
+# Mythbound: Arena v0.5.3 — Seconds display
+
+## v0.5.3 — Player-facing seconds
+All shared duration descriptions, cooldown inspector values and timing stat floats now use seconds with up to three fractional digits (e.g. 1.5s, 0.75s). Integer internal cooldown snapshots and point stats are unchanged; no balance or save changes. All 32 development engine groups passed, plus 100 identical old/new battle payload comparisons. Previous v0.5.2 full CI and deployment succeeded; new browser validation pending.
 
 ## v0.5.2 — Obsidian Atlas visual refresh
 Toolkit consultation: knowledge/INDEX.md, curated UI library INDEX/USAGE, Godot/Web references, functional Template Library, Menu Variants, UI Template Contract, and web conventions. Adapted the Hero Split, Detail First and compact shop patterns with original CSS/local SVG assets; no imported external libraries, fonts or artwork. Reworked the home landscape and navigation groups, brass/navy surfaces, compact HUD progress, shop rarity and ownership cues, accessible income-breakdown overlay, creature stat accents, archive filters and result count, settings and battle controls. Trainer archive now lists the ten selectable trainers with their original portrait IDs, while retired trainer saves remain valid. Preserved existing combat engine, action IDs, storage format and compact formation/drag layout. Development syntax checks passed; previous v0.5.1 validation 48544113880 and Pages 48544112320 both succeeded (Chromium/WebKit full suite). New browser tests cover home art/grouping, income overlay and archive filtering/ten trainer cards. Current CI and actual device verification pending.

@@ -34,3 +34,6 @@ Ten selectable trainers, two columns on narrow phones and five columns on wider 
 
 ## Obsidian Atlas (v0.5.2)
 The refreshed palette uses obsidian navy (#0d1119), raised slate (#2d384a), parchment brass (#e9c58b), jade (#92d1b7) and coral (#f1a39a). Toolkit Hero Split informs the home composition, Detail First informs creature inspection, and the compact shop/searchable-list contract informs merchant and archive hierarchy. Kenney Adventure/RPG and Pixel Fantasy UI are visual references only; no third-party code or art is imported. Local region SVG provides the home backdrop. HUD progress uses a non-interactive fill beneath the existing numbers. Income details reuse the modal and existing calculation. Existing five-creature/one-item shop, touch swap targets, battle positions, cooldowns, whole-number stats and offline save contracts remain unchanged. The archive uses ten selectable trainer IDs, not the full legacy array. Previous v0.5.1 CI succeeded; current visual regression checks pending.
+
+## Timing display (v0.5.3)
+All player-facing time values use seconds (including fractional seconds as needed). This supersedes the earlier millisecond display convention; internal millisecond stat snapshots and integer point values stay unchanged.

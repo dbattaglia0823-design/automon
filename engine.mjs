@@ -183,7 +183,8 @@ function statSnapshot(x,t,has,laststand=false){return {attack:attackPower(x,t,ha
 function creatureStats(o,u,slot=-1){let c=creatures[u.id],b=openingStats(o,u,slot),effect=k=>effectValue(o,u,k),x={...c,trainer:o.trainer,atk:b.attack,armor:b.armor,health:b.health,max:b.health,shield:b.shield,cd:b.cd},has=(_,k)=>whole(effect(k==="armor"?"fortify":k==="strength"?"strength":k==="overcharge"?"overcharge":"__none"));return statSnapshot(x,0,has)}
 function preparationStats(o,u,slot){let s=creatureStats(o,u,slot);for(let k of ["crit","dodge","drain","heal","burn","poison","bleed","regen","reflect","thorns","gold","haste","slow","speed"])s[k]=whole(effectValue(o,u,k)*(k==="speed"?1000:["crit","dodge","drain"].includes(k)?100:1));return s}
 function statChanges(before,after,keys=["attack","armor","maxHealth","shield","cooldown"]){return keys.map(k=>({key:k,delta:whole((after[k]??0)-(before[k]??0)),label:statLabels[k]||k})).filter(x=>x.delta!==0)}
-function formatDuration(seconds){let ms=whole(seconds*1000);return ms%1000===0?ms/1000+"s":ms+"ms"}
+// Player-facing time is expressed in seconds; retain millisecond precision internally.
+function formatDuration(seconds){return String(whole(seconds*1000)/1000)+"s"}
 function abilityValues(c,power,trainer=-1){let q=power*(trainer===10?1.25:1),shadow=trainer===13?1.5:1,spell=trainer===10?1.25:1,stage=c.stage;switch(c.ability){
 case"burn":return {amount:whole((5+stage*3)*spell),duration:6,targets:1};
 case"spread":return {amount:whole((5+stage*2)*spell),duration:6,targets:2};
