@@ -58,3 +58,6 @@ Five stable touch targets: Pause/Resume, 1×, 2×, 4× and Skip. Only the playin
 
 ## Illustrated creature pilot (v0.6.2)
 Twelve original transparent semi-cartoon WebP sprites use stable creature IDs and existing SVG wrappers. Remaining forms retain SVG fallback. No scene, labels or UI mockups included in runtime assets.
+
+## Illustrated creatures batch 2 (v0.6.3)
+Adds Cinderhorn, Ashmoth, Pyrebeak and Reefling stage 1–3. Total 24/135 illustrated; other forms retain fallback. Same right-facing transparent WebP convention.

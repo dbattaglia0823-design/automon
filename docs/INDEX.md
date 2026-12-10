@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.6.2 — Illustrated creature pilot
+# Mythbound: Arena v0.6.3 — Illustrated creatures batch 2
+
+## v0.6.3 — Illustrated creatures batch 2 (24/135 forms)
+Twelve new original transparent 192×192 WebP sprites for Cinderhorn, Ashmoth, Pyrebeak and Reefling stages 1–3 (IDs 3–14). Source image generation gen_id 77c5d023-86c5-4c02-92b9-3638ede64aeb; alpha crop and trim, centered bottom-aligned canvas, reviewed contact sheet on dark background. All eight illustrated families use stable creature IDs; remaining 111 retain the SVG fallback. Offline cache, asset registry and engine coverage updated. No gameplay changes. Current CI and physical-device validation pending.
 
 ## v0.6.2 — Illustrated creature pilot (12/135 forms)
 Original generated semi-cartoon sprites for Emberkit, Mossbuck, Rivetbeetle and Starwhale stages 1–3, IDs 0–2, 24–26, 75–77 and 117–119. Transparent 192×192 WebP assets under assets/creatures; SVG wrappers retain existing sizing, battle mirroring and selectors. Shiny palette uses a hue/saturation filter. All other 123 forms use existing procedural SVG until individually reviewed replacements exist. Build validates transparency flag and dimensions; offline cache includes all 12 assets. Engine/art development harness passed 52 groups; browser offline decode checks added, CI pending. Source: original image generation gen_id ff3b9c1c-3b2d-4210-ba71-a53165dc5ac8, isolated 3×4 sheet; crowded/promotional outputs rejected. No combat or save changes.
