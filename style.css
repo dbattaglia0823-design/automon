@@ -179,3 +179,11 @@ dialog [hidden]{display:none!important}
 }
 @media(min-width:600px) and (max-width:899px){.unified-board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 @media(min-width:900px){.unified-board .team-panel .arena .slot{min-height:100px}.unified-board .shopgrid .offer .slot{min-height:112px}}
+
+/* v0.4.1: economy information replaces the paid upgrade control. */
+.income-preview{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;min-height:32px;padding:3px 4px;background:#142d29;border:1px solid #446b58;border-radius:8px;text-align:center;line-height:1.1}
+.income-preview b{color:#a9e1ac;font-size:.97rem}.income-preview small{font-size:.62rem;color:#c2d8c5}.shop-tier{white-space:nowrap;color:var(--gold)}
+@media(max-width:599px) and (max-height:740px){
+.shell:has(.unified-board){gap:3px;padding-top:calc(env(safe-area-inset-top) + 3px);padding-bottom:calc(env(safe-area-inset-bottom) + 3px)}
+.unified-board{gap:3px}.unified-board .panel{padding:4px;gap:3px}.unified-board .team-panel{gap:3px}.unified-board .team-panel .arena{padding:2px;gap:2px}.unified-board .team-panel .arena .slot{min-height:53px}.unified-board .team-panel .arena .slot>svg{height:20px}.unified-board .bench .slot{min-height:38px}.unified-board .offer .slot{min-height:46px}.unified-board .offer.sold{min-height:77px}.unified-board #shop{gap:3px}.unified-board .offer .slot>svg{height:19px}.unified-board .shopgrid{gap:3px}.unified-board .shop-actions button{min-height:31px}.unified-board .income-preview{min-height:31px;padding:2px}.unified-board .income-preview b{font-size:.85rem}.unified-board .income-preview small{font-size:.55rem}
+}
