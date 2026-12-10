@@ -417,3 +417,9 @@ dialog::backdrop{background:#05090cb8;backdrop-filter:blur(2px)}
 .ability-charge.cast-flash{border-color:#fff2ae;box-shadow:0 0 9px #ffe79e;background:#b3893f}
 @media(max-width:599px){.ability-charge{width:4px}.owned-preview{top:13px;right:2px;font-size:.52rem;padding:1px 2px}.region-difficulty{font-size:.56rem}.unified-board .team-panel .arena .prep-sprite svg{max-height:29px}.unified-board .team-panel .arena .prep-figure .name{display:none}.unified-board .team-panel .bench .prep-figure{min-height:44px;max-height:47px}.unified-board .team-panel .bench .prep-sprite svg{max-height:21px}.unified-board .team-panel .bench .prep-figure .battle-statline span{font-size:.49rem;padding:1px 1px}.dense-setup .region-copy{gap:2px;padding:4px}}
 @media(min-width:900px){.unified-board .team-panel .bench .prep-figure{min-height:70px;max-height:80px}.unified-board .team-panel .bench .prep-sprite svg{max-height:44px}.unified-board .team-panel .arena .prep-sprite svg{max-height:65px}.unified-board .team-panel .arena .prep-figure{min-height:100px}}
+
+/* v0.5.0: four distinct modes, larger descriptions instead of redundant pages. */
+.dense-setup .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;width:100%;margin-inline:auto}
+.dense-setup .mode-tile{min-height:106px;padding:9px;gap:4px}.dense-setup .mode-tile .tile-desc{display:block;font-size:.72rem;line-height:1.2}.dense-setup .mode-tile .tile-rule{font-size:.66rem}.dense-setup .mode-emblem{width:26px;height:26px}
+@media(min-width:600px){.dense-setup .mode-tile{min-height:138px;padding:13px}.dense-setup .mode-tile .tile-desc{font-size:.85rem}.dense-setup .mode-emblem{width:35px;height:35px}}
+@media(max-width:360px) and (max-height:740px){.dense-setup .mode-tile{min-height:92px;padding:6px;gap:3px}.dense-setup .mode-tile .tile-desc{font-size:.64rem}.dense-setup .mode-emblem{width:21px;height:21px}}
