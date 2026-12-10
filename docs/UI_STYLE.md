@@ -61,3 +61,6 @@ Twelve original transparent semi-cartoon WebP sprites use stable creature IDs an
 
 ## Illustrated creatures batch 2 (v0.6.3)
 Adds Cinderhorn, Ashmoth, Pyrebeak and Reefling stage 1–3. Total 24/135 illustrated; other forms retain fallback. Same right-facing transparent WebP convention.
+
+## Illustrated creatures batch 3 (v0.6.4)
+Adds Tidejaw, Shellwarden, Mistfin and Briarling stage 1–3. Total 36/135 illustrated; other forms retain fallback. Same right-facing transparent WebP convention.

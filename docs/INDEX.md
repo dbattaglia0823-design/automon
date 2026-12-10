@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.6.3 — Illustrated creatures batch 2
+# Mythbound: Arena v0.6.4 — Illustrated creatures batch 3
+
+## v0.6.4 — Illustrated creatures batch 3 (36/135 forms)
+Twelve new transparent 192×192 WebP sprites for Tidejaw, Shellwarden, Mistfin and Briarling stages 1–3 (IDs 15–23 and 27–29). Source generation af3c0914-2bc1-42d9-910c-8326175ed18a. Explicit alpha-component mapping with a 24/255 threshold and two-pixel fringe preservation, reviewed on dark and light gameplay-scale contact sheets. Each exported binary matches its uploaded Git blob hash. All 12 illustrated families use stable IDs; 99 forms retain the existing fallback. Registry, precache and art tests updated; no gameplay changes. Previous v0.6.3 CI and Pages passed. Current browser/device validation pending.
 
 ## v0.6.3 — Illustrated creatures batch 2 (24/135 forms)
 Twelve new original transparent 192×192 WebP sprites for Cinderhorn, Ashmoth, Pyrebeak and Reefling stages 1–3 (IDs 3–14). Source image generation gen_id 77c5d023-86c5-4c02-92b9-3638ede64aeb; alpha crop and trim, centered bottom-aligned canvas, reviewed contact sheet on dark background. All eight illustrated families use stable creature IDs; remaining 111 retain the SVG fallback. Offline cache, asset registry and engine coverage updated. No gameplay changes. Current CI and physical-device validation pending.
