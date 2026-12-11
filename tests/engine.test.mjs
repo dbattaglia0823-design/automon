@@ -156,3 +156,14 @@ test("pack selection constrains shops, eggs, AI and purchases, with deterministi
  const real=E.start("pack-real-fight",0,0,"Classic",["storm"]);assert.ok(E.buy(real,0));let pending=E.fight(real);assert.ok(pending.enemy.team.filter(Boolean).every(u=>E.packCreature(real,u.id)));
  const boss=E.start("pack-boss",0,0,"Boss Rush",["grave"]);assert.ok(E.buy(boss,0));assert.ok(E.fight(boss).enemy.boss!==undefined);
 });
+
+test("seeded two-pack assignment is distinct, reproducible and covers all 28 unordered combinations",()=>{
+ const counts=new Map;for(let i=0;i<5600;i++){const seed="pack-draw:"+i,ids=E.drawPacks(seed);assert.equal(ids.length,2);assert.ok(E.validPackIds(ids));assert.deepEqual(ids,E.drawPacks(seed));assert.deepEqual(ids,[...ids].sort());const key=ids.join("+");counts.set(key,(counts.get(key)||0)+1)}
+ assert.equal(counts.size,28);assert.ok([...counts.values()].every(n=>n>100&&n<300));
+ const changed=E.drawPacks("mutable");changed.pop();assert.equal(E.drawPacks("mutable").length,2);
+ for(const mode of E.modes){for(let i=0;i<20;i++){let seed="expedition:"+i,s=E.startExpedition(seed,0,i%6,mode);assert.deepEqual(s.packIds,E.drawPacks(seed));assert.deepEqual(s,E.start(seed,0,i%6,mode,E.drawPacks(seed)));assert.deepEqual(s.packIds,E.startExpedition(seed,7,(i+1)%6,mode).packIds);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(s,o.id)));assert.ok(E.valid(JSON.parse(JSON.stringify(s))))}}
+ let sandbox=E.startExpedition("sandbox",0,0,"Sandbox",true);assert.equal(sandbox.packIds,undefined);assert.equal(E.runCreatures(sandbox).length,417);
+ let rejected=false;try{E.startExpedition("invalid",0,0,"Classic",true)}catch{rejected=true}assert.ok(rejected);
+ let old=E.start("legacy",0,0,"Classic",["wildfire"]);assert.ok(E.valid(old));assert.deepEqual(old.packIds,["wildfire"]);
+ let s=E.startExpedition("continuation",0,0,"Classic");const ids=[...s.packIds];s.phase="victory";s.wins=10;assert.ok(E.endless(s));assert.deepEqual(s.packIds,ids);
+});
