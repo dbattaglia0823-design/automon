@@ -1,0 +1,152 @@
+{
+  "version": "0.7.38",
+  "sourceGeneration": "3a9e0331-0080-4937-b1d6-621e6e1b0cdc",
+  "format": "192x192 transparent lossless WebP",
+  "method": "Original 4x4 sheet; connected checkerboard removal, centered 174px maximum extent, dark-background review",
+  "assets": [
+    {
+      "id": 1,
+      "name": "Bark tonic",
+      "folder": "items",
+      "path": "assets/items/001.webp",
+      "bytes": 43160,
+      "gitSha": "58b864de8ea23e0027b5878646734579c9f71b27",
+      "sha256": "129d956d1f51813ec3be2a19901e4039a478fc7f00326b70690411733b812cf4"
+    },
+    {
+      "id": 2,
+      "name": "Heart fruit",
+      "folder": "items",
+      "path": "assets/items/002.webp",
+      "bytes": 42382,
+      "gitSha": "3a0e664eccfb6b5af16f54c813d9e12ce59a370a",
+      "sha256": "6d9448cd84654f6ff86507187d34349e1265a2363de19676d89d5aa2373e5e11"
+    },
+    {
+      "id": 3,
+      "name": "Evolution stone",
+      "folder": "items",
+      "path": "assets/items/003.webp",
+      "bytes": 40644,
+      "gitSha": "a00449d5a0e719a06b6a786d4a73df6782e532c9",
+      "sha256": "9553123128355ec3b8c9551db4330611635b23c111fe076e59a95613d30dd414"
+    },
+    {
+      "id": 4,
+      "name": "Gold pouch",
+      "folder": "items",
+      "path": "assets/items/004.webp",
+      "bytes": 49254,
+      "gitSha": "94ce11e0175cbfed57b3356acb01e301d9afa1cb",
+      "sha256": "f5dafd919fd038999364d76700f4ee89453e2dba76973a8fc7b75e5db103080c"
+    },
+    {
+      "id": 5,
+      "name": "Refresh ticket",
+      "folder": "items",
+      "path": "assets/items/005.webp",
+      "bytes": 38678,
+      "gitSha": "d3fb6de7117120601be84afcff5ea89dcf30b480",
+      "sha256": "70c902aafe2ee9a26659083081ec6b23cf55fdc2d1c8748a5fb10f1fc8a9df31"
+    },
+    {
+      "id": 6,
+      "name": "Titan elixir",
+      "folder": "items",
+      "path": "assets/items/006.webp",
+      "bytes": 41894,
+      "gitSha": "d3822646d710f28e0f57679653845a7d87b74536",
+      "sha256": "d899998e0b3ad480fe05f2398abb13f3fe1c9e736c2f99f60707b973cd4c1bc6"
+    },
+    {
+      "id": 7,
+      "name": "War scroll",
+      "folder": "items",
+      "path": "assets/items/007.webp",
+      "bytes": 49264,
+      "gitSha": "6670206af2d38e454a8b5701b3723d56f09cae56",
+      "sha256": "4a82635d084c22f19c11577ef09cc2583bfed7ed18113ec61e727e97366706b6"
+    },
+    {
+      "id": 8,
+      "name": "Steel fruit",
+      "folder": "items",
+      "path": "assets/items/008.webp",
+      "bytes": 40926,
+      "gitSha": "f56dd3d40b4671bae39295551e459da0043e3648",
+      "sha256": "9b3f173b1b60d1f1c2d855e3ba32e51ac662d6918847495d20a38a557136eb0d"
+    },
+    {
+      "id": 9,
+      "name": "Royal purse",
+      "folder": "items",
+      "path": "assets/items/009.webp",
+      "bytes": 46378,
+      "gitSha": "efbff2f9115a6f9dca3b17870595cdf88be64210",
+      "sha256": "3af2fbcb72066aab29432f3a80d8eb66c19fa375def27037efaa1ecde7cf27c7"
+    },
+    {
+      "id": 10,
+      "name": "Sun awakening stone",
+      "folder": "items",
+      "path": "assets/items/010.webp",
+      "bytes": 41246,
+      "gitSha": "1c2a9c54e375ad401c35ef918496eb17514c0020",
+      "sha256": "b776bcddea7d47630acd493617ac66fca450fe966288b1eca9a737b9243ca685"
+    },
+    {
+      "id": 11,
+      "name": "Moon awakening stone",
+      "folder": "items",
+      "path": "assets/items/011.webp",
+      "bytes": 39516,
+      "gitSha": "79669aaf1d83e40ded15ad84e9bbd4e788dfbbd1",
+      "sha256": "370dbbd954ffb4f81aad042e86ed9178fae137b0af80113016ff3ea0030f547d"
+    },
+    {
+      "id": 12,
+      "name": "Camp ration",
+      "folder": "items",
+      "path": "assets/items/012.webp",
+      "bytes": 44596,
+      "gitSha": "5b35a260cb3c42d2ef4a2ae5273352492c14cd2d",
+      "sha256": "c80dfa0bc516b79702a213eb9a05a24d3390287f3fd56ccb43d4a6f2cbcc3fbf"
+    },
+    {
+      "id": 13,
+      "name": "War feast",
+      "folder": "items",
+      "path": "assets/items/013.webp",
+      "bytes": 49620,
+      "gitSha": "4cd72f2f80a5ab920352a4f959aa6b1abb8097a9",
+      "sha256": "1bed099cb1ea4d46bfbf3197c9383df70e8976361306852d82f1c36909725b0a"
+    },
+    {
+      "id": 14,
+      "name": "Iron banquet",
+      "folder": "items",
+      "path": "assets/items/014.webp",
+      "bytes": 38446,
+      "gitSha": "4187456efb3c14c2417edda7236561d7d5b23303",
+      "sha256": "66dc34c2c653a2c6e22a0d3c7edbfb82d4129b943d36b1727c252faf8273a1f6"
+    },
+    {
+      "id": 15,
+      "name": "Life ember",
+      "folder": "items",
+      "path": "assets/items/015.webp",
+      "bytes": 43772,
+      "gitSha": "7eb4d41bfeea68b9a996897a13133bd25b6aa462",
+      "sha256": "de5ed837b0692d4d82f15a4b6ad748f2f0d8beedce08de77a3f79c7be349d191"
+    },
+    {
+      "id": 16,
+      "name": "Golden chest",
+      "folder": "items",
+      "path": "assets/items/016.webp",
+      "bytes": 49600,
+      "gitSha": "0b760cebdded3fd2dcbba28209de32753fa353ca",
+      "sha256": "ffa734a50687defe9e59ce8a5bc6fe741a389a0e0303d98634d8388df5e5c0ff"
+    }
+  ]
+}

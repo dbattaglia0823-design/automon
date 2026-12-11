@@ -1,3 +1,7 @@
+# Mythbound: Arena v0.7.38 — Consumable artwork batch 1
+
+16 additional original illustrated consumable icons (IDs 1–16, Bark tonic through Golden chest). Removed the generated sheet's baked-in checkerboard by connected-background isolation, mapped item silhouettes, centered within transparent 192×192 lossless WebP exports, and reviewed on the dark interface. Exact uploaded Git blob hashes matched local files. Equipment remains 51/51; consumables 17/30. Shared emblem registry and offline cache expanded; existing build/allowlist and offline archive checks follow the registry. Development JS assertion harness: 99 groups passed; game/worker syntax checked. No gameplay or saved data changes. Official CI and physical device verification separate. [Manifest](item-artwork-0.7.38.json).
+
 # Mythbound: Arena v0.7.37 — Equipment artwork complete
 
 19 additional illustrated equipment sprites (IDs 32–50, Exposed Blade through Blood Covenant) and the first consumable (Might draught, ID 0). All 20 original icons are transparent lossless 192×192 WebP, visually reviewed against the dark interface and Git blob hashes matched to local exports. Equipment 51/51, consumables 1/30; remaining 29 items retain SVG fallback. Existing shared emblem renderer and offline build/cache/allowlist use the expanded registry. Added offline item archive decode regression. Development JS assertion harness: 99 groups passed; browser test syntax checked. Official CI and device validation separate. No game mechanics or saved data changed. [Manifest](equipment-artwork-0.7.37.json).

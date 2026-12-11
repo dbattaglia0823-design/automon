@@ -385,6 +385,6 @@ test("codex sorts actual elements, contiguous families, base rarity and evolutio
 
 test("equipment and item artwork has stable IDs and shared emblem aliases",()=>{
  assert.deepEqual([...illustratedEquipmentIds],Array.from({length:51},(_,i)=>i));
- assert.deepEqual([...illustratedItemIds],[0]);
+ assert.deepEqual([...illustratedItemIds],Array.from({length:17},(_,i)=>i));
  for(const [kind,folder,defs,ids] of [["equip","equipment",E.equipment,illustratedEquipmentIds],["item","items",E.items,illustratedItemIds]])for(let i=0;i<defs.length;i++){const svg=emblem(i,kind);assert.equal(svg,emblem(i,folder));assert.match(svg,/<svg/);assert.equal(svg.includes('data-illustrated-'+folder+'="'+i+'"'),ids.includes(i));if(ids.includes(i))assert.ok(svg.includes('href="./assets/'+folder+'/'+String(i).padStart(3,"0")+'.webp"'))}
 });
