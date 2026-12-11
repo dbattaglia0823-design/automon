@@ -1,0 +1,116 @@
+{
+  "version": "0.7.24",
+  "sources": [
+    "10f038eb-b5a4-4055-9ca0-c1f54d727526"
+  ],
+  "sprites": [
+    {
+      "id": 528,
+      "name": "ClawDragon",
+      "gitBlob": "610d18c5c9f9909f2bd57ab48bcf0f7bdd92c6ab",
+      "bytes": 30880
+    },
+    {
+      "id": 529,
+      "name": "ClawDragon Ascendant",
+      "gitBlob": "104820d96e3e0df100b35d02e6324d026e6e08ae",
+      "bytes": 37354
+    },
+    {
+      "id": 530,
+      "name": "ClawDragon Sovereign",
+      "gitBlob": "5aa81cc725518e883473185027b1ae1bd5fc604b",
+      "bytes": 52234
+    },
+    {
+      "id": 534,
+      "name": "WyrmBird",
+      "gitBlob": "e2cc41aab5188ad89ff3302ec88a456b67bc4c45",
+      "bytes": 40962
+    },
+    {
+      "id": 535,
+      "name": "WyrmBird Ascendant",
+      "gitBlob": "64ccfcf0e8a95af6c4f2e98f82841ea8edd51b16",
+      "bytes": 46652
+    },
+    {
+      "id": 536,
+      "name": "WyrmBird Sovereign",
+      "gitBlob": "4b9f16d5e1eb8511b40c2791426953679933ce05",
+      "bytes": 47496
+    },
+    {
+      "id": 540,
+      "name": "DrakeDragon",
+      "gitBlob": "4fed6eef64cc426e776ea66eefd31ef4172e414a",
+      "bytes": 27210
+    },
+    {
+      "id": 541,
+      "name": "DrakeDragon Ascendant",
+      "gitBlob": "baac570414365fa978189814eca757e1de689da5",
+      "bytes": 33582
+    },
+    {
+      "id": 542,
+      "name": "DrakeDragon Sovereign",
+      "gitBlob": "da8510b238c01e1ed65037968470534b24f51d15",
+      "bytes": 45816
+    },
+    {
+      "id": 543,
+      "name": "RidgeBoar",
+      "gitBlob": "74a6b51eacd0569f5cdf0b037a41ed4883fda42b",
+      "bytes": 25994
+    },
+    {
+      "id": 544,
+      "name": "RidgeBoar Ascendant",
+      "gitBlob": "2e0aaf3a9dc2a4348aa67fba3898e4684ec73cff",
+      "bytes": 27882
+    },
+    {
+      "id": 545,
+      "name": "RidgeBoar Sovereign",
+      "gitBlob": "7d89daa1284528a30f9d09306d83dee99f8ca41c",
+      "bytes": 36902
+    },
+    {
+      "id": 552,
+      "name": "ElderSerpent",
+      "gitBlob": "0e5a5bc7973fa66c7254846f533ad3ae9705bb96",
+      "bytes": 37004
+    },
+    {
+      "id": 553,
+      "name": "ElderSerpent Ascendant",
+      "gitBlob": "0319039b54e832b8401f5b44db8c1f3b7e2689f6",
+      "bytes": 41828
+    },
+    {
+      "id": 554,
+      "name": "ElderSerpent Sovereign",
+      "gitBlob": "53bb5e9d0a22c61ebf6165bb9335cfdd39ed36fe",
+      "bytes": 45604
+    },
+    {
+      "id": 558,
+      "name": "WorldMask",
+      "gitBlob": "b416ddae98ad21fa011d9ceb5052a80e1c16ce84",
+      "bytes": 35986
+    },
+    {
+      "id": 559,
+      "name": "WorldMask Ascendant",
+      "gitBlob": "4876a9bc7e55d7b8765be054ee816e72fae35ab1",
+      "bytes": 37966
+    },
+    {
+      "id": 560,
+      "name": "WorldMask Sovereign",
+      "gitBlob": "b381a66fa17955c221b9c82ca4f7fcf49ce0478c",
+      "bytes": 44606
+    }
+  ]
+}
