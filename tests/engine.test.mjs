@@ -173,7 +173,7 @@ test("seeded four-pack assignment is distinct, reproducible and covers all 1365 
  const counts=new Map;for(let i=0;i<30000;i++){const seed="pack-draw:"+i,ids=E.drawPacks(seed);assert.equal(ids.length,4);assert.ok(E.validPackIds(ids));assert.deepEqual(ids,E.drawPacks(seed));assert.deepEqual(ids,[...ids].sort());const key=ids.join("+");counts.set(key,(counts.get(key)||0)+1)}
  assert.equal(counts.size,1365);assert.ok([...counts.values()].every(n=>n>0&&n<55));
  const changed=E.drawPacks("mutable");changed.pop();assert.equal(E.drawPacks("mutable").length,4);
- for(const mode of E.modes){for(let i=0;i<20;i++){let seed="expedition:"+i,s=E.startExpedition(seed,0,i%6,mode);assert.deepEqual(s.packIds,E.drawPacks(seed));assert.deepEqual(s,E.start(seed,0,i%6,mode,E.drawPacks(seed)));assert.deepEqual(s.packIds,E.startExpedition(seed,7,(i+1)%6,mode).packIds);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(s,o.id)));assert.ok(E.valid(JSON.parse(JSON.stringify(s))))}}
+ for(const mode of E.modes){for(let i=0;i<20;i++){let seed="expedition:"+i,s=E.startExpedition(seed,0,i%6,mode);assert.deepEqual(s.packIds,E.drawPacks(seed));assert.deepEqual(s,{...E.start(seed,0,i%6,mode,E.drawPacks(seed)),encounterRevision:2});assert.deepEqual(s.packIds,E.startExpedition(seed,7,(i+1)%6,mode).packIds);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(s,o.id)));assert.ok(E.valid(JSON.parse(JSON.stringify(s))))}}
  let sandbox=E.startExpedition("sandbox",0,0,"Sandbox",true);assert.equal(sandbox.packIds,undefined);assert.equal(E.runCreatures(sandbox).length,396);
  let rejected=false;try{E.startExpedition("invalid",0,0,"Classic",true)}catch{rejected=true}assert.ok(rejected);
  let old=E.start("legacy",0,0,"Classic",["wildfire"]);assert.ok(E.valid(old));assert.deepEqual(old.packIds,["wildfire"]);
@@ -356,3 +356,14 @@ test("every trainer definition has its own stable illustrated portrait",()=>{ass
  assert.ok(E.strategicUnitValue({...units[0],attack:40})>E.strategicUnitValue(units[0]));
  for(const p of E.creaturePacks)assert.ok(p.theme.includes(" · "));
  });
+
+test("new tactical encounters preserve old selection and apply choices atomically",()=>{
+ const found=new Map();for(let i=0;i<2000&&found.size<3;i++){const s=E.startExpedition("tactical-"+i,0,0);s.day=6;s.phase="encounter";s.gold=30;s.lives=5;s.team[0]=E.unit(s,3);s.team[1]=E.unit(s,18);s.team[1].hp=100;s.team[6]=E.unit(s,0,6);s.team[6].attack=10;s.team[6].defense=4;s.team[6].hp=20;const e=E.encounterInfo(s);if(["Training grounds","Ancient altar","Wandering apothecary"].includes(e[0]))found.set(e[0],s)}assert.equal(found.size,3);
+ for(const [name,s] of found){assert.ok(E.valid(s));const saved=JSON.parse(JSON.stringify(s));assert.deepEqual(E.encounterInfo(saved),E.encounterInfo(s));delete saved.encounterRevision;assert.ok(!["Training grounds","Ancient altar","Wandering apothecary"].includes(E.encounterInfo(saved)[0]));for(let i=0;i<3;i++){const q=JSON.parse(JSON.stringify(s));assert.ok(E.canEncounter(q,i));assert.ok(E.encounter(q,i));assert.equal(E.encounter(q,i),false);assert.ok(E.valid(q));if(name==="Training grounds"&&i===1){assert.equal(q.gold,18);assert.equal(q.team[1].hp,128)}if(name==="Ancient altar"&&i===0){assert.equal(q.team[6],null);assert.equal(q.gold,30);assert.equal(q.team[0].attack+q.team[1].attack,8);assert.equal(q.team[0].hp+q.team[1].hp,122)}}}
+ const blocked=JSON.parse(JSON.stringify(found.get("Training grounds")));blocked.gold=0;const snapshot=JSON.stringify(blocked);assert.equal(E.encounter(blocked,0),false);assert.equal(JSON.stringify(blocked),snapshot);
+ const noReserve=JSON.parse(JSON.stringify(found.get("Ancient altar")));noReserve.team[6]=null;const before=JSON.stringify(noReserve);assert.equal(E.encounter(noReserve,0),false);assert.equal(JSON.stringify(noReserve),before);
+});
+test("settlement uses recorded growth not retroactive catalog training",()=>{
+ const s=E.start("old-result-growth");s.team[0]=E.unit(s,3);const c=E.catalog.find(x=>x.family===89&&x.stage===1);s.team[1]=E.unit(s,c.id);s.phase="result";s.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1,growth:[]}};assert.ok(E.growthPlan(s,true).length);assert.ok(E.settle(s));assert.equal(s.team[1].defense,0);
+ const q=E.start("bounded-recorded-growth");q.team[0]=E.unit(q,3);q.team[1]=E.unit(q,c.id);q.phase="result";q.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1,growth:[{source:1,target:0,sourceId:c.id,targetId:3,stat:"hp",amount:9999},{source:1,target:0,sourceId:c.id,targetId:3,stat:"hp",amount:9},{source:1,target:0,sourceId:c.id,targetId:3,stat:"__proto__",amount:100}]}};assert.ok(E.settle(q));assert.equal(q.team[0].hp,E.growthCaps.hp);assert.equal(E.settle(q),false);
+});
