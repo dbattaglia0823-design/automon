@@ -245,3 +245,45 @@ test("all active Shadow forms have reviewed illustrations",()=>{const shadow=E.a
 test("all active Light forms have reviewed illustrations",()=>{const light=E.activeCreatures.filter(c=>c.element==="Light");assert.equal(light.length,28);for(const c of light)assert.ok(illustratedIds.includes(c.id))});
 
 test("all active Dragon forms have reviewed illustrations",()=>{const dragon=E.activeCreatures.filter(c=>c.element==="Dragon");assert.equal(dragon.length,22);for(const c of dragon)assert.ok(illustratedIds.includes(c.id))});
+
+
+test("family signature identities, rank budgets and evolved scaling",()=>{
+ const seen=new Set,base=E.activeCreatures.filter(c=>c.stage===1);
+ for(const c of base){
+   const recipe=E.signatureInfo(c,100,4),key=c.ability+"|"+recipe.map(a=>a.kind+":"+a.target).sort().join(",");
+   assert.ok(recipe.length>=1,c.name);assert.ok(!seen.has(key),c.name);seen.add(key);
+   if(c.baseRank>=4)assert.ok(recipe.length>=2,c.name);
+   for(const f of E.catalog.filter(z=>z.family===c.family)){
+     const next=E.signatureInfo(f,100,4);
+     assert.deepEqual(next.map(a=>[a.kind,a.target]),recipe.map(a=>[a.kind,a.target]));
+     assert.ok(next.every((a,i)=>a.amount>=recipe[i].amount&&a.duration>=recipe[i].duration));
+     assert.ok(E.describeAbility(f.id).includes("Signature"));assert.ok(E.abilityPreview({trainer:4},{id:f.id,equip:-1},100).detail.includes("Signature"));
+   }
+ }
+ for(const a of E.catalog)for(const b of E.catalog){
+   if(a.stage!==b.stage||a.role!==b.role||a.baseRank>=b.baseRank)continue;
+   assert.ok(a.attack<=b.attack&&a.defense<=b.defense&&a.hp<b.hp,a.name+" vs "+b.name);
+ }
+ assert.equal(E.signatureInfo({...base[0],passiveDisabled:true}).length,0);
+ const summoned=E.abilityPreview({trainer:4},{id:base[0].id,equip:-1,displayAbility:"burst"},100);
+ assert.ok(!summoned.detail.includes("Signature"));
+});
+test("all active families execute real signature casts, deterministically and without new save fields",()=>{
+ for(const c of E.activeCreatures.filter(c=>c.stage===1)){
+   const p={team:[makeUnit(c.id,-1,4000),makeUnit(18,-1,4000),null,makeUnit(12,-1,4000)],trainer:4};
+   const q={team:[makeUnit(3,-1,4000),makeUnit(6,-1,4000),makeUnit(9,-1,4000),makeUnit(12,-1,4000),makeUnit(15,-1,4000),makeUnit(18,-1,4000)],trainer:4};
+   const result=E.battle(p,q,"signature-"+c.family);
+   const events=result.log.filter(e=>e.type==="signature"&&e.from==="0:0");
+   for(const a of E.signatureInfo(c,100,4))assert.ok(events.some(e=>e.signature===a.kind&&e.target===a.target),c.name+" "+a.kind);
+   assert.deepEqual(result,E.battle(p,q,"signature-"+c.family));
+ }
+});
+
+
+test("signature status refreshes preserve stronger existing magnitudes and expiry",()=>{
+ const c=E.activeCreatures.find(c=>c.family===7&&c.stage===1);
+ const p={team:[makeUnit(c.id,-1,4000)],trainer:4},q={team:[makeUnit(3,-1,4000)],trainer:4};
+ const b=E.battle(p,q,"signature-preserve"),cast=b.log.find(e=>e.type==="cast"&&e.from==="0:0");
+ const statuses=b.log.filter(e=>e.type==="slow"&&e.from==="0:0"&&e.t===cast.t);
+ assert.equal(statuses.length,2);assert.ok(statuses[1].stacks>=statuses[0].stacks);assert.ok(statuses[1].statusUntil>=statuses[0].statusUntil);
+});

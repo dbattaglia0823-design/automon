@@ -98,7 +98,190 @@ const flatHealthBonus=40;
 // Preserve all deleted ID reservations before appending future content.
 creatures.length=Math.max(creatures.length,720);
 const catalog=Object.freeze(creatures.filter(Boolean));
-for(const c of catalog)c.hp+=flatHealthBonus;
+
+// Recruitment rarity, not evolved display rarity, determines the base-stat
+// premium. Role and evolution stage remain independent axes of strength.
+const baseRanks=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,rarity.indexOf(c.rarity)]));
+const roleStats={tank:[12,9,128],damage:[16,4,103],assassin:[16,4,101],controller:[13,4,103],healer:[12,4,105],support:[12,4,103],summoner:[12,4,103]};
+for(const c of catalog){
+  const rank=baseRanks.get(c.family),[atk,def,hp]=roleStats[c.role],step=Math.min(2,c.stage-1),apex=c.stage===4;
+  c.baseRank=rank;
+  c.attack=Math.round((atk+9*step+(apex?11:0))*(1+rank*.03));
+  c.defense=def+2*step+(apex?4:0)+Math.floor((rank+1)/2);
+  c.hp=Math.round((hp+39*step+(apex?55:0))*(1+rank*.025));
+}
+// HP budgets include the original flat health bonus. Signature recipes
+// retain the core ability tag for trainers, AI, synergy and legacy IDs.
+const signatureRecipes=Object.freeze({
+  0:"strike:rear",
+  1:"armor:self",
+  2:"burn:near",
+  3:"burn:target",
+  4:"regen:weak",
+  5:"slow:target",
+  6:"shield:self",
+  7:"slow:near",
+  8:"armor:weak",
+  9:"bleed:target",
+  10:"ward:weak",
+  11:"regen:self",
+  12:"shock:target",
+  13:"shock:near",
+  14:"shield:near",
+  15:"armor:front",
+  16:"vulnerability:target",
+  17:"shield:front",
+  18:"weakness:target",
+  19:"shield:weak",
+  20:"heal:weak",
+  21:"strike:rear",
+  22:"heal:near",
+  23:"strike:strong",
+  24:"bleed:target",
+  25:"reflect:front",
+  26:"armor:near",
+  27:"delay:strong",
+  28:"advance:strong",
+  29:"ward:self",
+  30:"strike:rear",
+  31:"poison:near",
+  32:"shield:weak,ward:weak",
+  33:"regen:near,cleanse:weak",
+  34:"shield:all,regen:weak",
+  35:"burn:column,strike:weak",
+  36:"armor:self,strike:strong",
+  37:"curse:strong,weakness:near",
+  38:"heal:near,cleanse:weak",
+  39:"shock:all,strike:rear",
+  41:"burn:target",
+  43:"strike:target",
+  46:"burn:column",
+  48:"burn:near,taunt:self",
+  50:"burn:all,regen:self",
+  52:"burn:all,weakness:strong",
+  53:"strike:weak",
+  55:"regen:weak",
+  57:"poison:near",
+  59:"shield:front,heal:near",
+  62:"armor:all,ward:front",
+  64:"slow:all,delay:strong",
+  66:"slow:target",
+  68:"heal:weak",
+  70:"regen:near",
+  72:"poison:column,regen:self",
+  74:"regen:all,ward:weak",
+  76:"regen:all,shield:front",
+  78:"shock:target",
+  80:"shock:target",
+  82:"shock:near",
+  83:"shock:strong,strike:weak",
+  86:"haste:all,shock:near",
+  88:"shock:all,strike:strong",
+  89:"armor:self",
+  92:"taunt:self",
+  95:"strike:column,armor:self",
+  97:"armor:all,taunt:self",
+  99:"shield:all,armor:front",
+  101:"slow:target",
+  103:"ward:weak",
+  104:"freeze:near",
+  106:"freeze:near,slow:column",
+  108:"freeze:target,armor:front",
+  111:"freeze:strong,slow:all",
+  113:"advance:weak",
+  115:"slow:rear",
+  116:"blind:near",
+  118:"strike:column,blind:target",
+  121:"slow:all,strike:rear",
+  123:"blind:all,advance:all",
+  125:"reflect:self",
+  127:"armor:self",
+  129:"armor:near",
+  130:"bleed:column,shock:target",
+  133:"shield:all,reflect:front",
+  135:"reflect:all,ward:front",
+  136:"slow:target",
+  139:"shield:near",
+  141:"silence:target",
+  143:"ward:all,advance:weak",
+  145:"ward:all,delay:strong",
+  147:"silence:strong,delay:rear",
+  148:"blind:target",
+  150:"curse:target",
+  153:"curse:target",
+  156:"ward:all,heal:weak",
+  158:"curse:all,shield:near",
+  159:"shield:weak",
+  162:"blind:target",
+  164:"ward:weak",
+  165:"heal:weak",
+  167:"heal:all,ward:front",
+  170:"shield:all,cleanse:front",
+  172:"strike:near",
+  174:"reflect:near",
+  176:"bleed:target",
+  177:"vulnerability:strong",
+  180:"strike:strong,bleed:column",
+  182:"armor:all,reflect:near",
+  185:"poison:target",
+  187:"poison:target",
+  189:"poison:target",
+  191:"curse:target",
+  194:"poison:all,heal:weak",
+  196:"poison:all,weakness:strong",
+  198:"cleanse:weak",
+  200:"ward:weak",
+  202:"shield:weak",
+  203:"advance:weak",
+  207:"heal:all,advance:near",
+  208:"ward:all,haste:near",
+  211:"strike:near",
+  213:"haste:self",
+  215:"shield:weak",
+  216:"shock:target",
+  220:"strength:near,strike:column",
+  222:"advance:all,ward:all"
+});
+const signatureLabels={strike:"Extra strike",burn:"Burn",poison:"Poison",bleed:"Bleed",shock:"Shock",slow:"Slow",freeze:"Freeze",silence:"Silence",blind:"Blind",weakness:"Weakness",curse:"Curse",vulnerability:"Vulnerability",armor:"Armor",shield:"Shield",regen:"Regeneration",heal:"Heal",ward:"Ward",reflect:"Reflect",taunt:"Taunt",haste:"Haste",strength:"Strength",advance:"Accelerate",delay:"Delay",cleanse:"Cleanse"};
+const friendlySignature=new Set(["armor","shield","regen","heal","ward","reflect","taunt","haste","strength","advance","cleanse"]);
+const signatureTargets={self:"self",weak:"weakest living ally",strong:"highest-ATK living ally",near:"self and adjacent living allies",front:"living frontline allies",all:"all living allies"};
+const enemySignatureTargets={target:"primary enemy (or next valid enemy)",near:"nearest other living enemy (or primary if alone)",strong:"highest-ATK living enemy",weak:"lowest-health-percentage living enemy",rear:"rearmost living enemy",column:"living enemies in the primary enemy's column",all:"all living enemies"};
+function signatureInfo(c,power=0,trainer=-1,boost=0){
+  const recipe=c&&!c.passiveDisabled&&signatureRecipes[c.family];if(!recipe)return [];
+  const rank=c.baseRank??baseRanks.get(c.family),scale=(.65+rank*.13)*(1+(c.stage-1)*.24),q=power*(trainer===10?1.25:1)*(1+boost);
+  return recipe.split(",").map(token=>{
+    const [kind,target]=token.split(":"),friendly=friendlySignature.has(kind),duration=4+(c.stage-1)*.5;
+    const factor=["all","front","near","column"].includes(target)?.72:1;
+    let amount=0,d=duration;
+    switch(kind){
+      case"strike":amount=Math.max(1,whole(q*.36*scale*factor));break;
+      case"shield":amount=Math.max(1,whole(q*.55*scale*factor));break;
+      case"heal":amount=Math.max(1,whole(q*.42*scale*factor));break;
+      case"burn":case"poison":case"bleed":case"regen":amount=Math.max(1,whole(4*scale*factor));break;
+      case"armor":case"reflect":case"shock":amount=Math.max(1,whole(5*scale*factor));break;
+      case"slow":case"haste":amount=Math.max(1,whole(3*scale*factor));break;
+      case"weakness":case"blind":case"curse":case"vulnerability":case"strength":amount=Math.max(1,whole(15*scale*factor));break;
+      case"freeze":case"silence":case"ward":case"taunt":amount=1;d=Math.min(kind==="freeze"?1.5:4,Math.max(.5,Math.round((kind==="freeze"?.65:1.7)*scale*factor*4)/4));break;
+      case"advance":case"delay":amount=Math.min(1.5,Math.max(.25,Math.round(.65*scale*factor*4)/4));break;
+      case"cleanse":amount=1;break;
+    }
+    return {kind,target,friendly,amount,duration:d};
+  });
+}
+function abilityName(c){if(!c)return "";let list=signatureInfo(c);return list.length?catalog.find(z=>z.family===c.family&&z.stage===1).name+"'s "+signatureLabels[list[0].kind]:c.ability}
+function signatureDescription(c,power,trainer,boost){
+  return signatureInfo(c,power,trainer,boost).map(({kind,target,friendly,amount,duration})=>{
+    const who=(friendly?signatureTargets:enemySignatureTargets)[target],label=signatureLabels[kind],d=formatDuration(duration);
+    if(kind==="strike")return "Deal "+amount+" extra raw damage to "+who;
+    if(kind==="shield")return "Grant "+amount+" shield to "+who;
+    if(kind==="heal")return "Heal "+who+" for "+amount+" base HP";
+    if(kind==="cleanse")return "Remove one harmful status from "+who;
+    if(kind==="advance"||kind==="delay")return (kind==="advance"?"Advance":"Delay")+" the next cast of "+who+" by "+formatDuration(amount);
+    if(["freeze","silence","ward","taunt"].includes(kind))return "Apply "+label+" to "+who+" for "+d;
+    return "Apply "+amount+" "+label+" to "+who+" for "+d;
+  }).join("; ");
+}
+
 const removedCreatureId=id=>Number.isInteger(id)&&(id>=132&&id<=134||id>=681&&id<=719);
 const activeFamilyIds=Object.freeze([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,41,43,46,48,50,52,53,55,57,59,62,64,66,68,70,72,74,76,78,80,82,83,86,88,89,92,95,97,99,101,103,104,106,108,111,113,115,116,118,121,123,125,127,129,130,133,135,136,139,141,143,145,147,148,150,153,156,158,159,162,164,165,167,170,172,174,176,177,180,182,185,187,189,191,194,196,198,200,202,203,207,208,211,213,215,216,220,222]);
 const activeFamilySet=new Set(activeFamilyIds);
@@ -406,9 +589,9 @@ function abilityPreview(o,u,power,slot=-1){
     case "multicast":short="MUL";value=a;detail=a+" raw damage per bolt, "+v.targets+" bolts";kind="damage";break;
     default:short="BST";value=a;detail=a+" raw damage";kind="damage";break;
   }
-  return {ability:c.ability,short,value,kind,detail:detail+" (before target-specific and conditional synergy modifiers)."};
+  return {ability:c.ability,short,value,kind,detail:detail+(summoned?"":(signatureDescription(c,atk,trainer,effect("abilityAmp"))?"; Signature: "+signatureDescription(c,atk,trainer,effect("abilityAmp")):""))+" (before target-specific and conditional synergy modifiers)."};
 }
-function describeAbility(id,u=null,owner=null){let c=creatures[id];if(!c)return "";if(u?.displayAbility==="burst")c={...c,ability:"burst"};let o=owner||{trainer:-1},unit=u||{id,equip:-1},trainer=o.trainer??-1,power=u?.displayAttack??creatureStats(o,unit,o.team?.indexOf(unit)??-1).attack;let v=abilityValues(c,power,trainer,effectValue(o,unit,"abilityAmp")),n=x=>String(whole(x)),amount=n(v.amount??0),duration=formatDuration(v.duration??0),heal=x=>n(x*(trainer===11?1.4:1)+effectValue(o,unit,"heal"));switch(c.ability){
+function describeCoreAbility(id,u=null,owner=null){let c=creatures[id];if(!c)return "";if(u?.displayAbility==="burst")c={...c,ability:"burst"};let o=owner||{trainer:-1},unit=u||{id,equip:-1},trainer=o.trainer??-1,power=u?.displayAttack??creatureStats(o,unit,o.team?.indexOf(unit)??-1).attack;let v=abilityValues(c,power,trainer,effectValue(o,unit,"abilityAmp")),n=x=>String(whole(x)),amount=n(v.amount??0),duration=formatDuration(v.duration??0),heal=x=>n(x*(trainer===11?1.4:1)+effectValue(o,unit,"heal"));switch(c.ability){
 case"burn":return "Apply "+amount+" Burn to one enemy for "+duration+". Burn deals "+amount+" damage per second before modifiers and stacks with existing Burn.";
 case"spread":return "Apply "+amount+" Burn to each of up to "+v.targets+" enemies for "+duration+". Each takes "+amount+" damage per second before modifiers.";
 case"poison":return "Apply "+amount+" Poison to one enemy for "+duration+", dealing "+amount+" damage per second before modifiers. Poison stacks.";
@@ -430,11 +613,17 @@ case"revive":return "Revive one fallen ally that has not yet revived, with "+n(v
 case"summon":return "Summon one Wisp into an empty active slot with "+v.hp+" HP, "+v.attack+" attack and "+v.armor+" armor. Grave Pact adds "+v.synergyHp+" HP.";
 case"multicast":return "Fire "+v.targets+" consecutive bolts, each dealing "+amount+" raw damage. Retarget after the first bolt.";
 default:return "Deal "+amount+" raw damage to one enemy ("+v.percent+"% of ability attack power)."}}
+function describeAbility(id,u=null,owner=null){
+  let core=describeCoreAbility(id,u,owner),c=creatures[id];if(!c||u?.displayAbility==="burst")return core;
+  let o=owner||{trainer:-1},unit=u||{id,equip:-1},power=u?.displayAttack??creatureStats(o,unit,o.team?.indexOf(unit)??-1).attack;
+  let extra=signatureDescription(c,power,o.trainer??-1,effectValue(o,unit,"abilityAmp"));
+  return core+(extra?" Signature — "+extra+".":"");
+}
 function battle(p,e,seed){let r=rng(seed),log=[],stats={},qualified=[synergyIds(p),synergyIds(e)],triggered=[new Set(),new Set()],boss=bosses.find(b=>b.id===e.boss),team=[p,e].map((o,side)=>Array.from({length:6},(_,slot)=>{let u=o.team[slot];if(!u)return null;let c=creatures[u.id],effect=k=>effectValue(o,u,k),base=openingStats(o,u,slot,qualified[side],id=>triggered[side].add(id)),max=base.health;let x={...c,key:side+":"+slot,slot,side,trainer:o.trainer,health:max,max,atk:base.attack,armor:base.armor,shield:base.shield,next:1+slot*.06,at:base.cd,cd:base.cd,effect,st:{},revived:false};for(let k of ["strength","fortify","taunt","stealth","invulnerability","multicast","overcharge","ward","lifesteal","regen","haste"]){let v=whole(effect(k));if(v)x.st[k==="fortify"?"armor":k]={v,end:openingDurations[k],source:x.key}}if(o.modifiers?.includes("Warded"))x.st.ward={v:1,end:8,source:x.key};x.at=Math.max(.5,x.cd*(1-(x.st.overcharge?.v||0)/100));x.chargeStart=0;stats[x.key]={name:c.name,damage:0,heal:0,shield:0,casts:0,kills:0,crit:0,summons:0};return x}));
 const useSyn=(side,id)=>{if(!qualified[side].includes(id))return false;triggered[side].add(id);return true};
 let alive=side=>team[side].filter(x=>x&&x.health>0),rec=(t,x,y,n,type,extra={})=>{if(log.length<2500)log.push({t,from:x?.key||null,to:y?.key||null,n:Math.round(n),type,hp:y?Math.round(y.health):null,...extra})},has=(x,k,t)=>x.st[k]?.end>t?x.st[k].v:0;
 const hostile=new Set(["burn","poison","curse","freeze","slow","silence","bleed","shock","stun","blind","weakness","doom","vulnerability"]);
-function status(x,y,k,v,d,t,spread=true){if(!y||y.health<=0)return;if(hostile.has(k)&&x?.side!==y.side&&has(y,"ward",t)){delete y.st.ward;rec(t,y,y,0,"ward",{clear:"ward"});return}if(x&&k==="burn"&&useSyn(x.side,"furnace"))v*=1.3;if(x&&k==="poison"&&useSyn(x.side,"venom"))v*=1.3;if(x&&k==="silence"&&useSyn(x.side,"rime"))d+=1;let old=has(y,k,t);if(k==="doom"&&old)return;y.st[k]={v:whole(Math.min(90,(["burn","poison","bleed"].includes(k)?old:0)+v)),end:t+d,source:x?.key};rec(t,x,y,v,k,{statusUntil:t+d,stacks:y.st[k].v});if(spread&&x&&k==="burn"&&qualified[x.side].includes("wildfire")){let z=alive(y.side).find(a=>a!==y);if(z&&useSyn(x.side,"wildfire"))status(x,z,k,v*.45,Math.min(3,d),t,false)}}
+function status(x,y,k,v,d,t,spread=true,preserve=false){if(!y||y.health<=0)return;if(hostile.has(k)&&x?.side!==y.side&&has(y,"ward",t)){delete y.st.ward;rec(t,y,y,0,"ward",{clear:"ward"});return}if(x&&k==="burn"&&useSyn(x.side,"furnace"))v*=1.3;if(x&&k==="poison"&&useSyn(x.side,"venom"))v*=1.3;if(x&&k==="silence"&&useSyn(x.side,"rime"))d+=1;let old=has(y,k,t);if(k==="doom"&&old)return;let stacking=["burn","poison","bleed"].includes(k),end=preserve&&old?Math.max(t+d,y.st[k].end):t+d,amount=stacking?old+v:preserve?Math.max(old,v):v,source=preserve&&!stacking&&old>v?y.st[k].source:x?.key;y.st[k]={v:whole(Math.min(90,amount)),end,source};rec(t,x,y,v,k,{statusUntil:end,stacks:y.st[k].v});if(spread&&x&&k==="burn"&&qualified[x.side].includes("wildfire")){let z=alive(y.side).find(a=>a!==y);if(z&&useSyn(x.side,"wildfire"))status(x,z,k,v*.45,Math.min(3,d),t,false)}}
 function hit(x,y,n,t,type="hit",reflect=true){if(!y||y.health<=0)return false;let dot=["poison","burn","bleed","doom","sudden"].includes(type);if(type!=="sudden"&&has(y,"invulnerability",t)){rec(t,x,y,0,"immune");return false}if(!dot&&type!=="reflect"&&r()<Math.min(.7,y.effect("dodge")+has(y,"dodge",t)/100)){rec(t,x,y,0,"dodge");return false}if(x&&!dot&&type!=="reflect"&&x.effect("bloodPact"))n*=1.2;let passive=passiveInfo(x);if(x&&!dot&&type!=="reflect"&&x.side!==y.side&&passive&&((passive.kind==="statusDamage"&&has(y,passive.target,t))||(passive.kind==="lowDamage"&&y.health<y.max/2))){n*=1+passive.amount/100;stats[x.key].passives=(stats[x.key].passives||0)+1}let extra=!dot?has(y,"shock",t):0;if(extra){delete y.st.shock;rec(t,x,y,0,"shock consumed",{clear:"shock"})}if(x&&type==="poison"&&has(y,"curse",t)&&useSyn(x.side,"toxichex"))n*=1.35;if(x&&!dot&&x.role==="assassin"&&has(y,"curse",t)&&useSyn(x.side,"hunter"))n*=1.2;if(x&&!dot&&x.role==="assassin"&&rearSlot(y.slot)&&useSyn(x.side,"flank"))n*=1.2;let d=Math.max(1,whole((n+extra)*(1+(has(y,"curse",t)+has(y,"vulnerability",t))/100)-(dot?0:(y.armor+has(y,"armor",t))*.5))),absorb=Math.min(y.shield,d);y.shield-=absorb;d=Math.min(y.health,d-absorb);y.health-=d;if(x&&stats[x.key]){stats[x.key].damage+=d;if(type==="crit")stats[x.key].crit++}rec(t,x,y,d,type);if(x&&type==="crit"&&d>0){if(x.health>0&&x.health<x.max&&useSyn(x.side,"bloodhunt"))heal(x,x,d*.22,t);if(y.health>0&&useSyn(x.side,"sundering"))status(x,y,"bleed",4,4,t)}if(x&&type==="chain"&&y.health>0){if(useSyn(x.side,"stormnet"))status(x,y,"slow",2,3,t);if(useSyn(x.side,"shockwave"))status(x,y,"shock",6,4,t)}if(y.health<=0){if(x&&stats[x.key]){stats[x.key].kills++;if(x.side!==y.side&&passive?.kind==="koAttack"){x.atk+=passive.amount;stats[x.key].passives=(stats[x.key].passives||0)+1;rec(t,x,x,0,"passive",{passive:passive.name})}}if(x&&x.effect("emberDeath")&&has(y,"burn",t)){let z=alive(y.side).sort((a,b)=>distance(a.slot,y.slot)-distance(b.slot,y.slot))[0];if(z)status(x,z,"burn",whole(has(y,"burn",t)*.75),5,t,false)}if(y.trainer===2)alive(y.side).forEach(a=>a.atk+=5);rec(t,x,y,0,"KO")}if(!dot&&x&&x.health>0&&has(x,"lifesteal",t))heal(x,x,d*has(x,"lifesteal",t)/100,t);let thorns=y.effect("reflect")+y.effect("thorns")+has(y,"reflect",t)+has(y,"thorns",t);if(reflect&&!dot&&x&&x.health>0&&thorns>0){if(frontSlot(y.slot)&&useSyn(y.side,"thornwall"))thorns*=1.3;hit(y,x,thorns,t,"reflect",false)}return true}
 function heal(x,y,n,t){if(!y||y.health<=0)return;let factor=x.trainer===11?1.4:1;if(x.role==="healer"&&y.health<y.max&&useSyn(x.side,"purity"))factor*=1.2;let v=Math.max(0,Math.min(y.max-y.health,whole(n*factor+x.effect("heal"))));y.health+=v;stats[x.key].heal+=v;rec(t,x,y,v,"heal");if(v>0&&y.shield<y.max&&useSyn(x.side,"bulwark")){let n=Math.min(y.max-y.shield,whole(v*.25));y.shield+=n;stats[x.key].shield+=n;rec(t,x,y,n,"shield")}}
 function target(x,t=0){let l=alive(1-x.side),visible=l.filter(z=>!has(z,"stealth",t));if(visible.length)l=visible;let taunter=l.find(z=>has(z,"taunt",t));if(taunter)return taunter;return l.sort((a,b)=>(x.role==="assassin"?depth(b.slot)-depth(a.slot):depth(a.slot)-depth(b.slot))||Number(lane(a.slot)!==lane(x.slot))-Number(lane(b.slot)!==lane(x.slot))||a.health-b.health||a.slot-b.slot)[0]}
@@ -443,8 +632,42 @@ const snapshot=(x,t)=>statSnapshot(x,t,has,qualified[x.side].includes("laststand
 for(let x of team.flat().filter(Boolean))for(let [k,v] of Object.entries(x.st))rec(0,x,x,v.v,k,{statusUntil:v.end,stacks:v.v});
 // Cooldown schedules are independent of the capped combat log; exact engine deadlines, not inferred animations.
 let charges={};function recordCharge(x,t){let list=charges[x.key]??=[],last=list.at(-1),entry={t,start:x.chargeStart,ready:x.at};if(!last||last.start!==entry.start||last.ready!==entry.ready)list.push(entry)}for(let x of team.flat().filter(Boolean))recordCharge(x,0);
+// Resolve signatures via the authoritative combat helpers.
+function castSignature(x,original,power,t){
+  const list=signatureInfo(x,power,x.trainer,x.effect("abilityAmp"));if(!list.length||x.health<=0)return;
+  for(const a of list){
+    const own=alive(x.side),foes=alive(1-x.side),primary=original?.health>0?original:target(x,t);
+    const pool=a.friendly?own:foes;let targets=[];
+    switch(a.target){
+      case"self":targets=[x];break;
+      case"all":targets=pool;break;
+      case"front":targets=own.filter(z=>frontSlot(z.slot));break;
+      case"near":targets=a.friendly?own.filter(z=>distance(z.slot,x.slot)<=1):primary?[foes.filter(z=>z!==primary).sort((b,c)=>distance(b.slot,primary.slot)-distance(c.slot,primary.slot)||b.slot-c.slot)[0]||primary]:[];break;
+      case"column":targets=primary?foes.filter(z=>depth(z.slot)===depth(primary.slot)):[];break;
+      case"rear":targets=foes.slice().sort((b,c)=>depth(c.slot)-depth(b.slot)||b.slot-c.slot).slice(0,1);break;
+      case"weak":targets=pool.slice().sort((b,c)=>b.health/b.max-c.health/c.max||b.slot-c.slot).slice(0,1);break;
+      case"strong":targets=pool.slice().sort((b,c)=>c.atk-b.atk||b.slot-c.slot).slice(0,1);break;
+      default:targets=primary?[primary]:[];
+    }
+    for(const z of targets){
+      if(x.health<=0)break;if(!z||z.health<=0)continue;
+      const {kind,amount,duration}=a;
+      switch(kind){
+        case"strike":hit(x,z,amount,t,"bolt");break;
+        case"shield":{const n=Math.max(0,Math.min(z.max-z.shield,amount));z.shield+=n;stats[x.key].shield+=n;rec(t,x,z,n,"shield");break}
+        case"heal":heal(x,z,amount,t);break;
+        case"advance":z.at=Math.max(t+.25,z.at-amount);recordCharge(z,t);break;
+        case"delay":z.at=Math.max(t+.25,z.at)+amount;recordCharge(z,t);break;
+        case"cleanse":{const k=[...hostile].find(k=>has(z,k,t));if(k){delete z.st[k];rec(t,x,z,0,"cleanse",{clear:k})}break}
+        default:status(x,z,kind,amount,duration,t,true,true);
+      }
+      rec(t,x,z,0,"signature",{signature:kind,target:a.target});
+    }
+  }
+}
 let phase2=false;let duration=0;for(let tick=1;tick<=240;tick++){let t=tick/4;duration=t;if(!alive(0).length||!alive(1).length)break;for(const x of team.flat().filter(z=>z&&z.health>0)){if(x.st.doom&&x.st.doom.end<=t){let d=x.st.doom,src=team.flat().find(z=>z?.key===d.source);delete x.st.doom;rec(t,src,x,0,"doom expired",{clear:"doom"});hit(src,x,d.v,t,"doom",false)}}if(boss){let x=team[1][1];if(x?.health>0){if(boss.id==="star"&&!phase2&&x.health<=x.max*.5){phase2=true;status(x,x,"invulnerability",1,2,t);rec(t,x,x,0,"boss: Eclipse")}if(tick%(e.modifiers?.includes("Empowered")?12:20)===0){let foes=alive(0).sort((a,b)=>a.health/a.max-b.health/b.max);rec(t,x,x,0,"boss: "+boss.mechanic);switch(boss.id){case"root":heal(x,alive(1).sort((a,b)=>a.health/a.max-b.health/b.max)[0],x.atk*.6,t);status(x,x,"reflect",5,4,t);break;case"pyre":foes.forEach(y=>status(x,y,"burn",4,4,t));break;case"frost":status(x,foes[0],"freeze",1,1.5,t);let before=x.shield;x.shield=Math.min(x.max,x.shield+14);rec(t,x,x,x.shield-before,"shield");break;case"abyss":foes.slice(0,2).forEach(y=>{status(x,y,"poison",4,5,t);status(x,y,"curse",15,4,t)});break;case"clock":alive(1).forEach(y=>{status(x,y,"haste",3,4,t);y.at=Math.max(t+.25,y.at-.5)});foes.slice(0,3).forEach(y=>hit(x,y,x.atk*.4,t,"chain"));break;case"star":foes.forEach(y=>hit(x,y,x.atk*.4,t,"starfall"));break}}}}if(e.modifiers?.includes("Relentless")&&tick%40===0)for(let x of alive(1))status(x,x,"strength",20,5,t);let order=tick%2?[0,1]:[1,0];for(let side of order)for(let x of [...alive(side)]){if(x.health<=0)continue;if(tick%4===0){for(let k of ["burn","poison","bleed"])if(has(x,k,t)){let src=team.flat().find(z=>z?.key===x.st[k].source);hit(src,x,has(x,k,t),t,k,false)}if(has(x,"regen",t))heal(x,x,has(x,"regen",t)*(x.health<x.max&&useSyn(x.side,"renewal")?1.3:1),t);if(t>35)hit(null,x,(t-35)*2,t,"sudden",false)}if(x.health<=0||has(x,"freeze",t)||has(x,"stun",t))continue;let y=target(x,t);if(!y)continue;let power=attackPower(x,t,has,x.health<x.max*.5&&useSyn(side,"laststand"));if(t>=x.next){let crit=r()<(.08+x.effect("crit")+(x.ability==="crit"?.22:0));if(r()<has(x,"blind",t)/100)rec(t,x,y,0,"miss");else if(hit(x,y,power*(crit?1.75:1),t,crit?"crit":"hit")){for(let [k,d] of Object.entries({burn:4,poison:5,bleed:5,shock:4,stun:1,blind:4,weakness:4,doom:4,freeze:1,silence:2,slow:4,curse:4,vulnerability:4})){let v=x.effect(k);if(v)status(x,y,k,v,d,t)}if(x.effect("drain"))heal(x,x,power*x.effect("drain"),t);}x.next=t+Math.max(.4,1.6-x.effect("speed")+has(x,"slow",t)*.1-has(x,"haste",t)*.1)}if(x.health<=0||t<x.at||has(x,"silence",t))continue;x.chargeStart=t;x.at=t+Math.max(.5,x.cd*(1-has(x,"overcharge",t)/100));recordCharge(x,t);stats[x.key].casts++;let allies=alive(side),weak=allies.sort((a,b)=>a.health/a.max-b.health/b.max)[0],foes=alive(1-side),q=power*(x.trainer===10?1.25:1);y=target(x,t);rec(t,x,y,0,"cast");if(has(x,"multicast",t))hit(x,y,q*.65,t,"echo");if(x.element==="Cosmic"&&y?.health>0&&useSyn(side,"astral"))hit(x,y,q*.45,t,"echo");let v=abilityValues(x,power,x.trainer,x.effect("abilityAmp"));switch(x.ability){
 case"burn":status(x,y,"burn",v.amount,v.duration,t);break;case"spread":foes.slice(0,v.targets).forEach(z=>status(x,z,"burn",v.amount,v.duration,t));break;case"poison":status(x,y,"poison",v.amount,v.duration,t);break;case"curse":status(x,y,"curse",v.amount,v.duration,t);break;case"shield":{let n=Math.min(weak.max-weak.shield,whole(v.amount));weak.shield+=n;stats[x.key].shield+=n;rec(t,x,weak,n,"shield");break}case"heal":heal(x,weak,v.amount,t);break;case"regen":status(x,weak,"regen",v.amount,v.duration,t);break;case"reflect":status(x,x,"reflect",v.amount,v.duration,t);break;case"haste":allies.filter(z=>distance(z.slot,x.slot)<=v.radius).forEach(z=>{status(x,z,"haste",v.amount,v.duration,t);z.at=Math.max(t+.25,z.at-v.advance)});break;case"freeze":status(x,y,"freeze",v.amount,v.duration,t);break;case"slow":status(x,y,"slow",v.amount,v.duration,t);break;case"silence":status(x,y,"silence",v.amount,v.duration,t);break;case"cleanse":allies.forEach(z=>{for(let k of hostile)if(z.st[k]){delete z.st[k];rec(t,x,z,0,"cleanse",{clear:k})}if(v.wardDuration>0)status(x,z,"ward",1,v.wardDuration,t)});break;case"chain":foes.slice(0,v.targets).forEach(z=>hit(x,z,v.amount,t,"chain"));break;case"crit":hit(x,y,v.amount,t,"crit");break;case"drain":hit(x,y,v.amount,t);heal(x,x,v.heal,t);break;case"grow":x.atk+=v.attack;hit(x,y,v.amount,t);break;case"revive":{let z=team[side].find(z=>z&&z.health<=0&&!z.revived);if(z){z.revived=true;z.health=whole(z.max*(useSyn(side,"afterlife")?v.synergyFraction:v.fraction));z.st={};rec(t,x,z,z.health,"revive",{clearAll:true})}else heal(x,weak,v.amount,t);break}case"summon":{let slot=team[side].findIndex(z=>!z);if(slot>=0){let max=v.hp+(useSyn(side,"gravepact")?v.synergyHp:0),z={...x,key:side+":"+slot,slot,name:"Wisp minion",ability:"burst",passiveDisabled:true,health:max,max,atk:v.attack,armor:v.armor,shield:0,next:t+.5,at:t+5,cd:6,chargeStart:t,st:{},effect:()=>0};team[side][slot]=z;recordCharge(z,t);stats[z.key]={name:z.name,damage:0,heal:0,shield:0,casts:0,kills:0,crit:0,summons:0};stats[x.key].summons++;rec(t,x,z,max,"summon",{id:x.id,max,name:"Wisp minion",stats:snapshot(z,t)})}break}case"multicast":hit(x,y,v.amount,t,"bolt");hit(x,target(x,t),v.amount,t,"bolt");break;default:hit(x,y,v.amount,t,"burst")}
+castSignature(x,y,power,t);
 if(x.health>0){let p=passiveInfo(x);if(p&&["castArmor","castShield","castHeal","castWard","thirdBolt"].includes(p.kind)&& (p.kind!=="thirdBolt"||stats[x.key].casts%3===0)){let recipients=p.target==="adjacent"?alive(side).filter(z=>distance(z.slot,x.slot)<=1):[p.target==="weak"?alive(side).sort((a,b)=>a.health/a.max-b.health/b.max)[0]:x];if(p.kind==="castArmor")status(x,x,"armor",p.amount,4,t);else if(p.kind==="thirdBolt"){let foe=target(x,t);if(foe)hit(x,foe,power*p.amount/100,t,"bolt")}else for(let z of recipients.filter(Boolean)){if(p.kind==="castShield"){let n=Math.min(z.max-z.shield,p.amount);z.shield+=n;stats[x.key].shield+=n;rec(t,x,z,n,"shield")}else if(p.kind==="castHeal")heal(x,z,p.amount,t);else status(x,z,"ward",1,p.amount,t)}stats[x.key].passives=(stats[x.key].passives||0)+1;rec(t,x,x,0,"passive",{passive:p.name})}}
 }
 for(let x of team.flat().filter(Boolean)){recordCharge(x,t);let now=snapshot(x,t),old=lastStats[x.key];if(old){let changes=statChanges(old,now);if(changes.length)rec(t,x,x,0,"stat",{stats:now,changes})}lastStats[x.key]=now}
@@ -488,5 +711,5 @@ function chance(s,accept){if(s.phase!=="chance")return false;if(accept){s.second
 function canEndless(s){return !!s&&s.mode==="Classic"&&s.phase==="victory"&&s.wins>=10&&s.lives>0}
 function endless(s){if(!canEndless(s))return false;s.originMode="Classic";s.endlessBaseline={wins:s.wins,battles:s.history.length};s.mode="Endless";s.recorded=false;next(s);return true}
 function valid(s,legacy=false){const known=id=>!!creatures[id]||legacy&&removedCreatureId(id);return s&&s.v===1&&(s.packIds===undefined||validPackIds(s.packIds))&&typeof s.seed==="string"&&Number.isSafeInteger(s.counter)&&s.counter>=0&&Number.isSafeInteger(s.gold)&&s.gold>=0&&s.gold<=999999&&Number.isInteger(s.day)&&s.day>0&&Number.isInteger(s.trainer)&&!!trainers[s.trainer]&&Number.isInteger(s.region)&&!!regions[s.region]&&savedModes.includes(s.mode)&&Array.isArray(s.team)&&s.team.length===12&&s.team.every(u=>u===null||(Number.isInteger(u.id)&&known(u.id)&&["attack","defense","hp"].every(k=>Number.isFinite(u[k])&&u[k]>=0&&u[k]<=100000)&&(u.spent===undefined||Number.isSafeInteger(u.spent)&&u.spent>=0)&&Number.isInteger(u.equip)&&u.equip>=-1&&u.equip<equipment.length))&&Array.isArray(s.shop)&&s.shop.length===6&&s.shop.every(o=>!o||Number.isInteger(o.price)&&o.price>=0&&Number.isInteger(o.id)&&(o.kind==="unit"?known(o.id):!!({item:items,equip:equipment}[o.kind]?.[o.id])))&&Array.isArray(s.inventory)&&s.inventory.every(o=>!!({item:items,equip:equipment}[o.kind]?.[o.id]))&&(s.blessings===undefined||(s.blessings&&typeof s.blessings==="object"&&!Array.isArray(s.blessings)&&Object.entries(s.blessings).every(([key,v])=>/^(item|equip):\d+$/.test(key)&&Number.isSafeInteger(v)&&v>0&&v<=auraLimit(key.split(":")[0],Number(key.split(":")[1]))&&!!(key.startsWith("item:")?items:equipment)[Number(key.split(":")[1])])))&&Array.isArray(s.history)&&Array.isArray(s.discovered)&&["prep","result","chance","defeat","victory","encounter"].includes(s.phase)&&Number.isInteger(s.lives)&&s.lives>=0&&s.lives<=10&&Number.isInteger(s.wins)&&s.wins>=0&&(s.phase!=="result"||s.pending?.result?.log&&s.pending?.enemy?.team)}
-return{flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,passiveInfo,describePassive,trainerIds,selectableTrainer,regionDifficulties,regionDifficulty,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
+return{signatureInfo,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,passiveInfo,describePassive,trainerIds,selectableTrainer,regionDifficulties,regionDifficulty,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
 })();

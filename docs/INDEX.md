@@ -1,3 +1,7 @@
+## v0.7.25 — Family signature abilities and rarity stat budgets
+
+All 128 active families have distinct core-ability plus signature recipes. Common through Epic gain one tailored cast effect; Legendary through Celestial gain two. Effects use normal hit/status/heal/shield and cooldown scheduling helpers; evolution retains and scales the same recipe. Existing core categories, family passives, recruitment packs, IDs, art and save schema remain unchanged. Same-role same-stage stats use normalized role baselines with +3% ATK and +2.5% HP per base recruitment rank, plus 1 DEF per two ranks rounded up. This replaces incidental family-ID stat variation; permanent upgrade investment is unchanged. All 85 engine and playback groups passed in a JavaScript assertion harness, including the three new regressions for roster recipe uniqueness, same-role rarity budgets, stage scaling, real cast dispatch, deterministic repeatability, and stronger-status preservation. Official CI, live Pages deployment and player balance testing are separate.
+
 # Mythbound: Arena v0.7.24 — Complete Dragon artwork
 
 ## v0.7.24 — Dragon creature illustrations
