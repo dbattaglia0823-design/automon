@@ -64,3 +64,7 @@ Adds Cinderhorn, Ashmoth, Pyrebeak and Reefling stage 1–3. Total 24/135 illust
 
 ## Illustrated creatures batch 3 (v0.6.4)
 Adds Tidejaw, Shellwarden, Mistfin and Briarling stage 1–3. Total 36/135 illustrated; other forms retain fallback. Same right-facing transparent WebP convention.
+
+
+## Creature rarity hierarchy (v0.7.2)
+Creature rarity now uses explicit filled markers, tinted surfaces and high-contrast inset rims: Common #c5d0df, Uncommon #4de48a, Rare #53a9ff, Epic #c47aff, Legendary #ffb536, Mythical #ff638f, Celestial #fff3a5. Compact formation/battle badges show 1–7 separately from evolution stage; the inspector spells out rarity and rank. Merchant outer ownership and merge affordances stay independent of the inner rarity card. Effects are static CSS paint, not extra layout rows or animation loops; retain accessible names and focus/drag indications. No asset or engine changes. Actual browser/device visual checks remain separate.

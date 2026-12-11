@@ -2,7 +2,7 @@
 
 A mobile-first, offline creature-collecting auto-battler built in the selected AutoMon repository.
 
-**Version:** 0.7.1 (Tactical depth; not the full one-prompt specification).
+**Version:** 0.7.2 (Tactical depth; not the full one-prompt specification).
 
 - [Implementation, architecture, testing and limitations](docs/INDEX.md)
 - [GitHub Actions](../../actions)

@@ -621,3 +621,50 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
 
 /* Read-only, seeded pack reveal. */
 .pack-reveal{grid-template-columns:repeat(2,minmax(0,1fr))}.pack-reveal .pack-tile{min-height:84px;cursor:default}.pack-reveal-note{font-size:.73rem;line-height:1.35;margin:4px 0}.pack-reveal .pack-tile small{line-height:1.35}.pack-reveal .pack-tile.selected{box-shadow:inset 0 0 0 1px var(--gold)}@media(min-width:600px){.pack-reveal .pack-tile{min-height:110px;padding:12px 24px 12px 12px}.pack-reveal-note{font-size:.85rem}}
+
+/* v0.7.2: high-salience creature rarity, without changing card or battle geometry.
+   Rarity is conveyed by the filled marker, frame and background, not glow alone.
+   Ownership/merge feedback stays on the outer offer, rarity on the inner creature. */
+[data-rarity="Common"]{--rarity-tint:19%;--rarity-rim:1px;--rarity-light:transparent}
+[data-rarity="Uncommon"]{--rarity-tint:29%;--rarity-rim:2px;--rarity-light:transparent}
+[data-rarity="Rare"]{--rarity-tint:35%;--rarity-rim:2px;--rarity-light:transparent}
+[data-rarity="Epic"]{--rarity-tint:41%;--rarity-rim:2px;--rarity-light:#ffffff3d}
+[data-rarity="Legendary"]{--rarity-tint:43%;--rarity-rim:3px;--rarity-light:#fff0b5}
+[data-rarity="Mythical"]{--rarity-tint:46%;--rarity-rim:3px;--rarity-light:#ffe0ea}
+[data-rarity="Celestial"]{--rarity-tint:49%;--rarity-rim:3px;--rarity-light:#ffffff}
+.slot.creature-card[data-rarity],
+.offer .slot.creature-card[data-rarity],
+.catalog .slot.creature-card[data-rarity],
+.unified-board .team-panel .prep-figure[data-rarity]{
+  border-color:var(--rare);
+  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--rare) var(--rarity-tint),#1b2434) 0%,transparent 92%),linear-gradient(180deg,color-mix(in srgb,var(--rare) 15%,#111925),#101723);
+  box-shadow:inset 0 0 0 var(--rarity-rim) var(--rare),inset 0 3px 0 var(--rarity-light);
+}
+.slot.creature-card[data-rarity]:hover,.unified-board .team-panel .prep-figure[data-rarity]:not(.empty):hover{
+  border-color:var(--rare);background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--rare) var(--rarity-tint),#283748),#121a28);
+}
+.offer.recruit-offer:not(.owned-match):not(.will-merge){border-color:var(--offer-rarity);background:linear-gradient(160deg,color-mix(in srgb,var(--offer-rarity) 22%,#263148),#151f30)}
+.rarity-mark{position:absolute;z-index:3;top:2px;right:2px;display:inline-flex;align-items:center;justify-content:center;min-width:14px;min-height:11px;padding:1px 3px;border-radius:3px;background:var(--rare);color:#111827;font:900 clamp(.49rem,1.25vw,.65rem)/1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 1px 2px #000b;pointer-events:none;white-space:nowrap}
+.rarity-index{display:none}
+.prep-figure .rarity-word,.battle-figure .rarity-word{display:none}
+.prep-figure .rarity-index,.battle-figure .rarity-index{display:inline}
+.prep-figure .rarity-mark,.battle-figure .rarity-mark{min-width:12px;padding:1px 2px}
+.unified-board .bench .prep-figure .rarity-mark{min-width:9px;min-height:9px;font-size:.48rem;right:1px;top:1px;padding:0 1px}
+.slot.creature-card[data-rarity] .stage-badge{border-color:var(--rare)}
+.slot.creature-card[data-rarity] .name{color:var(--rare);font-weight:850;text-shadow:0 1px 2px #000}
+.slot.creature-card[data-rarity] .name.shiny{color:#fff1ac}
+.battleunit[data-rarity]:not(.fallen) .battle-figure{
+  background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--rare) 25%,transparent),transparent 86%);
+  box-shadow:inset 0 0 0 1px var(--rare),inset 0 -3px 0 var(--rare);
+}
+.battleunit[data-rarity="Legendary"]:not(.fallen) .battle-figure,
+.battleunit[data-rarity="Mythical"]:not(.fallen) .battle-figure,
+.battleunit[data-rarity="Celestial"]:not(.fallen) .battle-figure{box-shadow:inset 0 0 0 2px var(--rare),inset 0 -4px 0 var(--rare)}
+.battleunit[data-rarity] .battle-level{color:var(--rare)}
+.battleunit[data-rarity].fallen .rarity-mark{opacity:.5}
+.creature-inspector .inspect-hero[data-rarity]{border-color:var(--rare);background:radial-gradient(ellipse at 18% 45%,color-mix(in srgb,var(--rare) 43%,#233047),#151e2d 88%);box-shadow:inset 0 0 0 2px var(--rare),inset 0 3px 0 var(--rarity-light)}
+.inspect-hero[data-rarity] .inspect-rarity{display:inline-block;max-width:100%;background:var(--rare);color:#111827;font-weight:900;padding:3px 6px;border-radius:4px;line-height:1.15}
+@media(max-width:360px){.slot.creature-card .rarity-mark{font-size:.48rem;padding:1px 2px}.unified-board .bench .prep-figure .rarity-mark{padding:0 1px}}
+@media(orientation:landscape) and (max-height:340px){[data-screen="battle"] .battle-figure .rarity-mark{top:0;right:1px;min-height:9px;font-size:.49rem}}
+/* Keep the existing explicit keyboard/drag affordances on top of the rarity frame. */
+.slot.creature-card[data-rarity]:focus-visible,.battleunit[data-rarity] .battle-figure:focus-visible{outline:2px solid #fff;outline-offset:-2px}
