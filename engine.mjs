@@ -151,8 +151,8 @@ const activeFamilyIds=Object.freeze([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
 const activeFamilySet=new Set(activeFamilyIds);
 const activeCreatures=Object.freeze(catalog.filter(c=>activeFamilySet.has(c.family)));
 function activeCreature(id){return !!creatures[id]&&activeFamilySet.has(creatures[id].family)}
-// Stable whole-family IDs; deliberate overlap supports hybrid strategies.
-const creaturePacks=Object.freeze([
+// Historical mixed packs remain readable for existing expeditions and records.
+const legacyCreaturePacks=Object.freeze([
   ["wildfire","Wildfire Legion","Burn · spread · chain",["wildfire","furnace","shockwave"],[0,2,3,5,13,43,46,50,52,78,80,88,6,4,35]],
   ["storm","Stormweavers","Chain · slow · freeze · silence",["stormnet","rime","rapidrelay"],[7,18,23,53,57,64,104,106,111,115,116,121,123,189,196,78,14,6,4,27,136]],
   ["venom","Venom Covenant","Poison · curse · drain",["toxichex","venom","bloodhunt","hunter"],[9,30,31,37,66,72,148,150,185,187,191,194,196,12,21,82,6,4]],
@@ -162,15 +162,20 @@ const creaturePacks=Object.freeze([
   ["astral","Astral Conclave","Haste · multicast · grow",["quickcast","astral","dragon","growthguard","colossus","rapidrelay"],[14,22,28,36,39,86,113,136,141,143,147,211,213,215,216,220,222,172,180,6,4]],
   ["hunt","Crimson Hunt","Crit · burst · assassin · drain",["bloodhunt","flank","sundering","hunter"],[12,16,21,24,35,82,83,95,118,130,162,172,176,177,180,30,31,52,88,6,4]]
 ].map(([id,name,theme,synergyKeys,families])=>Object.freeze({id,name,theme,synergyKeys:Object.freeze(synergyKeys),families:Object.freeze(families)})));
-const packById=new Map(creaturePacks.map(p=>[p.id,p]));
-const packFamilySets=new Map(creaturePacks.map(p=>[p.id,new Set(p.families)]));
-// All unordered pairs are equally eligible. Separate RNG domain: drawing packs
-// never consumes shop RNG or depends on trainer, region, or selection order.
-const packPairs=Object.freeze(creaturePacks.flatMap((p,i)=>creaturePacks.slice(i+1).map(q=>Object.freeze([p.id,q.id].sort()))));
-function drawPacks(seed){const random=rng("creature-packs:v1:"+String(seed));return [...packPairs[Math.floor(random()*packPairs.length)]]}
+// New packs are disjoint by actual element, including alternate awakening forms.
+const creaturePacks=Object.freeze(types.map(element=>{
+  const forms=activeCreatures.filter(c=>c.element===element);
+  return Object.freeze({id:"element-"+element.toLowerCase(),name:element,element,theme:element+" creatures",families:Object.freeze([...new Set(forms.map(c=>c.family))]),creatureIds:Object.freeze(forms.map(c=>c.id)),synergyKeys:Object.freeze([])});
+}));
+const packById=new Map([...legacyCreaturePacks,...creaturePacks].map(p=>[p.id,p]));
+const legacyPackIds=new Set(legacyCreaturePacks.map(p=>p.id));
+const packCreatureSets=new Map([...legacyCreaturePacks.map(p=>[p.id,new Set(activeCreatures.filter(c=>p.families.includes(c.family)).map(c=>c.id))]),...creaturePacks.map(p=>[p.id,new Set(p.creatureIds)])]);
+// Uniform selection from all unordered four-element combinations; isolated RNG.
+const packGroups=Object.freeze(creaturePacks.flatMap((a,i)=>creaturePacks.slice(i+1).flatMap((b,j)=>creaturePacks.slice(i+j+2).flatMap((c,k)=>creaturePacks.slice(i+j+k+3).map(d=>Object.freeze([a.id,b.id,c.id,d.id].sort()))))));
+function drawPacks(seed){const random=rng("creature-packs:v2:"+String(seed));return [...packGroups[Math.floor(random()*packGroups.length)]]}
 function startExpedition(seed,trainer=0,region=0,mode="Classic",fullRoster=false){if(fullRoster&&mode!=="Sandbox")throw new RangeError("Full roster is available only in Sandbox");return start(seed,trainer,region,mode,fullRoster?undefined:drawPacks(seed))}
-function validPackIds(ids){return Array.isArray(ids)&&ids.length>=1&&ids.length<=2&&new Set(ids).size===ids.length&&ids.every(id=>packById.has(id))}
-function packCreature(s,id){const c=creatures[id];return !!c&&activeCreature(id)&&(s.packIds===undefined||s.packIds.some(key=>packFamilySets.get(key)?.has(c.family)))}
+function validPackIds(ids){return Array.isArray(ids)&&ids.length>=1&&ids.length<=4&&new Set(ids).size===ids.length&&ids.every(id=>packById.has(id))&&(ids.every(id=>legacyPackIds.has(id))?ids.length<=2:ids.every(id=>!legacyPackIds.has(id)))}
+function packCreature(s,id){return activeCreature(id)&&(s.packIds===undefined||s.packIds.some(key=>packCreatureSets.get(key)?.has(id)))}
 function runCreatures(s){return s.packIds===undefined?activeCreatures:activeCreatures.filter(c=>packCreature(s,c.id))}
 function packNames(s){return s.packIds===undefined?["Full roster"]:s.packIds.map(id=>packById.get(id)?.name).filter(Boolean)}
 function activeCollectionCount(ids){return new Set(ids.filter(activeCreature)).size}
@@ -256,7 +261,7 @@ function migrateShopLayout(s){if(s.shopLayout===2)return false;let blocked=compl
 function reconcileShop(s){if(!["prep","encounter"].includes(s.phase))return false;let changed=migrateShopLayout(s),blocked=completedFamilies(s);for(let i=0;i<s.shop.length;i++){let o=s.shop[i];if(o?.kind==="unit"&&!recruitEligible(s,o.id,blocked)){s.shop[i]=rollRecruit(s,blocked);changed=true}else if(o&&o.kind!=="unit"&&!merchantEligible(s,o.kind,o.id)){s.shop[i]=rollItem(s);changed=true}}return changed}
 function refresh(s,force=false){syncEconomy(s);if(s.shop.length===6)migrateShopLayout(s);let blocked=completedFamilies(s);s.shop=Array.from({length:6},(_,i)=>{let old=s.shop[i],itemSlot=i===5&&s.mode!=="Draft";if(!force&&old?.locked&&(itemSlot?old.kind!=="unit"&&merchantEligible(s,old.kind,old.id):old.kind==="unit"&&recruitEligible(s,old.id,blocked)))return old;return itemSlot?rollItem(s):rollRecruit(s,blocked)});s.shopLayout=2}
 
-function start(seed,trainer=0,region=0,mode="Classic",packIds){if(!modes.includes(mode))throw new RangeError("Mode is not available for new expeditions");if(packIds!==undefined&&!validPackIds(packIds))throw new RangeError("Choose one or two distinct creature packs");let s={v:1,...(packIds===undefined?{}:{packIds:[...packIds].sort()}),seed:String(seed),counter:0,uid:0,trainer,region,mode,day:1,lives:10,wins:0,economyVersion:2,gold:mode==="Sandbox"?199998:trainer===19?36:24,team:Array(12).fill(null),shop:[],shopLevel:0,free:trainer===12||trainer===0&&mode!=="Draft"?1:0,second:false,phase:"prep",history:[],inventory:[],blessings:{},discovered:[],frozen:false,draft:0};refresh(s);return s}
+function start(seed,trainer=0,region=0,mode="Classic",packIds){if(!modes.includes(mode))throw new RangeError("Mode is not available for new expeditions");if(packIds!==undefined&&!validPackIds(packIds))throw new RangeError("Choose up to four distinct elemental packs (or one or two legacy packs)");let s={v:1,...(packIds===undefined?{}:{packIds:[...packIds].sort()}),seed:String(seed),counter:0,uid:0,trainer,region,mode,day:1,lives:10,wins:0,economyVersion:2,gold:mode==="Sandbox"?199998:trainer===19?36:24,team:Array(12).fill(null),shop:[],shopLevel:0,free:trainer===12||trainer===0&&mode!=="Draft"?1:0,second:false,phase:"prep",history:[],inventory:[],blessings:{},discovered:[],frozen:false,draft:0};refresh(s);return s}
 // Automatic recruitment and expedition-wide purchases. Legacy inventory APIs remain for old saves.
 const mergeNeed=(s,id)=>creatures[id].stage===1&&s.trainer!==7?3:2;
 function ownedFamily(s,id){let c=creatures[id];if(!c)return {copies:0,needed:0,owned:0};let members=s.team.filter(u=>u&&creatures[u.id].family===c.family);return {copies:members.filter(u=>u.id===id).length,needed:mergeNeed(s,id),owned:members.length}}

@@ -124,29 +124,35 @@ test("new runs and AI recruit only curated families across all rarity bands; egg
   }
 });
 
-test("eight synergy packs cover all active families and seven recruit rarities",()=>{
- const base=E.activeCreatures.filter(c=>c.stage===1),known=new Set(E.synergies.map(s=>s.id));
- assert.equal(E.creaturePacks.length,8);
- const all=new Set;
+test("fifteen elemental packs partition every active form exactly once",()=>{
+ assert.equal(E.creaturePacks.length,15);
+ const seen=[];
  for(const p of E.creaturePacks){
-   assert.equal(new Set(p.families).size,p.families.length);
-   assert.ok(p.synergyKeys.every(id=>known.has(id)));
-   const pool=E.runCreatures({packIds:[p.id]}).filter(c=>c.stage===1);
-   assert.equal(pool.length,p.families.length);
-   for(const rank of E.rarity)assert.ok(pool.some(c=>c.rarity===rank),p.id+" "+rank);
-   assert.ok(pool.filter(c=>E.rarity.indexOf(c.rarity)<=1).length>=5);
-   assert.ok(pool.some(c=>c.role==="tank")&&pool.some(c=>c.role==="healer"));
-   for(const c of pool){all.add(c.family);assert.ok(E.packCreature({packIds:[p.id]},c.id+2))}
+   const pool=E.runCreatures({packIds:[p.id]}),expected=E.activeCreatures.filter(c=>c.element===p.element);
+   assert.deepEqual(pool.map(c=>c.id),expected.map(c=>c.id));
+   assert.deepEqual(p.creatureIds,expected.map(c=>c.id));
+   assert.ok(pool.every(c=>c.element===p.element));
+   for(const rank of E.rarity)assert.ok(pool.some(c=>c.stage===1&&c.rarity===rank),p.id+" "+rank);
+   seen.push(...pool.map(c=>c.id));
  }
- assert.equal(all.size,base.length);
- const fixtures=[["wildfire",[0,5],"wildfire"],["storm",[7,23],"stormnet"],["venom",[9,30],"toxichex"],["bulwark",[6,4],"bulwark"],["renewal",[8,4],"renewal"],["grave",[11,32],"gravepact"],["astral",[14,39],"quickcast"],["hunt",[12,31],"bloodhunt"]];
- for(const [key,families,synergy] of fixtures){const ids=families.map(f=>base.find(c=>c.family===f).id);assert.ok(ids.every(id=>E.packCreature({packIds:[key]},id)),key+" membership");assert.ok(E.synergyIds({trainer:0,team:ids.map(id=>({id,equip:-1}))}).includes(synergy),key+" activation")}
+ assert.equal(new Set(seen).size,seen.length);
+ assert.deepEqual(seen.sort((a,b)=>a-b),E.activeCreatures.map(c=>c.id).sort((a,b)=>a-b));
+ assert.ok(E.packCreature({packIds:["element-shadow"]},121));
+ assert.equal(E.packCreature({packIds:["element-fire"]},121),false);
+});
+test("legacy mixed pack membership remains exactly unchanged",()=>{
+ for(const [key,ids] of [["wildfire",[0,1,2,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,39,40,41,105,106,107,120,121,141,142,143,150,151,152,162,163,164,168,169,170,246,247,248,252,253,254,276,277,278]],["storm",[12,13,14,18,19,20,21,22,23,42,43,44,54,55,56,69,70,71,81,82,83,124,125,171,172,173,183,184,185,204,205,206,246,247,248,324,325,326,330,331,332,345,346,347,357,358,359,360,361,362,375,376,377,381,382,383,420,421,422,579,580,581,600,601,602]],["venom",[12,13,14,18,19,20,27,28,29,36,37,38,63,64,65,90,91,92,93,94,95,111,112,113,210,211,212,228,229,230,258,259,260,456,457,458,462,463,464,567,568,569,573,574,575,585,586,587,594,595,596,600,601,602]],["bulwark",[3,4,5,12,13,14,18,19,20,45,46,47,57,58,59,60,61,62,75,76,77,87,88,89,99,100,101,126,127,135,136,137,156,157,158,177,178,179,198,199,200,279,280,281,288,289,290,309,310,311,315,316,317,336,337,338,387,388,389,399,400,401,417,418,419,429,430,431,447,448,449,504,505,506,507,508,509,522,523,524,534,535,536,558,559,560]],["renewal",[12,13,14,18,19,20,24,25,26,30,31,32,60,61,62,99,100,101,102,103,104,122,123,189,190,191,222,223,224,234,235,236,321,322,323,489,490,491,504,505,506,513,514,515,606,607,608,618,619,620,621,622,623,678,679,680]],["grave",[12,13,14,33,34,35,51,52,53,78,79,80,96,97,98,114,115,116,216,217,218,240,241,242,303,304,305,387,388,389,393,394,395,411,412,413,471,472,473,480,481,482,486,487,488,606,607,608,612,613,614,633,634,635,636,637,638]],["astral",[12,13,14,18,19,20,42,43,44,66,67,68,84,85,86,108,109,110,117,118,119,128,129,130,131,270,271,272,351,352,353,420,421,422,435,436,437,441,442,443,453,454,455,528,529,530,552,553,554,645,646,647,651,652,653,657,658,659,660,661,662,672,673,674,678,679,680]],["hunt",[12,13,14,18,19,20,36,37,38,48,49,50,63,64,65,72,73,74,90,91,92,93,94,95,105,106,107,168,169,170,258,259,260,261,262,263,276,277,278,297,298,299,366,367,368,402,403,404,498,499,500,528,529,530,540,541,542,543,544,545,552,553,554]]])assert.deepEqual(E.runCreatures({packIds:[key]}).map(c=>c.id),ids,key);
+ assert.equal(E.validPackIds(["venom","element-venom"]),false);
+ assert.equal(E.validPackIds(["wildfire","storm","grave"]),false);
+ const old=E.start("legacy",0,0,"Classic",["venom","wildfire"]);
+ assert.ok(E.valid(JSON.parse(JSON.stringify(old))));
+ assert.ok(old.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(old,o.id)));
 });
 test("pack selection constrains shops, eggs, AI and purchases, with deterministic legacy compatibility",()=>{
  const keys=E.creaturePacks.map(p=>p.id);
- for(const bad of [[],["x"],[keys[0],keys[0]],keys.slice(0,3),null,"wildfire"]){assert.equal(E.validPackIds(bad),false);let rejected=false;try{E.start("bad",0,0,"Classic",bad)}catch{rejected=true}assert.ok(rejected)}
+ for(const bad of [[],["x"],[keys[0],keys[0]],keys.slice(0,5),null,"wildfire"]){assert.equal(E.validPackIds(bad),false);let rejected=false;try{E.start("bad",0,0,"Classic",bad)}catch{rejected=true}assert.ok(rejected)}
  for(const [i,key] of keys.entries()){
-   for(const ids of [[key],...(i<keys.length-1?[[key,keys[i+1]]]:[])]){
+   for(const ids of [[key],[key,keys[(i+1)%keys.length],keys[(i+2)%keys.length],keys[(i+3)%keys.length]]]){
      const s=E.start("pack"+i,0,i%6,"Classic",ids);assert.ok(E.valid(s));assert.ok(E.runCreatures(s).length< E.activeCreatures.length);
      assert.deepEqual(s,E.start("pack"+i,0,i%6,"Classic",[...ids].reverse()));
      for(const day of [1,4,7,10,18,23,30]){s.day=day;for(let n=0;n<15;n++){E.refresh(s,true);assert.ok(s.shop.slice(0,5).every(o=>o&&E.packCreature(s,o.id)));assert.equal(E.shopOdds(s).reduce((v,x)=>v+x.percent,0),100)}}
@@ -163,10 +169,10 @@ test("pack selection constrains shops, eggs, AI and purchases, with deterministi
  const boss=E.start("pack-boss",0,0,"Boss Rush",["grave"]);assert.ok(E.buy(boss,0));assert.ok(E.fight(boss).enemy.boss!==undefined);
 });
 
-test("seeded two-pack assignment is distinct, reproducible and covers all 28 unordered combinations",()=>{
- const counts=new Map;for(let i=0;i<5600;i++){const seed="pack-draw:"+i,ids=E.drawPacks(seed);assert.equal(ids.length,2);assert.ok(E.validPackIds(ids));assert.deepEqual(ids,E.drawPacks(seed));assert.deepEqual(ids,[...ids].sort());const key=ids.join("+");counts.set(key,(counts.get(key)||0)+1)}
- assert.equal(counts.size,28);assert.ok([...counts.values()].every(n=>n>100&&n<300));
- const changed=E.drawPacks("mutable");changed.pop();assert.equal(E.drawPacks("mutable").length,2);
+test("seeded four-pack assignment is distinct, reproducible and covers all 1365 unordered combinations",()=>{
+ const counts=new Map;for(let i=0;i<30000;i++){const seed="pack-draw:"+i,ids=E.drawPacks(seed);assert.equal(ids.length,4);assert.ok(E.validPackIds(ids));assert.deepEqual(ids,E.drawPacks(seed));assert.deepEqual(ids,[...ids].sort());const key=ids.join("+");counts.set(key,(counts.get(key)||0)+1)}
+ assert.equal(counts.size,1365);assert.ok([...counts.values()].every(n=>n>0&&n<55));
+ const changed=E.drawPacks("mutable");changed.pop();assert.equal(E.drawPacks("mutable").length,4);
  for(const mode of E.modes){for(let i=0;i<20;i++){let seed="expedition:"+i,s=E.startExpedition(seed,0,i%6,mode);assert.deepEqual(s.packIds,E.drawPacks(seed));assert.deepEqual(s,E.start(seed,0,i%6,mode,E.drawPacks(seed)));assert.deepEqual(s.packIds,E.startExpedition(seed,7,(i+1)%6,mode).packIds);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(s,o.id)));assert.ok(E.valid(JSON.parse(JSON.stringify(s))))}}
  let sandbox=E.startExpedition("sandbox",0,0,"Sandbox",true);assert.equal(sandbox.packIds,undefined);assert.equal(E.runCreatures(sandbox).length,396);
  let rejected=false;try{E.startExpedition("invalid",0,0,"Classic",true)}catch{rejected=true}assert.ok(rejected);
@@ -281,8 +287,8 @@ test("trained stats remain when evolving or moving a carry",()=>{
  E.autoMerge(s);assert.equal(s.team[0].id,4);assert.equal(s.team[0].attack,8);assert.equal(s.team[0].hp,12);assert.ok(E.move(s,0,2));assert.equal(s.team[2].attack,8);
 });
 
-test("each pack has a growth option and high-tier area effects resolve on real targets",()=>{
- for(const p of E.creaturePacks)assert.ok(p.families.some(f=>E.activeCreatures.some(c=>c.family===f&&E.growthInfo(c))),p.id);
+test("every four-element expedition offers a growth option and high-tier area effects resolve on real targets",()=>{
+ const noGrowth=E.creaturePacks.filter(p=>!E.runCreatures({packIds:[p.id]}).some(c=>c.stage===1&&E.growthInfo(c)));assert.ok(noGrowth.length<4);
  const c=f=>E.catalog.find(c=>c.family===f&&c.stage===1);
  const enemy={team:Array.from({length:6},()=>makeUnit(3,-1,4000)),trainer:4};
  for(const [f,kind,count] of [[52,"burn",6],[88,"shock",3],[111,"freeze",2],[196,"poison",3]]){

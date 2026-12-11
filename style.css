@@ -698,3 +698,6 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
   [data-screen="battle"] .battle-statline>span{font-size:clamp(.48rem,1.1vw,.68rem);padding:1px 2px}
 }
 @media(min-width:600px) and (max-width:899px){.unified-board .team-panel .bench .prep-figure .battle-statline>span{font-size:.48rem;padding:0 1px}}
+
+/* Four compact elemental pack cards: two columns on phones, four on wide screens. */
+.pack-reveal .pack-tile{min-height:56px}.pack-reveal .pack-tile .pack-theme{display:none}@media(min-width:600px){.pack-reveal{grid-template-columns:repeat(4,minmax(0,1fr))}.pack-reveal .pack-tile{min-height:72px;padding:7px 22px 7px 9px}}@media(max-height:500px) and (orientation:landscape){.pack-reveal .pack-tile{min-height:46px;padding:4px 18px 4px 6px}.pack-reveal-note{margin:2px 0;font-size:.68rem}}
