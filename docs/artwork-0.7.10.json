@@ -1,0 +1,26 @@
+{
+  "version": "0.7.10",
+  "sources": [
+    "1af6c25b-3037-4008-b451-c19237ad49b4"
+  ],
+  "sprites": [
+    {
+      "id": 168,
+      "name": "HellfireSpirit",
+      "gitBlob": "862a051ac63b72209d538e0ae4e8602e1c2a655c",
+      "bytes": 15078
+    },
+    {
+      "id": 169,
+      "name": "HellfireSpirit Ascendant",
+      "gitBlob": "5d2dccba37bccc5ca069265abe4ac7412c168814",
+      "bytes": 19690
+    },
+    {
+      "id": 170,
+      "name": "HellfireSpirit Sovereign",
+      "gitBlob": "b644dccbcc84cd187b592ef7f3d0e2fbc0ec62cc",
+      "bytes": 21130
+    }
+  ]
+}
