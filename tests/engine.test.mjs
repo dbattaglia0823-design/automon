@@ -117,3 +117,42 @@ test("new runs and AI recruit only curated families across all rarity bands; egg
     const ai=E.ai("curated-ai-"+region+"-"+day,day,region,"Classic");assert.ok(ai.team.every(u=>!u||E.activeCreature(u.id)));
   }
 });
+
+test("eight synergy packs cover all active families and seven recruit rarities",()=>{
+ const base=E.activeCreatures.filter(c=>c.stage===1),known=new Set(E.synergies.map(s=>s.id));
+ assert.equal(E.creaturePacks.length,8);
+ const all=new Set;
+ for(const p of E.creaturePacks){
+   assert.equal(new Set(p.families).size,p.families.length);
+   assert.ok(p.synergyKeys.every(id=>known.has(id)));
+   const pool=E.runCreatures({packIds:[p.id]}).filter(c=>c.stage===1);
+   assert.equal(pool.length,p.families.length);
+   for(const rank of E.rarity)assert.ok(pool.some(c=>c.rarity===rank),p.id+" "+rank);
+   assert.ok(pool.filter(c=>E.rarity.indexOf(c.rarity)<=1).length>=5);
+   assert.ok(pool.some(c=>c.role==="tank")&&pool.some(c=>c.role==="healer"));
+   for(const c of pool){all.add(c.family);assert.ok(E.packCreature({packIds:[p.id]},c.id+2))}
+ }
+ assert.equal(all.size,base.length);
+ const fixtures=[["wildfire",[0,5],"wildfire"],["storm",[7,23],"stormnet"],["venom",[9,30],"toxichex"],["bulwark",[6,4],"bulwark"],["renewal",[8,4],"renewal"],["grave",[11,32],"gravepact"],["astral",[14,39],"quickcast"],["hunt",[12,31],"bloodhunt"]];
+ for(const [key,families,synergy] of fixtures){const ids=families.map(f=>base.find(c=>c.family===f).id);assert.ok(ids.every(id=>E.packCreature({packIds:[key]},id)),key+" membership");assert.ok(E.synergyIds({trainer:0,team:ids.map(id=>({id,equip:-1}))}).includes(synergy),key+" activation")}
+});
+test("pack selection constrains shops, eggs, AI and purchases, with deterministic legacy compatibility",()=>{
+ const keys=E.creaturePacks.map(p=>p.id);
+ for(const bad of [[],["x"],[keys[0],keys[0]],keys.slice(0,3),null,"wildfire"]){assert.equal(E.validPackIds(bad),false);let rejected=false;try{E.start("bad",0,0,"Classic",bad)}catch{rejected=true}assert.ok(rejected)}
+ for(const [i,key] of keys.entries()){
+   for(const ids of [[key],...(i<keys.length-1?[[key,keys[i+1]]]:[])]){
+     const s=E.start("pack"+i,0,i%6,"Classic",ids);assert.ok(E.valid(s));assert.ok(E.runCreatures(s).length< E.activeCreatures.length);
+     assert.deepEqual(s,E.start("pack"+i,0,i%6,"Classic",[...ids].reverse()));
+     for(const day of [1,4,7,10,18,23,30]){s.day=day;for(let n=0;n<15;n++){E.refresh(s,true);assert.ok(s.shop.slice(0,5).every(o=>o&&E.packCreature(s,o.id)));assert.equal(E.shopOdds(s).reduce((v,x)=>v+x.percent,0),100)}}
+     const foreign=E.activeCreatures.find(c=>c.stage===1&&!E.packCreature(s,c.id));s.shop[0]={kind:"unit",id:foreign.id,price:0,locked:true};const before=JSON.stringify(s);assert.equal(E.buy(s,0),false);assert.equal(JSON.stringify(s),before);assert.ok(E.reconcileShop(s));assert.ok(E.packCreature(s,s.shop[0].id));
+     s.gold=9999;for(const id of [23,24,28]){if(E.canGrant(s,"item",id))assert.ok(E.grant(s,"item",id));assert.ok(s.team.filter(Boolean).every(u=>E.packCreature(s,u.id)))}
+     let enemy=E.ai("pack-ai"+i,10,i%6,"Classic",ids);assert.ok(enemy.team.some(Boolean));assert.ok(enemy.team.filter(Boolean).every(u=>E.packCreature(s,u.id)));
+     const reload=JSON.parse(JSON.stringify(s));assert.ok(E.valid(reload));assert.deepEqual(reload.packIds,s.packIds);reload.packIds=["bogus"];assert.equal(E.valid(reload),false);
+   }
+ }
+ const legacy=E.start("legacy-pack");assert.equal(legacy.packIds,undefined);assert.equal(E.runCreatures(legacy).length,417);assert.ok(E.valid(legacy));
+ const draft=E.start("draft-pack",0,0,"Draft",["grave"]);assert.ok(draft.shop.every(o=>o.price===0&&E.packCreature(draft,o.id)));
+ const endless=E.start("endless-pack",0,0,"Classic",["wildfire"]);endless.phase="victory";endless.wins=10;assert.ok(E.endless(endless));assert.deepEqual(endless.packIds,["wildfire"]);assert.ok(endless.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(endless,o.id)));
+ const real=E.start("pack-real-fight",0,0,"Classic",["storm"]);assert.ok(E.buy(real,0));let pending=E.fight(real);assert.ok(pending.enemy.team.filter(Boolean).every(u=>E.packCreature(real,u.id)));
+ const boss=E.start("pack-boss",0,0,"Boss Rush",["grave"]);assert.ok(E.buy(boss,0));assert.ok(E.fight(boss).enemy.boss!==undefined);
+});
