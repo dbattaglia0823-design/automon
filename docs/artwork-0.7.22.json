@@ -1,0 +1,98 @@
+{
+  "version": "0.7.22",
+  "sources": [
+    "da0834b9-6457-4b24-9e99-8966d753498c"
+  ],
+  "sprites": [
+    {
+      "id": 456,
+      "name": "DuskCat",
+      "gitBlob": "64906ec9b68f1e2dbed7f9d1416042af7dcfa2a9",
+      "bytes": 27378
+    },
+    {
+      "id": 457,
+      "name": "DuskCat Ascendant",
+      "gitBlob": "9a3bdb15826cf99567377fb1501c1c3b2ff1f79b",
+      "bytes": 30332
+    },
+    {
+      "id": 458,
+      "name": "DuskCat Sovereign",
+      "gitBlob": "ee53e3b0f9df1aa5a146792443233ae0cf5cfe51",
+      "bytes": 36260
+    },
+    {
+      "id": 462,
+      "name": "SableImp",
+      "gitBlob": "d2f7c0232ee092e3c288e147b455837452b4db7b",
+      "bytes": 32404
+    },
+    {
+      "id": 463,
+      "name": "SableImp Ascendant",
+      "gitBlob": "b6fcd5ed27d55a972452b27543fc0522fb11197d",
+      "bytes": 33732
+    },
+    {
+      "id": 464,
+      "name": "SableImp Sovereign",
+      "gitBlob": "84599d483bcc089db4c266431ba05f0a65efc221",
+      "bytes": 40782
+    },
+    {
+      "id": 471,
+      "name": "UmberSpider",
+      "gitBlob": "2e59966b58a68f770bbbd4ab1c3f74c8d7b78877",
+      "bytes": 24558
+    },
+    {
+      "id": 472,
+      "name": "UmberSpider Ascendant",
+      "gitBlob": "a8b78d663723aa1d458ba419cbb7f675285aec36",
+      "bytes": 29044
+    },
+    {
+      "id": 473,
+      "name": "UmberSpider Sovereign",
+      "gitBlob": "8d39112ef75af4037681db932fd4db76e70b9663",
+      "bytes": 30376
+    },
+    {
+      "id": 480,
+      "name": "EclipseStag",
+      "gitBlob": "810bf0e31310f4310b4247dac60dce758e8d9969",
+      "bytes": 28770
+    },
+    {
+      "id": 481,
+      "name": "EclipseStag Ascendant",
+      "gitBlob": "8bbad316cbf6d0f933b2a719b2bc8c239e659f83",
+      "bytes": 36202
+    },
+    {
+      "id": 482,
+      "name": "EclipseStag Sovereign",
+      "gitBlob": "fe37cd1b37e7c594d3e4dc02a005cfab4e18f8e1",
+      "bytes": 39104
+    },
+    {
+      "id": 486,
+      "name": "NocturneSpirit",
+      "gitBlob": "44e883fd5d7cc18572b44f6c8b3d4f668ed021c5",
+      "bytes": 28930
+    },
+    {
+      "id": 487,
+      "name": "NocturneSpirit Ascendant",
+      "gitBlob": "6c484277ef0ae381c61078261c89eb2cb8e97667",
+      "bytes": 29368
+    },
+    {
+      "id": 488,
+      "name": "NocturneSpirit Sovereign",
+      "gitBlob": "30f5c81fa1e7c550966eceeffb1ef57de8c48ada",
+      "bytes": 39422
+    }
+  ]
+}
