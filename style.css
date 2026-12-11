@@ -592,7 +592,7 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
   [data-screen="battle"] .round-outcome{gap:4px}
   [data-screen="battle"] .round-outcome b{font-size:1rem}
   [data-screen="battle"] .round-outcome .muted{font-size:.67rem}
-  [data-screen="battle"] .battle-panel>.meter{flex:none;height:4px}
+
 }
 @media (orientation:landscape) and (min-height:260px) and (max-height:340px){
   [data-screen="battle"] .hud .label{font-size:.62rem}

@@ -206,8 +206,8 @@ test("economy v2 preserves old purchasing power and exact combined investment on
  assert.equal(E.rerollCost,6);assert.equal(E.start("fresh",2).gold,24);assert.equal(E.start("fresh",0).economyVersion,2);
 });
 test("flat health includes summons, and relic opening durations and Doom are observable in battle",()=>{
- assert.equal(E.flatHealthBonus,40);
- let c=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),v=E.abilityValues(c,c.attack,4);assert.equal(v.hp,74);
+ assert.equal(E.flatHealthBonus,290);
+ let c=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),v=E.abilityValues(c,c.attack,4);assert.equal(v.hp,324);
  const tank=E.catalog.find(c=>c.role==="tank"&&c.stage===1),shadow=E.catalog.find(c=>c.element==="Shadow"&&c.stage===1);
  const p=E.start("relic-proof",4);p.team[0]=E.unit(p,tank.id);p.team[0].hp=5000;p.team[1]=E.unit(p,shadow.id);p.team[1].hp=5000;for(const id of [25,28,22])assert.ok(E.grant(p,"equip",id));
  const q={team:[makeUnit(3,-1,5000)],trainer:4},result=E.battle(p,q,"relic-proof");
@@ -289,5 +289,27 @@ test("each pack has a growth option and high-tier area effects resolve on real t
    const p={team:[makeUnit(c(f).id,-1,4000)],trainer:4},b=E.battle(p,enemy,"area"+f),cast=b.log.find(e=>e.type==="cast"&&e.from==="0:0");
    assert.ok(cast);assert.equal(new Set(b.log.filter(e=>e.from==="0:0"&&e.t===cast.t&&e.type===kind&&e.statusUntil).map(e=>e.to)).size,count);
    assert.ok(!b.log.some(e=>e.type==="signature"||e.type==="passive"));
+ }
+});
+
+test("large flat health is intrinsic at every stage and does not multiply stored upgrades",()=>{
+ const base={tank:128,damage:103,assassin:101,controller:103,healer:105,support:103,summoner:103};
+ for(const c of E.catalog){
+   const step=Math.min(2,c.stage-1),previous=Math.round((base[c.role]+39*step+(c.stage===4?55:0))*(1+c.baseRank*.025));
+   assert.equal(c.hp,previous+250,c.name);
+   const owner={trainer:4,team:[makeUnit(c.id,-1,17)]};
+   assert.equal(E.creatureStats(owner,owner.team[0],0).maxHealth,c.hp+17);
+ }
+ const summoner=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),owner={trainer:4,team:[makeUnit(summoner.id,-1,2000)]};
+ const result=E.battle(owner,{trainer:4,team:[makeUnit(3,-1,2000)]},"flat-hp-summon");
+ const summon=result.log.find(x=>x.type==="summon");
+ assert.ok(summon);assert.equal(summon.max,324);
+});
+test("authoritative final snapshots match both health totals and summon identity",()=>{
+ for(let i=0;i<80;i++){
+   const p=E.ai("snapshot-p"+i,1+i%20,i%6),q=E.ai("snapshot-q"+i,1+i%20,i%6),r=E.battle(p,q,i);
+   for(let side=0;side<2;side++)assert.equal(Object.entries(r.final).filter(([key])=>key.startsWith(side+":")).reduce((n,[,v])=>n+v.stats.health,0),r.hp[side]);
+   for(const [key,v] of Object.entries(r.final)){assert.ok(v.stats.health>=0);if(v.summon){assert.equal(v.summon.displayAbility,"burst");assert.ok(v.summon.maxHealth>=324)}}
+   assert.deepEqual(r.final,E.battle(p,q,i).final);
  }
 });

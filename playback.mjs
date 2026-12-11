@@ -17,9 +17,21 @@ export function changePlaybackControl(b,action,now,suspended=false){
   resetPlaybackClock(b,now);
   return true;
 }
-export function finishPlayback(b,apply){
+// Finish is independent of animation frames, sound, and the capped event log.
+// Modern results carry authoritative final state; legacy results drain their
+// remaining events. Mark terminal before callbacks to prevent reentrant skips.
+export function finishPlayback(b,apply,restore=null,onError=null){
   if(!b||b.complete)return false;
-  for(;b.index<b.p.result.log.length;b.index++)apply(b,b.p.result.log[b.index]);
-  b.time=b.p.result.duration;b.complete=true;b.paused=false;
-  resetPlaybackClock(b);return true;
+  const result=b.p.result;
+  b.complete=true;b.paused=false;b.time=result.duration;
+  resetPlaybackClock(b);
+  let restored=false;
+  if(result.final&&restore){try{restore(b,result.final);restored=true}catch(e){onError?.(e)}}
+  if(!restored){
+    for(;b.index<result.log.length;b.index++){
+      try{apply(b,result.log[b.index])}catch(e){onError?.(e)}
+    }
+  }
+  b.index=result.log.length;
+  return true;
 }
