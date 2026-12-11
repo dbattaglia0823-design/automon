@@ -263,7 +263,7 @@ test("all active creature forms have reviewed illustrations",()=>{const active=E
 
 test("single abilities and permanent training across the full roster",()=>{
  const families=E.activeCreatures.filter(c=>c.stage===1);
- assert.equal(families.filter(c=>E.growthInfo(c)).length,22);
+ assert.equal(families.filter(c=>E.growthInfo(c)).length,26);
  assert.equal(E.passiveInfo,undefined);assert.equal(E.signatureInfo,undefined);
  for(const c of E.catalog){
    const text=E.describeAbility(c.id);assert.ok(!/Signature|Family passive|undefined|NaN/.test(text),c.name);
@@ -334,3 +334,25 @@ test("all creature ability descriptions are short, quantified and consistent wit
 });
 
 test("every trainer definition has its own stable illustrated portrait",()=>{assert.deepEqual([...illustratedTrainerIds],E.trainers.map((_,i)=>i));for(const id of illustratedTrainerIds){const svg=portrait(id);assert.ok(svg.includes('data-illustrated-trainer="'+id+'"'));assert.ok(svg.includes('href="./assets/trainers/'+String(id).padStart(3,"0")+'.webp"'));}for(const id of E.trainerIds)assert.ok(illustratedTrainerIds.includes(id));assert.match(portrait(-1),/<svg/)});
+
+ test("new tank training targets highest permanent HP, ignores trainers and respects caps",()=>{
+ const c=f=>E.catalog.find(c=>c.family===f&&c.stage===1);
+ const s=E.start("tank-growth",0);s.team=Array(12).fill(null);
+ s.team[0]=E.unit(s,c(3).id);s.team[1]=E.unit(s,c(4).id);s.team[1].hp=100;
+ s.team[2]=E.unit(s,c(103).id);s.team[3]=E.unit(s,c(165).id);s.team[3].hp=999;
+ s.team[4]=E.unit(s,c(89).id);s.team[6]=E.unit(s,c(15).id);s.team[6].hp=9999;
+ const loss=E.growthPlan(s,false),win=E.growthPlan(s,true);
+ assert.ok(loss.some(x=>x.source===2&&x.target===1&&x.stat==="hp"&&x.amount===9));
+ assert.ok(loss.some(x=>x.source===4&&x.target===4&&x.stat==="defense"));
+ assert.ok(!loss.some(x=>x.source===3));assert.ok(win.some(x=>x.source===3&&x.target===1&&x.stat==="defense"));
+ assert.match(E.describeAbility(c(103).id),/highest-HP/);
+ });
+ test("strategic formations preserve units, determinism, and improve reachable training",()=>{
+ const c=f=>E.catalog.find(c=>c.family===f&&c.stage===1);
+ const s=E.start("strategic",0);const units=[3,10,113,22,15,103].map(f=>E.unit(s,c(f).id));
+ const arranged=E.strategicFormation(units,0,3);assert.equal(arranged.length,6);assert.ok(arranged[0]);
+ assert.deepEqual(arranged.filter(Boolean).map(x=>x.id).sort((a,b)=>a-b),units.map(x=>x.id).sort((a,b)=>a-b));
+ assert.deepEqual(arranged,E.strategicFormation(units,0,3));assert.ok(E.growthPlan({team:arranged},true).some(g=>g.source!==g.target));
+ assert.ok(E.strategicUnitValue({...units[0],attack:40})>E.strategicUnitValue(units[0]));
+ for(const p of E.creaturePacks)assert.ok(p.theme.includes(" · "));
+ });
