@@ -1,3 +1,7 @@
+# Mythbound: Arena v0.7.35 — Equipment artwork batch 1
+
+16 original illustrated equipment sprites (IDs 0–15, Iron Aegis through Vital Orb), 192×192 transparent lossless WebP, component-mapped and reviewed on dark background; all uploaded Git hashes match local exports. Shared emblem renderer normalizes singular/plural kinds, preserving SVG fallback for 35 remaining equipment and 30 items. Assets included in build, offline precache and smoke allowlist; offline equipment codex decoding regression added. No gameplay, creature, trainer, save or economy changes. Development assertion harness: 99 groups passed, syntax checked; official CI/device validation separate. [Manifest](equipment-artwork-0.7.35.json).
+
 # Mythbound: Arena v0.7.34 — Creature codex ordering
 
 Codex uses a separate sorted view of all 396 active forms: existing element order (Fire first), family blocks ranked by stage-one recruitment rarity Common → Celestial, stable family ID tie-break, then stage and form rarity/ID. Cross-element awakening forms stay under their actual element, consistent with the existing element filter and packs; their full family remains accessible through evolution inspection. Search/filter preserve sorted order. No changes to underlying catalog, art, recruitment, combat, or saved IDs. Development JavaScript assertion harness: 98 groups passed; catalog and original active order unchanged; 20 paired deterministic battle results identical. Browser regression checks all card IDs and first Fire family; official CI and device verification separate.

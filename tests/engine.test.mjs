@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {E} from "../engine.mjs";
-import {art,emblem,portrait,regionArt,bossArt,illustratedIds,illustratedTrainerIds} from "../art.mjs";
+import {art,emblem,portrait,regionArt,bossArt,illustratedIds,illustratedTrainerIds,illustratedEquipmentIds,illustratedItemIds} from "../art.mjs";
 test("content integrity and artwork",()=>{assert.equal(E.catalog.length,678);assert.equal(new Set(E.catalog.map(x=>x.id)).size,678);for(let c of E.catalog){assert.ok(E.ability[c.ability]);assert.ok(c.hp>0&&c.cd>0);assert.match(art(c),/<svg/)}for(let i=0;i<E.equipment.length;i++)assert.match(emblem(i),/<svg/);for(let i=0;i<20;i++)assert.match(portrait(i),/<svg/)});
 test("shop atomicity, movement, gear and merges",()=>{let s=E.start("test");assert.ok(E.valid(s));let gold=s.gold;assert.ok(E.buy(s,0));assert.ok(s.gold<gold);assert.equal(E.buy(s,0),false);assert.ok(E.move(s,0,6));assert.ok(E.move(s,6,0));s.team[1]=E.unit(s,s.team[0].id);s.team[2]=E.unit(s,s.team[0].id);s.team[1].attack=5;assert.ok(E.merge(s,0));assert.equal(s.team[0].attack,5);s.inventory.push({kind:"equip",id:0});assert.ok(E.use(s,0,0));assert.equal(s.team[0].equip,0);s.inventory.push({kind:"item",id:3});assert.ok(E.use(s,0,0));assert.equal(E.creatures[s.team[0].id].stage,3);assert.ok(E.sell(s,0));assert.ok(s.inventory.some(x=>x.kind==="equip"))});
 test("locks, rerolls and upgrades",()=>{let s=E.start("locks");s.shop[0].locked=true;let old=JSON.stringify(s.shop[0]);assert.ok(E.reroll(s));assert.equal(JSON.stringify(s.shop[0]),old);let before=JSON.stringify(s);assert.equal(E.upgrade(s),false);assert.equal(JSON.stringify(s),before);s.gold=0;assert.equal(E.reroll(s),false);assert.equal(E.buy(s,0),false)});
@@ -381,4 +381,10 @@ test("codex sorts actual elements, contiguous families, base rarity and evolutio
  }
  assert.equal(sorted.find(c=>c.id===121).element,"Shadow");
  assert.ok(original.every((c,i)=>i===0||original[i-1].id<c.id));
+});
+
+test("equipment and item artwork has stable IDs and shared emblem aliases",()=>{
+ assert.deepEqual([...illustratedEquipmentIds],Array.from({length:16},(_,i)=>i));
+ assert.equal(illustratedItemIds.length,0);
+ for(const [kind,folder,defs,ids] of [["equip","equipment",E.equipment,illustratedEquipmentIds],["item","items",E.items,illustratedItemIds]])for(let i=0;i<defs.length;i++){const svg=emblem(i,kind);assert.equal(svg,emblem(i,folder));assert.match(svg,/<svg/);assert.equal(svg.includes('data-illustrated-'+folder+'="'+i+'"'),ids.includes(i));if(ids.includes(i))assert.ok(svg.includes('href="./assets/'+folder+'/'+String(i).padStart(3,"0")+'.webp"'))}
 });

@@ -1,0 +1,120 @@
+{
+  "version": "0.7.35",
+  "sourceGeneration": "479e5ebf-04d4-4f70-925e-47b369c1db38",
+  "format": "192x192 transparent lossless WebP",
+  "method": "Original generated 4x4 sheet; component mapping, 3px fringe, centered 174px maximum extent; dark-background review",
+  "assets": [
+    {
+      "id": 0,
+      "name": "Iron Aegis",
+      "path": "assets/equipment/000.webp",
+      "bytes": 33546,
+      "gitSha": "c4fcb64caecc297d0e2f77f290587f98ac08036d"
+    },
+    {
+      "id": 1,
+      "name": "Moon Fang",
+      "path": "assets/equipment/001.webp",
+      "bytes": 23692,
+      "gitSha": "e2b135e8450d98a818454fe3295fecc45b0f3ef9"
+    },
+    {
+      "id": 2,
+      "name": "Heartstone",
+      "path": "assets/equipment/002.webp",
+      "bytes": 36374,
+      "gitSha": "80acf4093a0dae135f5979616c94c220f9fa2938"
+    },
+    {
+      "id": 3,
+      "name": "Quickglass",
+      "path": "assets/equipment/003.webp",
+      "bytes": 34020,
+      "gitSha": "4b41f2c6550feff4d5c627f14d047d115279c0f2"
+    },
+    {
+      "id": 4,
+      "name": "Ember Sigil",
+      "path": "assets/equipment/004.webp",
+      "bytes": 35368,
+      "gitSha": "721a09ee2c56d19d9e2d3002981de6a8cdd75da6"
+    },
+    {
+      "id": 5,
+      "name": "Viper Fang",
+      "path": "assets/equipment/005.webp",
+      "bytes": 27108,
+      "gitSha": "0495a9f4858b6765baddf23c30da1f3b25f1723c"
+    },
+    {
+      "id": 6,
+      "name": "Saint's Bell",
+      "path": "assets/equipment/006.webp",
+      "bytes": 36912,
+      "gitSha": "c2eff4d258c8e23905c719f0260337759c346d00"
+    },
+    {
+      "id": 7,
+      "name": "Mirror Shard",
+      "path": "assets/equipment/007.webp",
+      "bytes": 29468,
+      "gitSha": "4ef5b777d1a21d60c06e8e06cec4aa67ac1ce1d9"
+    },
+    {
+      "id": 8,
+      "name": "Lucky Coin",
+      "path": "assets/equipment/008.webp",
+      "bytes": 48324,
+      "gitSha": "42c61c749201a34be801c66b09a1a5c9567b4634"
+    },
+    {
+      "id": 9,
+      "name": "Star Lens",
+      "path": "assets/equipment/009.webp",
+      "bytes": 36818,
+      "gitSha": "08e1f72765317f09e992c8040d1bc7be2f7b8707"
+    },
+    {
+      "id": 10,
+      "name": "Blood Chalice",
+      "path": "assets/equipment/010.webp",
+      "bytes": 35108,
+      "gitSha": "60e504a2a7a2385e9c552de4def18acc946a3274"
+    },
+    {
+      "id": 11,
+      "name": "Dawn Ward",
+      "path": "assets/equipment/011.webp",
+      "bytes": 37274,
+      "gitSha": "ebc89fe39e58cbaf692ef43af7ff4c0af6a3d088"
+    },
+    {
+      "id": 12,
+      "name": "Hourglass",
+      "path": "assets/equipment/012.webp",
+      "bytes": 37990,
+      "gitSha": "5d699a243b0ada4cc6bd5cd11d258857cea04422"
+    },
+    {
+      "id": 13,
+      "name": "Titan Plate",
+      "path": "assets/equipment/013.webp",
+      "bytes": 39770,
+      "gitSha": "52e2802616172778e2df6e74c27f4ab05efd4527"
+    },
+    {
+      "id": 14,
+      "name": "Comet Spear",
+      "path": "assets/equipment/014.webp",
+      "bytes": 18372,
+      "gitSha": "57764833b958d91acf3914f229d231ffbd45bb39"
+    },
+    {
+      "id": 15,
+      "name": "Vital Orb",
+      "path": "assets/equipment/015.webp",
+      "bytes": 41220,
+      "gitSha": "40e8375e5414158c48ee665fd2b838c665057f9f"
+    }
+  ]
+}
