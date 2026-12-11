@@ -1,0 +1,116 @@
+{
+  "version": "0.7.13",
+  "sources": [
+    "7ae3627e-68a8-42e5-9402-6f2ad2332245"
+  ],
+  "sprites": [
+    {
+      "id": 171,
+      "name": "RippleRay",
+      "gitBlob": "1932b31b9a47ee43427bee7375a9e99099d3d42a",
+      "bytes": 13062
+    },
+    {
+      "id": 172,
+      "name": "RippleRay Ascendant",
+      "gitBlob": "2bdab629b854db2b27e59d136bbf141a338b3885",
+      "bytes": 15068
+    },
+    {
+      "id": 173,
+      "name": "RippleRay Sovereign",
+      "gitBlob": "77f765fd84d6dd6c65c6ab21225826bf8100161a",
+      "bytes": 21388
+    },
+    {
+      "id": 177,
+      "name": "TideSerpent",
+      "gitBlob": "c42f674a06acf10457af2fd7797d38232e7b6cb4",
+      "bytes": 21932
+    },
+    {
+      "id": 178,
+      "name": "TideSerpent Ascendant",
+      "gitBlob": "6481546f2c374994f906e1000bbcb41b89a33442",
+      "bytes": 23876
+    },
+    {
+      "id": 179,
+      "name": "TideSerpent Sovereign",
+      "gitBlob": "b8e4908f7f218579b998afaa3448c23fccf4a004",
+      "bytes": 25648
+    },
+    {
+      "id": 183,
+      "name": "BrineMoth",
+      "gitBlob": "5b35ec559d6235f6b40d40127a157766fd70b4a4",
+      "bytes": 15958
+    },
+    {
+      "id": 184,
+      "name": "BrineMoth Ascendant",
+      "gitBlob": "be529763bdb1de943874548726bcd22a8f6f72f7",
+      "bytes": 18046
+    },
+    {
+      "id": 185,
+      "name": "BrineMoth Sovereign",
+      "gitBlob": "0fd19e769bf4cf3bcd97d7fdb13ddca59e3e5105",
+      "bytes": 26034
+    },
+    {
+      "id": 189,
+      "name": "SurgeWhale",
+      "gitBlob": "c9f5e3490cf19daa99b7f2974490d239651b84fe",
+      "bytes": 14480
+    },
+    {
+      "id": 190,
+      "name": "SurgeWhale Ascendant",
+      "gitBlob": "67e7e05e2662bfe1821702a4ae64b645028f81b7",
+      "bytes": 17520
+    },
+    {
+      "id": 191,
+      "name": "SurgeWhale Sovereign",
+      "gitBlob": "0b49984bba7ea5d831ef5fc1b75710e895f316d7",
+      "bytes": 22260
+    },
+    {
+      "id": 198,
+      "name": "OceanStag",
+      "gitBlob": "f1e315e541340a2385082ad7c5d9bd47a87716ac",
+      "bytes": 19354
+    },
+    {
+      "id": 199,
+      "name": "OceanStag Ascendant",
+      "gitBlob": "bc3a07e7dda957f206db51abca52c21c2d037fcf",
+      "bytes": 22992
+    },
+    {
+      "id": 200,
+      "name": "OceanStag Sovereign",
+      "gitBlob": "5641c3d332e60af462b781880f3baddb955f625d",
+      "bytes": 26472
+    },
+    {
+      "id": 204,
+      "name": "NereidSpirit",
+      "gitBlob": "8c62a76088a064d065abb2c141e5e757ea2a12df",
+      "bytes": 21380
+    },
+    {
+      "id": 205,
+      "name": "NereidSpirit Ascendant",
+      "gitBlob": "5842117b4ea6565ee03cffa46d5de0e051932236",
+      "bytes": 21924
+    },
+    {
+      "id": 206,
+      "name": "NereidSpirit Sovereign",
+      "gitBlob": "2f93d8133dca81c95c9c7e787dbed280b54dc209",
+      "bytes": 25442
+    }
+  ]
+}
