@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.7.10 — Fire creature artwork complete
+# Mythbound: Arena v0.7.11 — Complete Cosmic artwork
+
+## v0.7.11 — Cosmic creature illustrations
+18 original semi-cartoon illustrations for CometBeetle, NovaMoth, NebulaSerpent, QuasarFox, SupernovaStag and InfinitySpirit stages 1–3. All 23 active Cosmic forms now illustrated; 186 of 396 active forms (47.0%); 210 remain. Transparent 192×192 WebP, alpha-component extraction with narrow fringe and explicit stable ID mapping, centered and bottom-aligned, contact sheets checked on dark and light backgrounds. All 18 uploaded blob hashes match local exports. Registry, cache version, package version and regression tests updated atomically. 70 test groups passed in JavaScript assertion harness; official Node/browser CI, Pages deployment and physical-device verification pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.11.json).
 
 ## v0.7.10 — Fire creature artwork complete
 Integrated the existing generated HellfireSpirit evolution line (IDs 168–170) after alpha segmentation and light/dark background review. All 31 active Fire forms are now illustrated; 168/396 total active forms (42.4%). Preserved concurrent Spirit artwork and Neutral removal. The three distinct 192×192 transparent WebP files use existing stable IDs and renderer; exact Git blob hashes verified, registry and offline cache updated atomically. 65 engine test groups passed in development assertion harness, including the new Fire coverage check. Official Node/browser CI and live deployment status require separate verification. No gameplay or save changes. See [artwork manifest](artwork-0.7.10.json).

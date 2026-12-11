@@ -1,0 +1,116 @@
+{
+  "version": "0.7.11",
+  "sources": [
+    "118c6bc1-1ed5-4c56-b59b-cbff45aa91f4"
+  ],
+  "sprites": [
+    {
+      "id": 645,
+      "name": "CometBeetle",
+      "gitBlob": "5278e23925a1dff594e78a8a2deeaa1434beecc9",
+      "bytes": 16416
+    },
+    {
+      "id": 646,
+      "name": "CometBeetle Ascendant",
+      "gitBlob": "293a7d704500c8b1bb4393e96d522ff25d64aa82",
+      "bytes": 19806
+    },
+    {
+      "id": 647,
+      "name": "CometBeetle Sovereign",
+      "gitBlob": "52a14fdfd68f34d56409ddd7a69056530e0c83e8",
+      "bytes": 22496
+    },
+    {
+      "id": 651,
+      "name": "NovaMoth",
+      "gitBlob": "3815bcf34a03541a119aab4286d05f567e7fbb06",
+      "bytes": 17096
+    },
+    {
+      "id": 652,
+      "name": "NovaMoth Ascendant",
+      "gitBlob": "7351f41b39c12305f86b02f4f55735a593040fa0",
+      "bytes": 19878
+    },
+    {
+      "id": 653,
+      "name": "NovaMoth Sovereign",
+      "gitBlob": "6c1300b66eb3fdfffc4fadf6f42fcb2ca6ed061e",
+      "bytes": 23320
+    },
+    {
+      "id": 657,
+      "name": "NebulaSerpent",
+      "gitBlob": "74caaa2baf36c8ed00924a80fe3f8f502fafe3b7",
+      "bytes": 14420
+    },
+    {
+      "id": 658,
+      "name": "NebulaSerpent Ascendant",
+      "gitBlob": "fda909ac4a60e3557cdcaa0a30ee46b6e3af9d4b",
+      "bytes": 16978
+    },
+    {
+      "id": 659,
+      "name": "NebulaSerpent Sovereign",
+      "gitBlob": "c5ca77dbf463ff548f826ec57b2d46ecd5bd8229",
+      "bytes": 18540
+    },
+    {
+      "id": 660,
+      "name": "QuasarFox",
+      "gitBlob": "231b6a6f602da72203f2a39a671aa2d819ac4a5a",
+      "bytes": 16510
+    },
+    {
+      "id": 661,
+      "name": "QuasarFox Ascendant",
+      "gitBlob": "97061120c33060587f99f0876d2ad753200f0b90",
+      "bytes": 19520
+    },
+    {
+      "id": 662,
+      "name": "QuasarFox Sovereign",
+      "gitBlob": "335f2fda9362092469f8340b0aa0084817ec80d6",
+      "bytes": 22406
+    },
+    {
+      "id": 672,
+      "name": "SupernovaStag",
+      "gitBlob": "c87abeeae5dd93d13f82c3b6e2c56cc28d2545e6",
+      "bytes": 11764
+    },
+    {
+      "id": 673,
+      "name": "SupernovaStag Ascendant",
+      "gitBlob": "2641e629b0cf95295eb7b079c5cfc652ca83cd3d",
+      "bytes": 18408
+    },
+    {
+      "id": 674,
+      "name": "SupernovaStag Sovereign",
+      "gitBlob": "318b7eed085eec7c1ceaff64ac19f8ac865ae18c",
+      "bytes": 21866
+    },
+    {
+      "id": 678,
+      "name": "InfinitySpirit",
+      "gitBlob": "d4b5c62d6082ec3a6860d9c82bc42ddfba6dd0ef",
+      "bytes": 14070
+    },
+    {
+      "id": 679,
+      "name": "InfinitySpirit Ascendant",
+      "gitBlob": "e287229e963d89a9a3268469eba2cd58ffabc537",
+      "bytes": 16452
+    },
+    {
+      "id": 680,
+      "name": "InfinitySpirit Sovereign",
+      "gitBlob": "da34a533fa94f91c84a2c4811b7b2d622771352b",
+      "bytes": 19592
+    }
+  ]
+}
