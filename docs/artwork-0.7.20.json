@@ -1,0 +1,80 @@
+{
+  "version": "0.7.20",
+  "sources": [
+    "79a21c26-ac73-4ae7-897b-cead03fd1303"
+  ],
+  "sprites": [
+    {
+      "id": 420,
+      "name": "HushHare",
+      "gitBlob": "3003ee8b20dc48329ab68c9036526b84e9507e7e",
+      "bytes": 16152
+    },
+    {
+      "id": 421,
+      "name": "HushHare Ascendant",
+      "gitBlob": "ed7b6b28cef2b2c8632fea555ac05aca78e3d3e6",
+      "bytes": 20602
+    },
+    {
+      "id": 422,
+      "name": "HushHare Sovereign",
+      "gitBlob": "05a207bea99c3929954a2de43c05b0d669e0757c",
+      "bytes": 19914
+    },
+    {
+      "id": 435,
+      "name": "VisionRay",
+      "gitBlob": "cd95325227069194c6bb834be3a1f6b840688437",
+      "bytes": 11028
+    },
+    {
+      "id": 436,
+      "name": "VisionRay Ascendant",
+      "gitBlob": "0839f96e2c79a768ef1fb6fe862b32fda88736cd",
+      "bytes": 11614
+    },
+    {
+      "id": 437,
+      "name": "VisionRay Sovereign",
+      "gitBlob": "2b6c96fd8bb41d08f143dac48312847de1420565",
+      "bytes": 16034
+    },
+    {
+      "id": 441,
+      "name": "PsycheLion",
+      "gitBlob": "4685ddd58ef50a07a20fb371f143ce075ed00dec",
+      "bytes": 14538
+    },
+    {
+      "id": 442,
+      "name": "PsycheLion Ascendant",
+      "gitBlob": "27eece9606f6230fc08ddf717f0965105182807d",
+      "bytes": 18584
+    },
+    {
+      "id": 443,
+      "name": "PsycheLion Sovereign",
+      "gitBlob": "fd50f0a976ed01c7f3e8e385dd406c0081536ad6",
+      "bytes": 23198
+    },
+    {
+      "id": 447,
+      "name": "ProphecyWhale",
+      "gitBlob": "a5bb584eb6c569401e75e71aa63e083d2a3e4c97",
+      "bytes": 11442
+    },
+    {
+      "id": 448,
+      "name": "ProphecyWhale Ascendant",
+      "gitBlob": "17dff642b176c4e642a5593da1d56182e2812aee",
+      "bytes": 13956
+    },
+    {
+      "id": 449,
+      "name": "ProphecyWhale Sovereign",
+      "gitBlob": "3022c7bca58ad2b0df3a4a1ed3efe2808fa028a9",
+      "bytes": 19818
+    }
+  ]
+}
