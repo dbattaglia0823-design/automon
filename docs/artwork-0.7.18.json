@@ -1,0 +1,116 @@
+{
+  "version": "0.7.18",
+  "sources": [
+    "832f269b-2558-4941-b1a6-9a49db111562"
+  ],
+  "sprites": [
+    {
+      "id": 387,
+      "name": "CopperSpider",
+      "gitBlob": "4b78beb9e19950e088a86d7f646980e07378a4a5",
+      "bytes": 13574
+    },
+    {
+      "id": 388,
+      "name": "CopperSpider Ascendant",
+      "gitBlob": "8ebfbdc938a9e05bd79a476976dfa4b8ef45e7f6",
+      "bytes": 13704
+    },
+    {
+      "id": 389,
+      "name": "CopperSpider Sovereign",
+      "gitBlob": "ce8823045aa8b083793c3d474c63d02f381e855d",
+      "bytes": 16756
+    },
+    {
+      "id": 393,
+      "name": "CogCrab",
+      "gitBlob": "47a0e62d72e70a154b00af098e968a099cc2588d",
+      "bytes": 15734
+    },
+    {
+      "id": 394,
+      "name": "CogCrab Ascendant",
+      "gitBlob": "03b84c624f9ffd80e0a037f3bd0d50ce0ef765ae",
+      "bytes": 16342
+    },
+    {
+      "id": 395,
+      "name": "CogCrab Sovereign",
+      "gitBlob": "12de7508a49c9422862d8d58973a1aca43069a98",
+      "bytes": 18526
+    },
+    {
+      "id": 399,
+      "name": "SteelTurtle",
+      "gitBlob": "ab8fac1537763178c694a8e4f590448152b66e37",
+      "bytes": 13486
+    },
+    {
+      "id": 400,
+      "name": "SteelTurtle Ascendant",
+      "gitBlob": "e2f8448e0c18266efb3b4e6645bd114d6709d3ed",
+      "bytes": 14502
+    },
+    {
+      "id": 401,
+      "name": "SteelTurtle Sovereign",
+      "gitBlob": "37e0607a414801a631c33afa7e6b8a668015a6cc",
+      "bytes": 17708
+    },
+    {
+      "id": 402,
+      "name": "ChromeSerpent",
+      "gitBlob": "f6afa64fe1a3135edfe6c30b146cff2b6f45f07c",
+      "bytes": 15442
+    },
+    {
+      "id": 403,
+      "name": "ChromeSerpent Ascendant",
+      "gitBlob": "5a3b1a81dbf9628c1b043250355163c1c904e91c",
+      "bytes": 17538
+    },
+    {
+      "id": 404,
+      "name": "ChromeSerpent Sovereign",
+      "gitBlob": "7cf4c858ef7f960ec53cc1376e47a7df3cf65fce",
+      "bytes": 18372
+    },
+    {
+      "id": 411,
+      "name": "AdamantStag",
+      "gitBlob": "5b08102b2e702387f18d7dec21b97dfa9397fdef",
+      "bytes": 15400
+    },
+    {
+      "id": 412,
+      "name": "AdamantStag Ascendant",
+      "gitBlob": "8b908b51835c2d1e304a448c7a7e162e60e8d40a",
+      "bytes": 17484
+    },
+    {
+      "id": 413,
+      "name": "AdamantStag Sovereign",
+      "gitBlob": "f9789d5b1516a04f3c7af5f83571982880b5c6ba",
+      "bytes": 19912
+    },
+    {
+      "id": 417,
+      "name": "PlatinumSpirit",
+      "gitBlob": "6616918ce796e23c90234b845b87fb9d560539e8",
+      "bytes": 17542
+    },
+    {
+      "id": 418,
+      "name": "PlatinumSpirit Ascendant",
+      "gitBlob": "c84abaa6311ad3febe3719313eb6218792f84358",
+      "bytes": 19002
+    },
+    {
+      "id": 419,
+      "name": "PlatinumSpirit Sovereign",
+      "gitBlob": "e37d29ca9063718a7f864b35e524abc0728c7521",
+      "bytes": 22326
+    }
+  ]
+}
