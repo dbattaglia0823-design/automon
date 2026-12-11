@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.7.11 — Complete Cosmic artwork
+# Mythbound: Arena v0.7.12 — Complete Earth artwork
+
+## v0.7.12 — Earth creature illustrations
+15 original semi-cartoon illustrations for PebbleCrab, QuartzSpider, BoulderLion, MountainDragon and BedrockSpirit stages 1–3. All 24 active Earth forms now illustrated; 201 of 396 active forms (50.8%); 195 remain. Transparent 192×192 WebP, explicit alpha-component mapping including detached spirit fragments, two-pixel fringe, centered and bottom-aligned; contact sheets checked on dark and light backgrounds. All 15 uploaded blob hashes match local exports. Registry, cache version, package version and regression tests updated atomically. 71 test groups passed in JavaScript assertion harness; official Node/browser CI, Pages deployment and physical-device verification pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.12.json).
 
 ## v0.7.11 — Cosmic creature illustrations
 18 original semi-cartoon illustrations for CometBeetle, NovaMoth, NebulaSerpent, QuasarFox, SupernovaStag and InfinitySpirit stages 1–3. All 23 active Cosmic forms now illustrated; 186 of 396 active forms (47.0%); 210 remain. Transparent 192×192 WebP, alpha-component extraction with narrow fringe and explicit stable ID mapping, centered and bottom-aligned, contact sheets checked on dark and light backgrounds. All 18 uploaded blob hashes match local exports. Registry, cache version, package version and regression tests updated atomically. 70 test groups passed in JavaScript assertion harness; official Node/browser CI, Pages deployment and physical-device verification pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.11.json).

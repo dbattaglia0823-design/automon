@@ -1,0 +1,98 @@
+{
+  "version": "0.7.12",
+  "sources": [
+    "f8fe31d2-7ffd-4803-bc7a-b5937503d920"
+  ],
+  "sprites": [
+    {
+      "id": 279,
+      "name": "PebbleCrab",
+      "gitBlob": "6146e51d5a4f420224c26c0b2133c74ed0796145",
+      "bytes": 16366
+    },
+    {
+      "id": 280,
+      "name": "PebbleCrab Ascendant",
+      "gitBlob": "67bf7d01564ed96a1e8e4063b7cfc48f4519bfcf",
+      "bytes": 17938
+    },
+    {
+      "id": 281,
+      "name": "PebbleCrab Sovereign",
+      "gitBlob": "d36f38993d9bff0a2d10143d59563c3a1298cccf",
+      "bytes": 19900
+    },
+    {
+      "id": 288,
+      "name": "QuartzSpider",
+      "gitBlob": "d3927dedc4681c556d14393cef614746a9963e83",
+      "bytes": 17658
+    },
+    {
+      "id": 289,
+      "name": "QuartzSpider Ascendant",
+      "gitBlob": "5c242a12ee4b79b69c4775e0deeee4fc811477e0",
+      "bytes": 19786
+    },
+    {
+      "id": 290,
+      "name": "QuartzSpider Sovereign",
+      "gitBlob": "f7b7de505f49fcca5d803fef5cb866f04a736971",
+      "bytes": 20482
+    },
+    {
+      "id": 297,
+      "name": "BoulderLion",
+      "gitBlob": "08c0bd2f934e4d774a77d78d63816561dd28873b",
+      "bytes": 18738
+    },
+    {
+      "id": 298,
+      "name": "BoulderLion Ascendant",
+      "gitBlob": "52efa61673dcf498c8a82a7820a3c4bed2857f5c",
+      "bytes": 23170
+    },
+    {
+      "id": 299,
+      "name": "BoulderLion Sovereign",
+      "gitBlob": "db1912d229f669d09a896384639692ee4ae60494",
+      "bytes": 22530
+    },
+    {
+      "id": 303,
+      "name": "MountainDragon",
+      "gitBlob": "5dcec675e0434e71abc2135b3097d06e41d0a7ce",
+      "bytes": 19616
+    },
+    {
+      "id": 304,
+      "name": "MountainDragon Ascendant",
+      "gitBlob": "c00dd0a8bc369a6f796ec38e0cedf7588f10040d",
+      "bytes": 20536
+    },
+    {
+      "id": 305,
+      "name": "MountainDragon Sovereign",
+      "gitBlob": "79eb63b0bda55feac3a93187b67877b83265e6b8",
+      "bytes": 22590
+    },
+    {
+      "id": 309,
+      "name": "BedrockSpirit",
+      "gitBlob": "f997a19036e25406a183dd998802c43529a62209",
+      "bytes": 18562
+    },
+    {
+      "id": 310,
+      "name": "BedrockSpirit Ascendant",
+      "gitBlob": "58a4eb588b326aae46eb020d305393f6a2f78254",
+      "bytes": 23662
+    },
+    {
+      "id": 311,
+      "name": "BedrockSpirit Sovereign",
+      "gitBlob": "60a83122a62ae6e8da5ac8fdc567d9cb0e70c079",
+      "bytes": 23402
+    }
+  ]
+}
