@@ -1,0 +1,148 @@
+{
+  "version": "0.7.30",
+  "sources": [
+    "46bbbd37-da76-4fdd-9f44-443b8fd9d07a"
+  ],
+  "sprites": [
+    {
+      "id": 0,
+      "name": "Merchant",
+      "path": "assets/trainers/000.webp",
+      "gitBlob": "3f4e45a93eb8787b8bbb57ba7272eb19ddd2a651",
+      "bytes": 45412
+    },
+    {
+      "id": 1,
+      "name": "Alchemist",
+      "path": "assets/trainers/001.webp",
+      "gitBlob": "b0422e62d5c8339f3931344acd8b1edd9390b69c",
+      "bytes": 52932
+    },
+    {
+      "id": 2,
+      "name": "Necromancer",
+      "path": "assets/trainers/002.webp",
+      "gitBlob": "0cd40c7516a34fa138398a8e6015d43a60d461ce",
+      "bytes": 47492
+    },
+    {
+      "id": 3,
+      "name": "Beastmaster",
+      "path": "assets/trainers/003.webp",
+      "gitBlob": "32064da9800878027f69d1da96fcd9afa223b308",
+      "bytes": 48994
+    },
+    {
+      "id": 4,
+      "name": "Gambler",
+      "path": "assets/trainers/004.webp",
+      "gitBlob": "09a246c3de2a7c6f8aed0541ac9c69bf6f9929a7",
+      "bytes": 43892
+    },
+    {
+      "id": 5,
+      "name": "Engineer",
+      "path": "assets/trainers/005.webp",
+      "gitBlob": "015406bdf4c0a540b66120f281b4c0a12144d96a",
+      "bytes": 55542
+    },
+    {
+      "id": 6,
+      "name": "Collector",
+      "path": "assets/trainers/006.webp",
+      "gitBlob": "742448507834d6ebffb7ce80cc95250de1b26e04",
+      "bytes": 56188
+    },
+    {
+      "id": 7,
+      "name": "Evolutionist",
+      "path": "assets/trainers/007.webp",
+      "gitBlob": "a694c6e052b2fa02c3b57318ae87a326a45e05cc",
+      "bytes": 56396
+    },
+    {
+      "id": 8,
+      "name": "Guardian",
+      "path": "assets/trainers/008.webp",
+      "gitBlob": "3e6ccf3b3ebf2b697f02bf07aef663b8f1a7225d",
+      "bytes": 48304
+    },
+    {
+      "id": 9,
+      "name": "Berserker",
+      "path": "assets/trainers/009.webp",
+      "gitBlob": "6bc42cb4fa3e172dea9eca83b3a7e096c04935a1",
+      "bytes": 52120
+    },
+    {
+      "id": 10,
+      "name": "Scholar",
+      "path": "assets/trainers/010.webp",
+      "gitBlob": "cffabc1715edc199f47e6c873f670d88dd9e8a7f",
+      "bytes": 45246
+    },
+    {
+      "id": 11,
+      "name": "Druid",
+      "path": "assets/trainers/011.webp",
+      "gitBlob": "4001ef8d47c93e7210da32153637edf4e67d6779",
+      "bytes": 59380
+    },
+    {
+      "id": 12,
+      "name": "Trickster",
+      "path": "assets/trainers/012.webp",
+      "gitBlob": "5cce7a2a91c505656dbb0cd934634103b9af59b9",
+      "bytes": 54004
+    },
+    {
+      "id": 13,
+      "name": "Shadowmaster",
+      "path": "assets/trainers/013.webp",
+      "gitBlob": "23f7be9a0d76ab4ea73150ffb2c63056bf8ca7eb",
+      "bytes": 43196
+    },
+    {
+      "id": 14,
+      "name": "Dragonkeeper",
+      "path": "assets/trainers/014.webp",
+      "gitBlob": "3af338186f6155bf9cbb1a2ac8bc1b5aec5222f2",
+      "bytes": 56460
+    },
+    {
+      "id": 15,
+      "name": "Summoner",
+      "path": "assets/trainers/015.webp",
+      "gitBlob": "14d69a36da1866f4e6025b279bfa7bedf24b80f7",
+      "bytes": 52540
+    },
+    {
+      "id": 16,
+      "name": "Timekeeper",
+      "path": "assets/trainers/016.webp",
+      "gitBlob": "31448874f8976fd945d73079794651e87d8e01e9",
+      "bytes": 56076
+    },
+    {
+      "id": 17,
+      "name": "Blacksmith",
+      "path": "assets/trainers/017.webp",
+      "gitBlob": "2f736a3b331bcc70c11c0d1b3f10b7409ef675a6",
+      "bytes": 47872
+    },
+    {
+      "id": 18,
+      "name": "Astronomer",
+      "path": "assets/trainers/018.webp",
+      "gitBlob": "4ef67194a5b1886f3f213c803e3ddcb4a54d2d8a",
+      "bytes": 56110
+    },
+    {
+      "id": 19,
+      "name": "Wanderer",
+      "path": "assets/trainers/019.webp",
+      "gitBlob": "7209bf9ec54e614c70429b916f80839c24a9cc28",
+      "bytes": 47240
+    }
+  ]
+}

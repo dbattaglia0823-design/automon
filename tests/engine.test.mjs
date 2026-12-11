@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {E} from "../engine.mjs";
-import {art,emblem,portrait,regionArt,bossArt,illustratedIds} from "../art.mjs";
+import {art,emblem,portrait,regionArt,bossArt,illustratedIds,illustratedTrainerIds} from "../art.mjs";
 test("content integrity and artwork",()=>{assert.equal(E.catalog.length,678);assert.equal(new Set(E.catalog.map(x=>x.id)).size,678);for(let c of E.catalog){assert.ok(E.ability[c.ability]);assert.ok(c.hp>0&&c.cd>0);assert.match(art(c),/<svg/)}for(let i=0;i<E.equipment.length;i++)assert.match(emblem(i),/<svg/);for(let i=0;i<20;i++)assert.match(portrait(i),/<svg/)});
 test("shop atomicity, movement, gear and merges",()=>{let s=E.start("test");assert.ok(E.valid(s));let gold=s.gold;assert.ok(E.buy(s,0));assert.ok(s.gold<gold);assert.equal(E.buy(s,0),false);assert.ok(E.move(s,0,6));assert.ok(E.move(s,6,0));s.team[1]=E.unit(s,s.team[0].id);s.team[2]=E.unit(s,s.team[0].id);s.team[1].attack=5;assert.ok(E.merge(s,0));assert.equal(s.team[0].attack,5);s.inventory.push({kind:"equip",id:0});assert.ok(E.use(s,0,0));assert.equal(s.team[0].equip,0);s.inventory.push({kind:"item",id:3});assert.ok(E.use(s,0,0));assert.equal(E.creatures[s.team[0].id].stage,3);assert.ok(E.sell(s,0));assert.ok(s.inventory.some(x=>x.kind==="equip"))});
 test("locks, rerolls and upgrades",()=>{let s=E.start("locks");s.shop[0].locked=true;let old=JSON.stringify(s.shop[0]);assert.ok(E.reroll(s));assert.equal(JSON.stringify(s.shop[0]),old);let before=JSON.stringify(s);assert.equal(E.upgrade(s),false);assert.equal(JSON.stringify(s),before);s.gold=0;assert.equal(E.reroll(s),false);assert.equal(E.buy(s,0),false)});
@@ -326,3 +326,5 @@ test("all creature ability descriptions are short, quantified and consistent wit
  const reflect=E.activeCreatures.find(c=>c.ability==="reflect"&&c.castCount>1);
  assert.match(E.describeAbility(reflect.id),/^Give \d+ thorns to up to \d+ frontline allies/);
 });
+
+test("every trainer definition has its own stable illustrated portrait",()=>{assert.deepEqual([...illustratedTrainerIds],E.trainers.map((_,i)=>i));for(const id of illustratedTrainerIds){const svg=portrait(id);assert.ok(svg.includes('data-illustrated-trainer="'+id+'"'));assert.ok(svg.includes('href="./assets/trainers/'+String(id).padStart(3,"0")+'.webp"'));}for(const id of E.trainerIds)assert.ok(illustratedTrainerIds.includes(id));assert.match(portrait(-1),/<svg/)});
