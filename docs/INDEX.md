@@ -1,4 +1,8 @@
-# Mythbound: Arena v0.7.7 — Expanded Fire creature illustrations
+# Mythbound: Arena v0.7.8 — Spirit creature illustrations
+
+## v0.7.8 — Complete Spirit artwork
+18 original semi-cartoon illustrations for MoteSpirit, MistOwl, LanternBat, RuneHare, AncestralWhale and AstralBird stages 1–3. All 22 active Spirit forms now illustrated; 168 of 417 total active forms (40.3%). 249 remain. Source alpha components explicitly mapped to stable IDs, narrow fringe preserved, centered and bottom-aligned on transparent 192×192 WebP canvases, dark contact sheet reviewed. All 18 uploaded blob hashes match local exports; registry, offline cache and tests updated together. 68 test groups passed in a JavaScript assertion harness; official Node/browser CI, Pages deployment and physical device verification pending. No gameplay or save changes. Continue integrating generated assets directly without owner approval. See [artwork manifest](artwork-0.7.8.json).
+
 
 ## Required development routing
 Read [repository instructions](../AGENTS.md) first. **Every monster artwork request must follow [the autonomous sprite workflow](SPRITE_WORKFLOW.md)**, including previously generated sheets and short continuation prompts. Generation alone is not completion; integrate validated assets without additional owner approval, test, commit and inspect deployment.

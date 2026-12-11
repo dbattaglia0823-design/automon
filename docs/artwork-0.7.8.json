@@ -1,0 +1,116 @@
+{
+  "version": "0.7.8",
+  "sources": [
+    "2c8df853-49f1-4522-af85-5b2f1a8fd860"
+  ],
+  "sprites": [
+    {
+      "id": 606,
+      "name": "MoteSpirit",
+      "gitBlob": "85287213d15d688443b7a3f70541e7c1b4438b79",
+      "bytes": 13908
+    },
+    {
+      "id": 607,
+      "name": "MoteSpirit Ascendant",
+      "gitBlob": "0dbbe1443ef2ab74828faf51928af05943761262",
+      "bytes": 21098
+    },
+    {
+      "id": 608,
+      "name": "MoteSpirit Sovereign",
+      "gitBlob": "dd68d906426b1ee48b05bfab666a7eb544aa88d2",
+      "bytes": 18584
+    },
+    {
+      "id": 612,
+      "name": "MistOwl",
+      "gitBlob": "7fe9ce10107df92c04df6e20c5821d830b360c8c",
+      "bytes": 15952
+    },
+    {
+      "id": 613,
+      "name": "MistOwl Ascendant",
+      "gitBlob": "d5ae0090e55be31ec58ddc6c3d948ab4168a9807",
+      "bytes": 18500
+    },
+    {
+      "id": 614,
+      "name": "MistOwl Sovereign",
+      "gitBlob": "b15dfca52947e34ceab24dc2e66767d0a47bcc3d",
+      "bytes": 23660
+    },
+    {
+      "id": 618,
+      "name": "LanternBat",
+      "gitBlob": "4a5687ed0f56b2f17167bb226a7e0479ab44cd03",
+      "bytes": 11768
+    },
+    {
+      "id": 619,
+      "name": "LanternBat Ascendant",
+      "gitBlob": "bbeb0c8ebbe95808aa5a63de96676f2abdd7d91e",
+      "bytes": 14782
+    },
+    {
+      "id": 620,
+      "name": "LanternBat Sovereign",
+      "gitBlob": "c0e48fd5c4eec367993ab22dc8b869a7c1a1906a",
+      "bytes": 21688
+    },
+    {
+      "id": 621,
+      "name": "RuneHare",
+      "gitBlob": "a6761b2b618f83d244781e02c66357ebf1ccf2f5",
+      "bytes": 15096
+    },
+    {
+      "id": 622,
+      "name": "RuneHare Ascendant",
+      "gitBlob": "39abc6b9b987c0d0c2cafd445bef499cb066e2b5",
+      "bytes": 18426
+    },
+    {
+      "id": 623,
+      "name": "RuneHare Sovereign",
+      "gitBlob": "c48263e49bf4c25ed174e3dff430df667709c957",
+      "bytes": 21238
+    },
+    {
+      "id": 633,
+      "name": "AncestralWhale",
+      "gitBlob": "ef2fee739092fc6f3adc05fa181511a83e055b93",
+      "bytes": 13036
+    },
+    {
+      "id": 634,
+      "name": "AncestralWhale Ascendant",
+      "gitBlob": "2ddd7125da2432bfc7e8dc75348ee020a314d0cf",
+      "bytes": 17236
+    },
+    {
+      "id": 635,
+      "name": "AncestralWhale Sovereign",
+      "gitBlob": "7033ac81d753abd8305e84c49924723c6d46140d",
+      "bytes": 22382
+    },
+    {
+      "id": 636,
+      "name": "AstralBird",
+      "gitBlob": "e27f1cb14802a8a42174b343258a2328881b5a3a",
+      "bytes": 16698
+    },
+    {
+      "id": 637,
+      "name": "AstralBird Ascendant",
+      "gitBlob": "a67d06df5bb17730b12b065e86e4a9d3a9fd8be2",
+      "bytes": 22346
+    },
+    {
+      "id": 638,
+      "name": "AstralBird Sovereign",
+      "gitBlob": "91a6c41fb1522e0b3eea5e1fa2f7421753247fdc",
+      "bytes": 24500
+    }
+  ]
+}
