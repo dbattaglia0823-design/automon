@@ -1,0 +1,136 @@
+{
+  "version": "0.7.36",
+  "sourceGeneration": "f1e9942f-dcc6-4060-91e9-ef9471547f4a",
+  "format": "192x192 transparent lossless WebP",
+  "method": "Original 4x4 sheet; component mapping with detached feather wisps retained; 3px fringe, centered 174px maximum extent; reviewed on dark background",
+  "assets": [
+    {
+      "id": 16,
+      "name": "Razor Quill",
+      "path": "assets/equipment/016.webp",
+      "bytes": 26116,
+      "gitSha": "5827d44dcee7173144be1b8ad277520378e77014",
+      "sha256": "09f3ced5fc3442890f54198b0f9c7ff55b90497163db9bdedf7310c21d50b11a"
+    },
+    {
+      "id": 17,
+      "name": "Storm Coil",
+      "path": "assets/equipment/017.webp",
+      "bytes": 46370,
+      "gitSha": "b83f0bb5dd2347e9c03b3bce630f9bfb682e105d",
+      "sha256": "328ede1aea688d03fd276785a0846ddcad5f95a9456e266edeedb8282d971681"
+    },
+    {
+      "id": 18,
+      "name": "Basilisk Eye",
+      "path": "assets/equipment/018.webp",
+      "bytes": 39304,
+      "gitSha": "9b552a6b4a3d942f3ec7f4a77eb8b077b6dc57d4",
+      "sha256": "072d2b039cf0f48c26290699260c62e1f177cb3ae2950c8c281042e6a9df7036"
+    },
+    {
+      "id": 19,
+      "name": "Veil of Ash",
+      "path": "assets/equipment/019.webp",
+      "bytes": 41490,
+      "gitSha": "7125361a1c4bb3a58e97bc7423597bdd1fd3a8e7",
+      "sha256": "f0e5ad190fa64d0e8355a1b64b0615b275d9a3552e565777e44de3f2e0c6270f"
+    },
+    {
+      "id": 20,
+      "name": "Withering Thorn",
+      "path": "assets/equipment/020.webp",
+      "bytes": 37484,
+      "gitSha": "3d471e1e2aba5b5e7d3da09cc8f4028cc7242ebf",
+      "sha256": "e5bbaad78b11e55ad4b2b494eb7e9f9288550af1ba61f3422655c91436f161a1"
+    },
+    {
+      "id": 21,
+      "name": "War Banner",
+      "path": "assets/equipment/021.webp",
+      "bytes": 40548,
+      "gitSha": "e3a41968baa84381daff5ef4310703fb3fa533c4",
+      "sha256": "7b3acc7c072ac578c69019305f3a07bbe63d84e1c6a77f6774e80dc25d6c5937"
+    },
+    {
+      "id": 22,
+      "name": "Granite Seal",
+      "path": "assets/equipment/022.webp",
+      "bytes": 41522,
+      "gitSha": "817cc4b8ab988edd9618583f0a6fb45f2b31cb37",
+      "sha256": "51828d4f1319953352c62e9540bd8c63a05de9e13b6cd5fbbff03e184b656957"
+    },
+    {
+      "id": 23,
+      "name": "Bait Totem",
+      "path": "assets/equipment/023.webp",
+      "bytes": 45020,
+      "gitSha": "8ded315831df84b0720255bddbf425c1e083ab93",
+      "sha256": "6b12cb8d662badabf7b154437dd01611610b295ee99887bbfa36b0df0eb93baa"
+    },
+    {
+      "id": 24,
+      "name": "Phantom Cloak",
+      "path": "assets/equipment/024.webp",
+      "bytes": 40992,
+      "gitSha": "99c6a5862686b86e75d7515af2c921566b13d7c2",
+      "sha256": "bf21b59cf6088aabe35cbc1af740be32795d87ea00ccf9c4a9cacb34d3477d99"
+    },
+    {
+      "id": 25,
+      "name": "Sanctuary Prism",
+      "path": "assets/equipment/025.webp",
+      "bytes": 37784,
+      "gitSha": "9632845aa1d4c71c09b6b997c24af10f1504c3fd",
+      "sha256": "6c52f6679a8d27fb396213f6c5dd1a71bb7bdf61c6615839c1d3390fa005d65a"
+    },
+    {
+      "id": 26,
+      "name": "Twin Crown",
+      "path": "assets/equipment/026.webp",
+      "bytes": 35716,
+      "gitSha": "ef594b12b0587fed1cc5825aa8b2a0068ad6e9dd",
+      "sha256": "928a53a6a7b0d325626fe14164f2da79433858fb3f50589f35172f365ec46e44"
+    },
+    {
+      "id": 27,
+      "name": "Charged Core",
+      "path": "assets/equipment/027.webp",
+      "bytes": 48560,
+      "gitSha": "b1a7b7f2f2f2e6ade79b02419b6414ddb837be98",
+      "sha256": "de1cdc44c8bdc844483ea1488efdb73853e2132f3d84b4d723fe61f266b0fc43"
+    },
+    {
+      "id": 28,
+      "name": "Doom Brand",
+      "path": "assets/equipment/028.webp",
+      "bytes": 38324,
+      "gitSha": "474c9b1e08b757c918d172557ac68e766d44b5a9",
+      "sha256": "7e824ca4e896cc3ce831a5ccc3c13d86d32f873d01e56d7ec4a570258a023069"
+    },
+    {
+      "id": 29,
+      "name": "Evasion Feather",
+      "path": "assets/equipment/029.webp",
+      "bytes": 34018,
+      "gitSha": "a778bce3906286e52c5aac1e7f7e2c610c6fa1cc",
+      "sha256": "e59afbe0f7bf20b467f9e427a42066521d484a91f3baab7caf19b6beb2be3769"
+    },
+    {
+      "id": 30,
+      "name": "Purity Locket",
+      "path": "assets/equipment/030.webp",
+      "bytes": 36764,
+      "gitSha": "02cf4b8f201d7f7f6436be6e481adcf8ded5f093",
+      "sha256": "19e4dd0c6e7100af3d998628da8bd9227d79047ef1bca196a0c5faaae8298eee"
+    },
+    {
+      "id": 31,
+      "name": "Sanguine Rune",
+      "path": "assets/equipment/031.webp",
+      "bytes": 39996,
+      "gitSha": "071bfcec0d1d19c05546abf16e5a02c25c4dbe1f",
+      "sha256": "bea05a361b74dfdac659247166192aea082cdf5979c040afe8ba0167e1b2167f"
+    }
+  ]
+}

@@ -1,3 +1,7 @@
+# Mythbound: Arena v0.7.36 — Equipment artwork batch 2
+
+16 additional illustrated equipment sprites (IDs 16–31, Razor Quill through Sanguine Rune), 192×192 transparent lossless WebP; all Git blob hashes verified against the locally reviewed files. Shared emblem registry and offline cache expanded to 32/51 equipment, 0/30 consumables. Existing build and offline browser tests use the registry; no gameplay or save changes. Development JavaScript assertion harness: 99 groups passed; game/worker syntax checked. Official CI and physical device verification separate. [Manifest](equipment-artwork-0.7.36.json).
+
 # Mythbound: Arena v0.7.35 — Equipment artwork batch 1
 
 16 original illustrated equipment sprites (IDs 0–15, Iron Aegis through Vital Orb), 192×192 transparent lossless WebP, component-mapped and reviewed on dark background; all uploaded Git hashes match local exports. Shared emblem renderer normalizes singular/plural kinds, preserving SVG fallback for 35 remaining equipment and 30 items. Assets included in build, offline precache and smoke allowlist; offline equipment codex decoding regression added. No gameplay, creature, trainer, save or economy changes. Development assertion harness: 99 groups passed, syntax checked; official CI/device validation separate. [Manifest](equipment-artwork-0.7.35.json).
