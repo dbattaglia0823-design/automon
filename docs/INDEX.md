@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.7.13 — Complete Water artwork
+# Mythbound: Arena v0.7.14 — Complete Nature artwork
+
+## v0.7.14 — Nature creature illustrations
+18 original semi-cartoon illustrations for MossPlant, FernMoth, CanopyOwl, GroveRam, EvergreenBird and WorldtreeSpirit stages 1–3. All 31 active Nature forms now illustrated; 237 of 396 active forms (59.8%); 159 remain. Transparent 192×192 WebP, explicit alpha-component mapping including detached spirit leaves, two-pixel fringe, centered and bottom-aligned; contact sheets checked on dark and light backgrounds. All 18 uploaded blob hashes match local exports. Registry, cache version, package version and regression tests updated atomically. 73 test groups passed in JavaScript assertion harness; official Node/browser CI, Pages deployment and physical-device verification pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.14.json).
 
 ## Deployment regression follow-up
 All 24 active Earth forms verified in current Git tree, illustrated registry and offline precache. The v0.7.13 official Node syntax, unit tests and build passed, but browser smoke failed on a stale 75-milestone expectation after Neutral removal. Evaluating the actual milestone function against the current engine yields 74 (15 elemental discoveries). Updated browser assertion to 74 and explicitly check that the Neutral discovery is absent; all existing offline, image and layout assertions preserved. No runtime or artwork changes. New browser CI and Pages deployment pending.

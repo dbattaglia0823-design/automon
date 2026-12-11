@@ -1,0 +1,116 @@
+{
+  "version": "0.7.14",
+  "sources": [
+    "997f1229-bac0-4e4e-8514-06d01e3c4e6d"
+  ],
+  "sprites": [
+    {
+      "id": 210,
+      "name": "MossPlant",
+      "gitBlob": "376fbc523872c10d0f3dae1c8a726562a11fff32",
+      "bytes": 17460
+    },
+    {
+      "id": 211,
+      "name": "MossPlant Ascendant",
+      "gitBlob": "c75609067d907384633e327c501bda3dbd2bbfa3",
+      "bytes": 20792
+    },
+    {
+      "id": 212,
+      "name": "MossPlant Sovereign",
+      "gitBlob": "1053166aeaf9ee761f68ce4c22edfe3fc99bf4f9",
+      "bytes": 23794
+    },
+    {
+      "id": 216,
+      "name": "FernMoth",
+      "gitBlob": "9bdaa41329df14c83893dd9570bf05ffdf884f4e",
+      "bytes": 16928
+    },
+    {
+      "id": 217,
+      "name": "FernMoth Ascendant",
+      "gitBlob": "ec9c78ab5835b1912d33839d6ecad53f4bb481e9",
+      "bytes": 18972
+    },
+    {
+      "id": 218,
+      "name": "FernMoth Sovereign",
+      "gitBlob": "1665d69289f32e93aeac5f3633a25f68e7703c2c",
+      "bytes": 24008
+    },
+    {
+      "id": 222,
+      "name": "CanopyOwl",
+      "gitBlob": "8250e2f03b68778ba55b7086c41424b032923360",
+      "bytes": 18540
+    },
+    {
+      "id": 223,
+      "name": "CanopyOwl Ascendant",
+      "gitBlob": "55a7b4ad6b40b4c0a3becf31ae9c820c1add83aa",
+      "bytes": 20358
+    },
+    {
+      "id": 224,
+      "name": "CanopyOwl Sovereign",
+      "gitBlob": "55cdf9c5b999c00f2bea97b8758272662a8352e9",
+      "bytes": 20492
+    },
+    {
+      "id": 228,
+      "name": "GroveRam",
+      "gitBlob": "adfa3b40b358f153a6b0b55f1e8a527018ca7e80",
+      "bytes": 21830
+    },
+    {
+      "id": 229,
+      "name": "GroveRam Ascendant",
+      "gitBlob": "6b9b21bef84059d79882826d87d627c245fa6884",
+      "bytes": 23238
+    },
+    {
+      "id": 230,
+      "name": "GroveRam Sovereign",
+      "gitBlob": "f9ad85fd751e96659e0b99c70fdceb5a2d77f94a",
+      "bytes": 23016
+    },
+    {
+      "id": 234,
+      "name": "EvergreenBird",
+      "gitBlob": "d3140ca9b3bdd47061fdfff497fcc3d77b3fcc1b",
+      "bytes": 17238
+    },
+    {
+      "id": 235,
+      "name": "EvergreenBird Ascendant",
+      "gitBlob": "bfddc809e3f10b01613d6c378ec09bc8418ed262",
+      "bytes": 22064
+    },
+    {
+      "id": 236,
+      "name": "EvergreenBird Sovereign",
+      "gitBlob": "bbb9c2d4d1489883a6a72b332d2856748def67fa",
+      "bytes": 27508
+    },
+    {
+      "id": 240,
+      "name": "WorldtreeSpirit",
+      "gitBlob": "ff1c05bc34c0b78dab75d1e2dac7cb48dfce0c39",
+      "bytes": 18392
+    },
+    {
+      "id": 241,
+      "name": "WorldtreeSpirit Ascendant",
+      "gitBlob": "b39e719b1a0576ded64f39dd325319fda6d34f02",
+      "bytes": 24752
+    },
+    {
+      "id": 242,
+      "name": "WorldtreeSpirit Sovereign",
+      "gitBlob": "21f9614d52f1ff0fe23967213f72f7584477ab2e",
+      "bytes": 25840
+    }
+  ]
+}
