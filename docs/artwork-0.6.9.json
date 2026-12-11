@@ -1,0 +1,68 @@
+{
+  "version": "0.6.9",
+  "sources": [
+    "6634c3dd-fc2f-4075-bf65-633cce3f6b13"
+  ],
+  "sprites": [
+    {
+      "id": 105,
+      "gitBlob": "63859fc963ee4b86c11d1c3a2c3fd9335900aa72",
+      "bytes": 17248
+    },
+    {
+      "id": 106,
+      "gitBlob": "6a697109d9c973237824828f0a63fdd43a413c6d",
+      "bytes": 20542
+    },
+    {
+      "id": 107,
+      "gitBlob": "3517b2dc8f4872f589a295356ae2ebf8d836e974",
+      "bytes": 24324
+    },
+    {
+      "id": 108,
+      "gitBlob": "0df3a0743d19410002986f5fe845a78417b7e942",
+      "bytes": 17988
+    },
+    {
+      "id": 109,
+      "gitBlob": "237f245af24cb91cc58f53912f5a1042dc577577",
+      "bytes": 18464
+    },
+    {
+      "id": 110,
+      "gitBlob": "b6e3f255a51971f0dae69d0a4d784f16ca276212",
+      "bytes": 25386
+    },
+    {
+      "id": 111,
+      "gitBlob": "c6259aa0c721fe403d2ceddba2ea93240835c010",
+      "bytes": 17530
+    },
+    {
+      "id": 112,
+      "gitBlob": "784033c6226feeb38008246e06e7ecdc03cbe291",
+      "bytes": 20278
+    },
+    {
+      "id": 113,
+      "gitBlob": "344b557e8628a5115a77ad2ae0108c5580402518",
+      "bytes": 24350
+    },
+    {
+      "id": 114,
+      "gitBlob": "cb82984df73017a311a5bfa43465eff8d9ba7528",
+      "bytes": 14586
+    },
+    {
+      "id": 115,
+      "gitBlob": "f1fc3990e73fb84f65d5f0cc12f03702bcdc6e98",
+      "bytes": 20338
+    },
+    {
+      "id": 116,
+      "gitBlob": "f201e26ab857623680000b786b64a245d4020ecd",
+      "bytes": 20356
+    }
+  ]
+}
