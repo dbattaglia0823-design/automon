@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.7.5 — Battle and economy balance
+# Mythbound: Arena v0.7.6 — Awakening and Wayfarer illustrations
+
+## v0.7.6 — Creature artwork batch
+15 reviewed original semi-cartoon illustrations (IDs 120–134): all twelve awakening forms and all three Wayfarer stages. 135 of 417 active forms now illustrated (32.4%); 282 expanded roster forms remain. Transparent 192×192 WebP assets, bottom-centered, existing renderer and stable IDs retained. All hashes verified against local exports; registry and offline precache updated atomically. 63 engine test groups passed in development harness; official browser and deployment validation pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.6.json).
 
 ## v0.7.5 — Encounter migration follow-up
 Normalize legacy encounter saves before rendering the merchant and encounter choices. Preserve phase and existing purchases; 63 engine test groups passed in the development harness. Browser/device verification pending.

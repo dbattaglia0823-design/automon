@@ -1,0 +1,98 @@
+{
+  "version": "0.7.6",
+  "sources": [
+    "737c1134-3809-45cd-b54e-918aec310d79"
+  ],
+  "sprites": [
+    {
+      "id": 120,
+      "name": "Solflare Kitsune",
+      "gitBlob": "a9ad624439083d25397a96f25a5ddce9ad372415",
+      "bytes": 22952
+    },
+    {
+      "id": 121,
+      "name": "Eclipsed Kitsune",
+      "gitBlob": "449a8934f93f486bc1ae7cf929bdfcad509f6a59",
+      "bytes": 21720
+    },
+    {
+      "id": 122,
+      "name": "Verdant Monarch",
+      "gitBlob": "f2bddf4ba78bf8d420ece741a37a66e635f59db4",
+      "bytes": 21000
+    },
+    {
+      "id": 123,
+      "name": "Hollow Antler",
+      "gitBlob": "f32603a2117b502f6b844541682ea7b5ac987d3d",
+      "bytes": 20886
+    },
+    {
+      "id": 124,
+      "name": "Aurora Vulpin",
+      "gitBlob": "243670a947ab88e47dc09fc0dac2b729cf1350c2",
+      "bytes": 23014
+    },
+    {
+      "id": 125,
+      "name": "Whiteout Vulpin",
+      "gitBlob": "36e56ef34909de442ca4bf123c7451c802921dcb",
+      "bytes": 22398
+    },
+    {
+      "id": 126,
+      "name": "Aegis Colossus",
+      "gitBlob": "80a19c3f5621e6e902f14043ce96c907ac94768e",
+      "bytes": 16072
+    },
+    {
+      "id": 127,
+      "name": "Null Carapace",
+      "gitBlob": "ff7e1570706ee4b54c2b023631544197c76ad0de",
+      "bytes": 16964
+    },
+    {
+      "id": 128,
+      "name": "Worldscale",
+      "gitBlob": "a3817dc5623aff65fe9d32136d0e20bd74547109",
+      "bytes": 21820
+    },
+    {
+      "id": 129,
+      "name": "Voidscale",
+      "gitBlob": "0cecf98f74268f323ef0bdfec4818015ce790b07",
+      "bytes": 22732
+    },
+    {
+      "id": 130,
+      "name": "Astral Leviathan",
+      "gitBlob": "2582ff8fbf57b7514c020c2b7feecd11bda94a7d",
+      "bytes": 22780
+    },
+    {
+      "id": 131,
+      "name": "Nightsea Leviathan",
+      "gitBlob": "64298e6b035e3bd3b99a1592f4f39c6d356299a9",
+      "bytes": 18750
+    },
+    {
+      "id": 132,
+      "name": "Wayfarer Hare",
+      "gitBlob": "f4eb37a33be9624487871a6ff2d090dececd103d",
+      "bytes": 16646
+    },
+    {
+      "id": 133,
+      "name": "Wayfarer Sentinel",
+      "gitBlob": "db22a1152a2caaa28f17b0ef7a5407e0c2c2ef70",
+      "bytes": 18748
+    },
+    {
+      "id": 134,
+      "name": "Wayfarer Paragon",
+      "gitBlob": "c901b59e48a71c5de4a9cc1f208959c31579352a",
+      "bytes": 16706
+    }
+  ]
+}
