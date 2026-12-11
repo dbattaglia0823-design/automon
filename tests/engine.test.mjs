@@ -367,3 +367,18 @@ test("settlement uses recorded growth not retroactive catalog training",()=>{
  const s=E.start("old-result-growth");s.team[0]=E.unit(s,3);const c=E.catalog.find(x=>x.family===89&&x.stage===1);s.team[1]=E.unit(s,c.id);s.phase="result";s.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1,growth:[]}};assert.ok(E.growthPlan(s,true).length);assert.ok(E.settle(s));assert.equal(s.team[1].defense,0);
  const q=E.start("bounded-recorded-growth");q.team[0]=E.unit(q,3);q.team[1]=E.unit(q,c.id);q.phase="result";q.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1,growth:[{source:1,target:0,sourceId:c.id,targetId:3,stat:"hp",amount:9999},{source:1,target:0,sourceId:c.id,targetId:3,stat:"hp",amount:9},{source:1,target:0,sourceId:c.id,targetId:3,stat:"__proto__",amount:100}]}};assert.ok(E.settle(q));assert.equal(q.team[0].hp,E.growthCaps.hp);assert.equal(E.settle(q),false);
 });
+
+test("codex sorts actual elements, contiguous families, base rarity and evolution stages without changing roster",()=>{
+ const sorted=E.codexCreatures,original=E.activeCreatures;
+ assert.equal(sorted.length,396);assert.equal(new Set(sorted.map(c=>c.id)).size,396);
+ assert.deepEqual([...sorted].map(c=>c.id).sort((a,b)=>a-b),original.map(c=>c.id).sort((a,b)=>a-b));
+ assert.deepEqual([...new Set(sorted.map(c=>c.element))],E.types);
+ assert.deepEqual(sorted.slice(0,4).map(c=>c.id),[0,1,2,120]);
+ assert.ok(sorted.every((c,i)=>i===0||E.types.indexOf(c.element)>=E.types.indexOf(sorted[i-1].element)));
+ for(const element of E.types){
+  const forms=sorted.filter(c=>c.element===element),seen=new Set();let family=-1,priorRank=-1,priorStage=0;
+  for(const c of forms){if(c.family!==family){assert.ok(!seen.has(c.family));seen.add(c.family);assert.ok(c.baseRank>=priorRank);priorRank=c.baseRank;family=c.family;priorStage=0}assert.ok(c.stage>=priorStage);priorStage=c.stage}
+ }
+ assert.equal(sorted.find(c=>c.id===121).element,"Shadow");
+ assert.ok(original.every((c,i)=>i===0||original[i-1].id<c.id));
+});
