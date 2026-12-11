@@ -1,0 +1,116 @@
+{
+  "version": "0.7.16",
+  "sources": [
+    "7581c178-c43a-4572-a477-956be3b3a42f"
+  ],
+  "sprites": [
+    {
+      "id": 315,
+      "name": "SleetFox",
+      "gitBlob": "e403753b9b13bae6db0dd0553359c0f8b40e68ac",
+      "bytes": 15264
+    },
+    {
+      "id": 316,
+      "name": "SleetFox Ascendant",
+      "gitBlob": "62458699d420e464f374f2c1d64465c583f5dcd9",
+      "bytes": 17716
+    },
+    {
+      "id": 317,
+      "name": "SleetFox Sovereign",
+      "gitBlob": "404558731776f3110811f38bd5d38e610f667d01",
+      "bytes": 23472
+    },
+    {
+      "id": 321,
+      "name": "SnowOwl",
+      "gitBlob": "05573a570d8d23b77b7cc2f343c985d0bb3a2e64",
+      "bytes": 18100
+    },
+    {
+      "id": 322,
+      "name": "SnowOwl Ascendant",
+      "gitBlob": "c7817070e52331e1545af403efd662c08fec52b7",
+      "bytes": 19510
+    },
+    {
+      "id": 323,
+      "name": "SnowOwl Sovereign",
+      "gitBlob": "13268d152f668ae4552da0961f6cc772b9785f25",
+      "bytes": 23238
+    },
+    {
+      "id": 324,
+      "name": "GlazeStag",
+      "gitBlob": "f3436fce55f7a6d7f396fd995978c3d637894366",
+      "bytes": 18538
+    },
+    {
+      "id": 325,
+      "name": "GlazeStag Ascendant",
+      "gitBlob": "ebb56651023ab3623b5d793ea7b534b38b02f51a",
+      "bytes": 22416
+    },
+    {
+      "id": 326,
+      "name": "GlazeStag Sovereign",
+      "gitBlob": "21a4ac2a51a6dacca407baf4dd6fac7fdf29842a",
+      "bytes": 26000
+    },
+    {
+      "id": 330,
+      "name": "GlacierSerpent",
+      "gitBlob": "7109550415dac626cfbb8d8e83c23a6adddb8e15",
+      "bytes": 19328
+    },
+    {
+      "id": 331,
+      "name": "GlacierSerpent Ascendant",
+      "gitBlob": "13a10b2909540ab17e77cb7f31898ad26f27ccf3",
+      "bytes": 22458
+    },
+    {
+      "id": 332,
+      "name": "GlacierSerpent Sovereign",
+      "gitBlob": "a8a01031b614bda9a628d499b34ed8b50ab8bf8d",
+      "bytes": 24580
+    },
+    {
+      "id": 336,
+      "name": "TundraDragon",
+      "gitBlob": "2a1d6cc941dcb08619aec27df77b310fd54368f1",
+      "bytes": 19968
+    },
+    {
+      "id": 337,
+      "name": "TundraDragon Ascendant",
+      "gitBlob": "6a12ae2fa3afc16fead735c6f270d2ef94367ebf",
+      "bytes": 20812
+    },
+    {
+      "id": 338,
+      "name": "TundraDragon Sovereign",
+      "gitBlob": "8789513b62341c99602642353c5c99ea86044239",
+      "bytes": 23382
+    },
+    {
+      "id": 345,
+      "name": "PermafrostSpirit",
+      "gitBlob": "889b239e5bc3a77c8dfc49f025a562231aa0b7d9",
+      "bytes": 17532
+    },
+    {
+      "id": 346,
+      "name": "PermafrostSpirit Ascendant",
+      "gitBlob": "7a1d9bc6e9c0f849ad6207e7fe938f5d046d7ae0",
+      "bytes": 21390
+    },
+    {
+      "id": 347,
+      "name": "PermafrostSpirit Sovereign",
+      "gitBlob": "6f960374513e3347c96bb7a93798444b5c8d939f",
+      "bytes": 23318
+    }
+  ]
+}

@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.7.15 — Complete Electric artwork
+# Mythbound: Arena v0.7.16 — Complete Ice artwork
+
+## v0.7.16 — Ice creature illustrations
+18 original semi-cartoon illustrations for SleetFox, SnowOwl, GlazeStag, GlacierSerpent, TundraDragon and PermafrostSpirit stages 1–3. All 28 active Ice forms now illustrated; 273 of 396 active forms (68.9%); 123 remain. Transparent 192×192 WebP, explicit alpha-component mapping including detached ice crystals, two-pixel fringe, centered and bottom-aligned; contact sheets checked on dark and light backgrounds. All 18 uploaded blob hashes match local exports. Registry, cache version, package version and regression tests updated atomically. 75 test groups passed in JavaScript assertion harness; official Node/browser CI, Pages deployment and physical-device verification pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.16.json).
 
 ## v0.7.15 — Electric creature illustrations
 18 original semi-cartoon illustrations for SparkBeetle, CurrentSerpent, ArcRay, ThunderHound, StormStag and SkyfireSpirit stages 1–3. All 27 active Electric forms now illustrated; 255 of 396 active forms (64.4%); 141 remain. Transparent 192×192 WebP, explicit alpha-component mapping including detached lightning effects, two-pixel fringe, centered and bottom-aligned; contact sheets checked on dark and light backgrounds. All 18 uploaded blob hashes match local exports. Registry, cache version, package version and regression tests updated atomically. 74 test groups passed in JavaScript assertion harness; official Node/browser CI, Pages deployment and physical-device verification pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.15.json).
