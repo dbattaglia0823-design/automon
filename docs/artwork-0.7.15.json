@@ -1,0 +1,116 @@
+{
+  "version": "0.7.15",
+  "sources": [
+    "ff873e60-bf2f-43b9-8f46-508aeec3279c"
+  ],
+  "sprites": [
+    {
+      "id": 246,
+      "name": "SparkBeetle",
+      "gitBlob": "665670b23377594325306706e9d74875a96c5602",
+      "bytes": 15372
+    },
+    {
+      "id": 247,
+      "name": "SparkBeetle Ascendant",
+      "gitBlob": "1fa6555fbb729a3f9ac51be6432b4c0402942515",
+      "bytes": 16828
+    },
+    {
+      "id": 248,
+      "name": "SparkBeetle Sovereign",
+      "gitBlob": "05128cf06e0138658e8e575f733f5a2dce60e212",
+      "bytes": 22204
+    },
+    {
+      "id": 252,
+      "name": "CurrentSerpent",
+      "gitBlob": "6af2d0aad2cbe1a6611548d691e5ce90750c01be",
+      "bytes": 19436
+    },
+    {
+      "id": 253,
+      "name": "CurrentSerpent Ascendant",
+      "gitBlob": "d222c83845c0d0b1a473295829d39b4f33f6ed28",
+      "bytes": 20470
+    },
+    {
+      "id": 254,
+      "name": "CurrentSerpent Sovereign",
+      "gitBlob": "8c9786e6c42a13c06a54badbf2a559903fdc6611",
+      "bytes": 24948
+    },
+    {
+      "id": 258,
+      "name": "ArcRay",
+      "gitBlob": "19a3e41eafde765daac527bc3e61fd282f5aa1e1",
+      "bytes": 11758
+    },
+    {
+      "id": 259,
+      "name": "ArcRay Ascendant",
+      "gitBlob": "b727edbc1c346de75247a627e754d75c5012f4a7",
+      "bytes": 17246
+    },
+    {
+      "id": 260,
+      "name": "ArcRay Sovereign",
+      "gitBlob": "b4084667907a49e26b8e7fc37bf06f95226b5bbe",
+      "bytes": 22976
+    },
+    {
+      "id": 261,
+      "name": "ThunderHound",
+      "gitBlob": "262e0e934b3a484806e9ac8ee6aec0a4b037e64f",
+      "bytes": 19544
+    },
+    {
+      "id": 262,
+      "name": "ThunderHound Ascendant",
+      "gitBlob": "8771ca53636c18456c0f79c4b9a45cb3c4a7d2f3",
+      "bytes": 19750
+    },
+    {
+      "id": 263,
+      "name": "ThunderHound Sovereign",
+      "gitBlob": "038b37ee192c4e55aa64cb26e3420a625010517a",
+      "bytes": 24224
+    },
+    {
+      "id": 270,
+      "name": "StormStag",
+      "gitBlob": "deccb6fba6bcde18c709d60a26c2e2f9582786be",
+      "bytes": 15184
+    },
+    {
+      "id": 271,
+      "name": "StormStag Ascendant",
+      "gitBlob": "b54b1148b492522eb08e103c0ddde3ed8f79ce59",
+      "bytes": 19844
+    },
+    {
+      "id": 272,
+      "name": "StormStag Sovereign",
+      "gitBlob": "39ecafa37f0255297c1d319e1a1a13a647cac640",
+      "bytes": 25546
+    },
+    {
+      "id": 276,
+      "name": "SkyfireSpirit",
+      "gitBlob": "56f4c75cceb23c7604914d63b9ffb8637f02a827",
+      "bytes": 17022
+    },
+    {
+      "id": 277,
+      "name": "SkyfireSpirit Ascendant",
+      "gitBlob": "25d06f374e882ff491459a44d35247ac46ec3810",
+      "bytes": 23610
+    },
+    {
+      "id": 278,
+      "name": "SkyfireSpirit Sovereign",
+      "gitBlob": "0fb8281b30b8802e4f38188d844579c11bcad605",
+      "bytes": 25460
+    }
+  ]
+}
