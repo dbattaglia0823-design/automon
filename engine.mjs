@@ -108,7 +108,7 @@ function growthInfo(c){
   return {stat,target,trigger,amount:base+(c.stage-1)*(stat==="hp"?Math.ceil(base/2):1)};
 }
 function growthDescription(c){
-  const v=growthInfo(c);return (v.trigger==="victory"?"On victory":"After each battle")+", grant "+growthTargets[v.target]+" +"+v.amount+" permanent "+growthLabels[v.stat]+".";
+  const v=growthInfo(c),trigger=v.trigger==="victory"?"On victory":"After battle",amount="+"+v.amount+" permanent "+growthLabels[v.stat],target={ahead:"ally ahead",strong:"highest-ATK non-training ally",near:"adjacent allies"}[v.target];return trigger+", "+(v.target==="self"?"gain "+amount:"give "+target+" "+amount)+".";
 }
 function abilityName(c){
   if(!c)return "";
@@ -466,32 +466,32 @@ function abilityPreview(o,u,power,slot=-1){
     case "multicast":short="MUL";value=a;detail=a+" raw damage per bolt, "+v.targets+" bolts";kind="damage";break;
     default:short="BST";value=a;detail=a+" raw damage";kind="damage";break;
   }
-  return {ability:c.ability,short,value,kind,detail:describeCoreAbility(u.id,{...u,displayAttack:atk},o)+(c.ability==="train"?"":" (before target-specific and conditional synergy modifiers).")};
+  return {ability:c.ability,short,value,kind,detail:describeCoreAbility(u.id,{...u,displayAttack:atk},o)};
 }
-function describeCoreAbility(id,u=null,owner=null){let c=creatures[id];if(!c)return "";if(u?.displayAbility==="burst")c={...c,ability:"burst",castCount:undefined};let o=owner||{trainer:-1},unit=u||{id,equip:-1},trainer=o.trainer??-1,power=u?.displayAttack??creatureStats(o,unit,o.team?.indexOf(unit)??-1).attack;let v=abilityValues(c,power,trainer,u?.displayAbility==="burst"?0:effectValue(o,unit,"abilityAmp")),n=x=>String(whole(x)),amount=n(v.amount??0),duration=formatDuration(v.duration??0),heal=x=>n(x*(trainer===11?1.4:1)+effectValue(o,unit,"heal"));switch(c.ability){
-case"burn":return "Apply "+amount+" Burn to one enemy for "+duration+". Burn deals "+amount+" damage per second before modifiers and stacks with existing Burn.";
-case"spread":return "Apply "+amount+" Burn to each of up to "+v.targets+" enemies for "+duration+". Each takes "+amount+" damage per second before modifiers.";
-case"poison":return "Apply "+amount+" Poison to "+enemyCountText(v)+" for "+duration+" ("+amount+" damage per second).";
-case"curse":return "Increase the target's damage taken by "+amount+"% for "+duration+".";
-case"shield":return "Grant up to "+amount+" shield to "+allyCountText(v,"the ally with the lowest health percentage")+".";
-case"heal":return "Restore up to "+heal(v.amount)+" HP to "+allyCountText(v,"the ally with the lowest health percentage")+".";
-case"regen":return "Grant the weakest ally "+amount+" regeneration for "+duration+" (up to "+heal(v.amount)+" HP restored each second before synergy bonuses).";
-case"reflect":return "Grant "+amount+" reflected damage on incoming direct hits for "+duration+" to "+(v.targets>1?"up to "+v.targets+" frontline allies":"self")+".";
-case"haste":return "Advance the next cast of self and allies within "+v.radius+" slot"+(v.radius===1?"":"s")+" by "+formatDuration(v.advance)+".";
-case"freeze":return "Freeze "+(v.targets>1?"up to "+v.targets+" enemies":"one enemy")+" for "+duration+".";
-case"slow":return "Slow "+(v.targets>1?"up to "+v.targets+" enemies":"one enemy")+" by "+formatDuration(v.amount*.1)+" per attack for "+duration+".";
-case"silence":return "Silence "+(v.targets>1?"up to "+v.targets+" enemies":"one enemy")+" for "+duration+".";
-case"cleanse":return "Remove harmful statuses from up to "+v.targets+" affected living allies.";
-case"chain":return "Deal "+amount+" raw damage to each of up to "+v.targets+" enemies ("+v.percent+"% of ability attack power).";
-case"crit":return "Deal "+amount+" raw critical damage to one enemy ("+v.percent+"% of ability attack power).";
-case"drain":return "Drain "+amount+" raw damage from one enemy, recovering "+n(v.fraction*100)+"% of damage dealt as HP.";
-case"grow":return "Gain +"+amount+" ATK for the rest of this battle.";
-case"revive":return "Revive one fallen ally once per ally at "+n(v.fraction*100)+"% maximum HP ("+n(v.synergyFraction*100)+"% with Afterlife).";
-case"summon":return "Summon one Wisp into an empty active slot with "+v.hp+" HP, "+v.attack+" attack and "+v.armor+" armor. Grave Pact adds "+v.synergyHp+" HP.";
-case"multicast":return "Fire "+v.targets+" consecutive bolts, each dealing "+amount+" raw damage. Retarget after the first bolt.";
+function describeCoreAbility(id,u=null,owner=null){let c=creatures[id];if(!c)return "";if(u?.displayAbility==="burst")c={...c,ability:"burst",castCount:undefined};let o=owner||{trainer:-1},unit=u||{id,equip:-1},trainer=o.trainer??-1,power=u?.displayAttack??creatureStats(o,unit,o.team?.indexOf(unit)??-1).attack;let v=abilityValues(c,power,trainer,u?.displayAbility==="burst"?0:effectValue(o,unit,"abilityAmp")),n=x=>String(whole(x)),amount=n(v.amount??0),duration=formatDuration(v.duration??0),heal=x=>n(x*(trainer===11?1.4:1)+effectValue(o,unit,"heal"));const enemies=(count=v.targets||1)=>count>1?"up to "+count+" enemies":"an enemy",weakest=(count=v.targets||1)=>count>1?"up to "+count+" weakest allies":"weakest ally";switch(c.ability){
+case"burn":case"spread":return "Burn "+enemies()+" for "+amount+"/s over "+duration+".";
+case"poison":return "Poison "+enemies()+" for "+amount+"/s over "+duration+".";
+case"curse":return "Enemy takes "+amount+"% more damage for "+duration+".";
+case"shield":return "Give "+amount+" shield to "+weakest()+".";
+case"heal":return "Heal "+weakest()+" for "+heal(v.amount)+" HP.";
+case"regen":return "Give weakest ally "+amount+" Regen for "+duration+".";
+case"reflect":return (v.targets>1?"Give "+amount+" thorns to up to "+v.targets+" frontline allies":"Gain "+amount+" thorns")+" for "+duration+".";
+case"haste":return "Advance own and nearby allies' casts by "+formatDuration(v.advance)+" (within "+v.radius+" slot"+(v.radius===1?"":"s")+").";
+case"freeze":return "Freeze "+enemies()+" for "+duration+".";
+case"slow":return "Slow "+enemies()+" by "+formatDuration(v.amount*.1)+"/attack for "+duration+".";
+case"silence":return "Silence "+enemies()+" for "+duration+".";
+case"cleanse":return "Cleanse up to "+v.targets+" affected allies.";
+case"chain":return "Deal "+amount+" damage each to "+enemies()+".";
+case"crit":return "Deal "+amount+" critical damage to an enemy.";
+case"drain":return "Deal "+amount+" damage and heal self for "+n(v.fraction*100)+"% dealt.";
+case"grow":return "Gain +"+amount+" ATK this battle.";
+case"revive":return "Revive an ally once at "+n(v.fraction*100)+"% HP"+(o.trainer===2?" ("+n(v.synergyFraction*100)+"% with Afterlife)":"")+".";
+case"summon":return "Summon a Wisp: "+v.hp+" HP, "+v.attack+" ATK, "+v.armor+" DEF.";
+case"multicast":return "Fire "+v.targets+" bolts dealing "+amount+" damage each.";
 case"train":return growthDescription(c);
-case"shock":return "Apply "+amount+" Shock to "+enemyCountText(v)+" for "+duration+".";
-default:return "Deal "+amount+" raw damage to one enemy ("+v.percent+"% of ability attack power)."}}
+case"shock":return "Apply "+amount+" Shock to "+enemies()+" for "+duration+".";
+default:return "Deal "+amount+" damage to an enemy.";}}
+
 function describeAbility(id,u=null,owner=null){return describeCoreAbility(id,u,owner)}
 function battle(p,e,seed){let r=rng(seed),log=[],stats={},qualified=[synergyIds(p),synergyIds(e)],triggered=[new Set(),new Set()],boss=bosses.find(b=>b.id===e.boss),team=[p,e].map((o,side)=>Array.from({length:6},(_,slot)=>{let u=o.team[slot];if(!u)return null;let c=creatures[u.id],effect=k=>effectValue(o,u,k),base=openingStats(o,u,slot,qualified[side],id=>triggered[side].add(id)),max=base.health;let x={...c,key:side+":"+slot,slot,side,trainer:o.trainer,health:max,max,atk:base.attack,armor:base.armor,shield:base.shield,next:1+slot*.06,at:base.cd,cd:base.cd,effect,st:{},revived:false};for(let k of ["strength","fortify","taunt","stealth","invulnerability","multicast","overcharge","ward","lifesteal","regen","haste"]){let v=whole(effect(k));if(v)x.st[k==="fortify"?"armor":k]={v,end:openingDurations[k],source:x.key}}if(o.modifiers?.includes("Warded"))x.st.ward={v:1,end:8,source:x.key};x.at=Math.max(.5,x.cd*(1-(x.st.overcharge?.v||0)/100));x.chargeStart=0;stats[x.key]={name:c.name,damage:0,heal:0,shield:0,casts:0,kills:0,crit:0,summons:0};return x}));
 const useSyn=(side,id)=>{if(!qualified[side].includes(id))return false;triggered[side].add(id);return true};
