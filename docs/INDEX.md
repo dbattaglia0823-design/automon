@@ -1,5 +1,8 @@
 # Mythbound: Arena v0.7.13 — Complete Water artwork
 
+## Deployment regression follow-up
+All 24 active Earth forms verified in current Git tree, illustrated registry and offline precache. The v0.7.13 official Node syntax, unit tests and build passed, but browser smoke failed on a stale 75-milestone expectation after Neutral removal. Evaluating the actual milestone function against the current engine yields 74 (15 elemental discoveries). Updated browser assertion to 74 and explicitly check that the Neutral discovery is absent; all existing offline, image and layout assertions preserved. No runtime or artwork changes. New browser CI and Pages deployment pending.
+
 ## v0.7.13 — Water creature illustrations
 18 original semi-cartoon illustrations for RippleRay, TideSerpent, BrineMoth, SurgeWhale, OceanStag and NereidSpirit stages 1–3. All 30 active Water forms now illustrated; 219/396 total active forms (55.3%). Preserved concurrent Earth and prior Cosmic, Fire and Spirit artwork. Alpha components mapped to stable IDs; detached water effects assigned by nearest primary component, two-pixel fringe preserved, 192×192 transparent WebP centered and bottom-aligned. Dark contact sheet visually reviewed. Exact Git blob hashes verified, registry and offline cache updated atomically. 68 engine test groups passed in development assertion harness, including the new Water coverage check. Official Node/browser CI and live deployment status require separate verification. No gameplay or save changes. See [artwork manifest](artwork-0.7.13.json).
 
