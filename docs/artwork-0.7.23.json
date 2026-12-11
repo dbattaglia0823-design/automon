@@ -1,0 +1,116 @@
+{
+  "version": "0.7.23",
+  "sources": [
+    "7cd916c4-b706-4a35-8fc0-2ef7515525ef"
+  ],
+  "sprites": [
+    {
+      "id": 489,
+      "name": "GlimmerHare",
+      "gitBlob": "f093f6249ba03b5fd9015683bc919a3d8f196f02",
+      "bytes": 30926
+    },
+    {
+      "id": 490,
+      "name": "GlimmerHare Ascendant",
+      "gitBlob": "dde6a7619dae5f185ab4700fb2862c557086eb82",
+      "bytes": 44540
+    },
+    {
+      "id": 491,
+      "name": "GlimmerHare Sovereign",
+      "gitBlob": "663b484a1cfbca628be987b4d0b3b9c71c332d6e",
+      "bytes": 47258
+    },
+    {
+      "id": 498,
+      "name": "RayMoth",
+      "gitBlob": "fc18907290a78b663a4e13a39eedd78f78013c20",
+      "bytes": 34776
+    },
+    {
+      "id": 499,
+      "name": "RayMoth Ascendant",
+      "gitBlob": "6b293582a81e426337d0c6908f895b20776a30e9",
+      "bytes": 36356
+    },
+    {
+      "id": 500,
+      "name": "RayMoth Sovereign",
+      "gitBlob": "b34c2c95fcf8ee0a2a1f985c6555e06645d2ff46",
+      "bytes": 44912
+    },
+    {
+      "id": 504,
+      "name": "BeaconFox",
+      "gitBlob": "3a1d11142a85e4e4793f9812708bece3fb3a9123",
+      "bytes": 35500
+    },
+    {
+      "id": 505,
+      "name": "BeaconFox Ascendant",
+      "gitBlob": "ae73d4a4a554d4c8d3a594b8b0fc349ea139a850",
+      "bytes": 40508
+    },
+    {
+      "id": 506,
+      "name": "BeaconFox Sovereign",
+      "gitBlob": "ed2d14970cab863d59dee49ecbe8391cd076fd46",
+      "bytes": 50496
+    },
+    {
+      "id": 507,
+      "name": "LumenLantern",
+      "gitBlob": "6403decd943f56c864f77e3ed593283f05f43edc",
+      "bytes": 29388
+    },
+    {
+      "id": 508,
+      "name": "LumenLantern Ascendant",
+      "gitBlob": "ed88d3cba4e688790f7942c3a0043c229bfdc3e0",
+      "bytes": 34284
+    },
+    {
+      "id": 509,
+      "name": "LumenLantern Sovereign",
+      "gitBlob": "9ba3c53c3d45049d12e9a532f12efcd8dd896ffc",
+      "bytes": 39034
+    },
+    {
+      "id": 513,
+      "name": "AuricDragon",
+      "gitBlob": "7ff6ec885c9b369141de8ac0007c456f21215f1c",
+      "bytes": 35838
+    },
+    {
+      "id": 514,
+      "name": "AuricDragon Ascendant",
+      "gitBlob": "769465eeffed295d905ab2370331a036e9bce2fc",
+      "bytes": 40582
+    },
+    {
+      "id": 515,
+      "name": "AuricDragon Sovereign",
+      "gitBlob": "76829577c13232a4c8a639ddc86f0cb7b85c8673",
+      "bytes": 52098
+    },
+    {
+      "id": 522,
+      "name": "DaystarSpirit",
+      "gitBlob": "c59fbbf2a217428cc8edb16d54e5c833a2a46f02",
+      "bytes": 29068
+    },
+    {
+      "id": 523,
+      "name": "DaystarSpirit Ascendant",
+      "gitBlob": "be9e9c55d179d1b732cec09923b2f8c1022a977e",
+      "bytes": 37396
+    },
+    {
+      "id": 524,
+      "name": "DaystarSpirit Sovereign",
+      "gitBlob": "978a4f178368aa4aec24b8f08e38f3f764f7d815",
+      "bytes": 41382
+    }
+  ]
+}

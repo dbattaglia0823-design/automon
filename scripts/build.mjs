@@ -7,6 +7,8 @@ for(const f of files)await copyFile(f,"dist/"+f);
 const sw=await readFile("sw.js","utf8");
 for(const f of files.filter(f=>f!=="sw.js"))if(!sw.includes('"./'+f+'"'))throw Error("Missing cache asset: "+f);
 for(const [f,size] of [["icon-192.png",192],["icon-512.png",512],["apple-touch-icon.png",180]]){let b=await readFile(f);if(b.readUInt32BE(0)!==0x89504e47||b.readUInt32BE(16)!==size||b.readUInt32BE(20)!==size)throw Error("Invalid PNG icon: "+f)}
-for(const id of illustratedIds){let p="assets/creatures/"+String(id).padStart(3,"0")+".webp",b=await readFile(p);if(b.toString("ascii",0,4)!=="RIFF"||b.toString("ascii",8,12)!=="WEBP"||b.toString("ascii",12,16)!=="VP8X"||!(b[20]&16)||b.readUIntLE(24,3)+1!==192||b.readUIntLE(27,3)+1!==192)throw Error("Invalid transparent 192px sprite: "+p)}
+// Both extended WebP (VP8X) and simple lossless WebP (VP8L) may carry alpha.
+function validSprite(b){if(b.length<25||b.toString("ascii",0,4)!=="RIFF"||b.toString("ascii",8,12)!=="WEBP"||b.readUInt32LE(4)+8!==b.length)return false;const chunk=b.toString("ascii",12,16),size=b.readUInt32LE(16);if(size+20>b.length)return false;if(chunk==="VP8X")return size===10&&b.length>=30&&!!(b[20]&16)&&b.readUIntLE(24,3)+1===192&&b.readUIntLE(27,3)+1===192;if(chunk==="VP8L"){if(size<5||b[20]!==0x2f)return false;const bits=b.readUInt32LE(21);return (bits>>>29)===0&&!!(bits&(1<<28))&&(bits&0x3fff)+1===192&&((bits>>>14)&0x3fff)+1===192}return false}
+for(const id of illustratedIds){let p="assets/creatures/"+String(id).padStart(3,"0")+".webp",b=await readFile(p);if(!validSprite(b))throw Error("Invalid transparent 192px sprite: "+p)}
 await writeFile("dist/.nojekyll","");
 console.log("Built "+files.length+" local runtime assets");
