@@ -4,7 +4,7 @@ const formationOrder=side=>side?[0,2,4,1,3,5]:[4,2,0,5,3,1];
 const depth=slot=>Math.floor(slot/2),lane=slot=>slot%2,frontSlot=slot=>slot>=0&&slot<2,rearSlot=slot=>slot>=4&&slot<6;
 const distance=(a,b)=>Math.abs(depth(a)-depth(b))+Math.abs(lane(a)-lane(b));
 const positionName=slot=>slot<0||slot>=6?"Reserve":["Front","Middle","Rear"][depth(slot)];
-const types=["Fire","Water","Nature","Electric","Earth","Ice","Wind","Metal","Psychic","Shadow","Light","Dragon","Venom","Spirit","Cosmic","Neutral"];
+const types=["Fire","Water","Nature","Electric","Earth","Ice","Wind","Metal","Psychic","Shadow","Light","Dragon","Venom","Spirit","Cosmic"];
 const raw=[
 ["Emberkit",0,"assassin","burn","fox"],["Cinderhorn",0,"tank","reflect","ram"],["Ashmoth",0,"support","spread","moth"],["Pyrebeak",0,"damage","burst","bird"],
 ["Reefling",1,"healer","heal","fish"],["Tidejaw",1,"damage","chain","serpent"],["Shellwarden",1,"tank","shield","turtle"],["Mistfin",1,"controller","slow","ray"],
@@ -32,8 +32,8 @@ const apexSpecs=[
 [36,"Worldscale","Dragon","sun"],[36,"Voidscale","Cosmic","moon"],
 [39,"Astral Leviathan","Cosmic","sun"],[39,"Nightsea Leviathan","Shadow","moon"]];
 for(const [family,name,element,branch] of apexSpecs){let c=creatures[family*3+2];creatures.push({...c,id:creatures.length,stage:4,name,element,branch,rarity:"Celestial",attack:c.attack+11,defense:c.defense+4,hp:c.hp+55,cd:Math.max(1.5,c.cd-.5),lore:"An awakened form of "+c.name+", retaining and strengthening its ancestral "+c.ability+" ability."})}
-// A neutral family was absent in v0.1; append all three forms without reassigning existing IDs.
-for(let stage=1;stage<=3;stage++)creatures.push({id:creatures.length,family:40,stage,name:["Wayfarer Hare","Wayfarer Sentinel","Wayfarer Paragon"][stage-1],element:"Neutral",shape:"hare",role:"support",ability:"haste",rarity:rarity[stage-1],attack:12+(stage-1)*9,defense:4+stage*2,hp:58+(stage-1)*39,cd:4.5-(stage-1)*.5,lore:"A wanderer who follows no elemental covenant. Its haste ability grows stronger with every evolution."});
+// IDs 132–134 are permanently reserved for deleted content; never reuse them.
+creatures.length=135;
 const familyPassives=[
 ["Ember Hunt","statusDamage","burn",15,5],["Bramble Guard","castArmor",null,3,2],["Cinder Veil","castShield","adjacent",5,3],["Flare Finish","lowDamage",null,15,5],
 ["Tidal Mercy","castHeal","weak",5,3],["Undertow","statusDamage","slow",15,5],["Shell Link","castShield","adjacent",8,4],["Mist Refuge","castWard","self",2,1],
@@ -46,7 +46,7 @@ const familyPassives=[
 ["Dream Breaker","statusDamage","silence",18,5],["Mindful Ward","castWard","weak",2,1],["Mirror Mantle","castShield","self",8,4],
 ["Gloom Stalker","statusDamage","curse",18,5],["Grave Feast","castHeal","self",8,4],["Dusk Kin","koAttack",null,2,1],
 ["Dawn Gift","castWard","weak",3,1],["Halo Shelter","castShield","adjacent",5,3],["Solar Finish","lowDamage",null,20,6],
-["Dragon's Rise","koAttack",null,3,2],["Viper's Bite","statusDamage","poison",20,5],["Lantern Blessing","castHeal","weak",7,3],["Astral Encore","thirdBolt",null,50,10],["Wanderer's Guard","castWard","weak",2,1]
+["Dragon's Rise","koAttack",null,3,2],["Viper's Bite","statusDamage","poison",20,5],["Lantern Blessing","castHeal","weak",7,3],["Astral Encore","thirdBolt",null,50,10],null
 ];
 
 // Append-only catalog: every element has at least two base families at every rarity.
@@ -66,8 +66,7 @@ const catalogThemes=[
   ["Dragon","Scale Claw Fang Wyrm Horn Drake Ridge Wyvern Ancient Crown Elder Emperor World Primeval","serpent dragon ram bird crab dragon boar dragon lion dragon serpent dragon mask spirit","grow burst reflect crit"],
   ["Venom","Sap Spine Sting Fume Viper Toxin Thorn Bile Miasma Acid Plague Basilisk Virulent Nightshade","beetle spider serpent mushroom plant moth crab fox boar lion dragon bat mask spirit","poison curse drain slow"],
   ["Spirit","Wisp Mote Veil Mist Soul Lantern Rune Ghost Haunt Spectral Ethereal Ancestral Astral Beyond","lantern spirit mask owl cat bat hare fox stag lion dragon whale bird moth","revive heal summon cleanse"],
-  ["Cosmic","Dust Comet Meteor Nova Orbit Nebula Quasar Pulsar Galaxy Gravity Singularity Supernova Cosmos Infinity","ray beetle fish moth owl serpent fox mask whale lion dragon stag bird spirit","multicast chain grow haste"],
-  ["Neutral","Trail Pip Rook Paw Scout Flint Rover Nomad Sentinel Vanguard Champion Regent Sovereign Eternal","hare cat bird hound fox ram boar turtle stag lion dragon whale owl spirit","haste shield crit heal"]
+  ["Cosmic","Dust Comet Meteor Nova Orbit Nebula Quasar Pulsar Galaxy Gravity Singularity Supernova Cosmos Infinity","ray beetle fish moth owl serpent fox mask whale lion dragon stag bird spirit","multicast chain grow haste"]
 ];
 const roleByAbility={burn:"damage",reflect:"tank",spread:"damage",burst:"damage",heal:"healer",chain:"damage",shield:"tank",slow:"controller",regen:"healer",poison:"controller",summon:"summoner",crit:"assassin",haste:"support",freeze:"controller",cleanse:"support",silence:"controller",curse:"controller",drain:"healer",revive:"healer",grow:"damage",multicast:"damage"};
 const newNames=new Set(creatures.filter(c=>c.stage===1).map(c=>c.name));
@@ -96,30 +95,25 @@ for(const [element,prefixList,shapeList,abilityList] of catalogThemes){
 // Keep the full historical ID table for saves, old battles, and unfinished legacy teams.
 // Flat health adjustment applied once to every catalog form, not per copy merged.
 const flatHealthBonus=40;
-for(const c of creatures)c.hp+=flatHealthBonus;
-const activeFamilyIds=Object.freeze([
-  0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,
-  18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,
-  36,37,38,39,40,41,43,46,48,50,52,53,55,57,59,62,64,66,
-  68,70,72,74,76,78,80,82,83,86,88,89,92,95,97,99,101,103,
-  104,106,108,111,113,115,116,118,121,123,125,127,129,130,133,135,136,139,
-  141,143,145,147,148,150,153,156,158,159,162,164,165,167,170,172,174,176,
-  177,180,182,185,187,189,191,194,196,198,200,202,203,207,208,211,213,215,
-  216,220,222,224,226,228,231,233,235
-]);
+// Preserve all deleted ID reservations before appending future content.
+creatures.length=Math.max(creatures.length,720);
+const catalog=Object.freeze(creatures.filter(Boolean));
+for(const c of catalog)c.hp+=flatHealthBonus;
+const removedCreatureId=id=>Number.isInteger(id)&&(id>=132&&id<=134||id>=681&&id<=719);
+const activeFamilyIds=Object.freeze([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,41,43,46,48,50,52,53,55,57,59,62,64,66,68,70,72,74,76,78,80,82,83,86,88,89,92,95,97,99,101,103,104,106,108,111,113,115,116,118,121,123,125,127,129,130,133,135,136,139,141,143,145,147,148,150,153,156,158,159,162,164,165,167,170,172,174,176,177,180,182,185,187,189,191,194,196,198,200,202,203,207,208,211,213,215,216,220,222]);
 const activeFamilySet=new Set(activeFamilyIds);
-const activeCreatures=Object.freeze(creatures.filter(c=>activeFamilySet.has(c.family)));
+const activeCreatures=Object.freeze(catalog.filter(c=>activeFamilySet.has(c.family)));
 function activeCreature(id){return !!creatures[id]&&activeFamilySet.has(creatures[id].family)}
 // Stable whole-family IDs; deliberate overlap supports hybrid strategies.
 const creaturePacks=Object.freeze([
   ["wildfire","Wildfire Legion","Burn · spread · chain",["wildfire","furnace","shockwave"],[0,2,3,5,13,43,46,50,52,78,80,88,6,4,35]],
   ["storm","Stormweavers","Chain · slow · freeze · silence",["stormnet","rime","rapidrelay"],[7,18,23,53,57,64,104,106,111,115,116,121,123,189,196,78,14,6,4,27,136]],
   ["venom","Venom Covenant","Poison · curse · drain",["toxichex","venom","bloodhunt","hunter"],[9,30,31,37,66,72,148,150,185,187,191,194,196,12,21,82,6,4]],
-  ["bulwark","Iron Bastion","Shield · reflect · armor",["bulwark","thornwall","ironline","mirror","rearward"],[1,6,15,19,25,29,41,48,55,62,89,92,99,101,108,125,129,135,139,145,164,165,170,174,182,224,231,4,33,20]],
-  ["renewal","Verdant Sanctuary","Heal · regeneration · cleanse",["renewal","purity","sanctuary","warden"],[4,8,10,20,33,34,59,70,74,103,159,167,198,202,203,228,235,6,164]],
+  ["bulwark","Iron Bastion","Shield · reflect · armor",["bulwark","thornwall","ironline","mirror","rearward"],[1,6,15,19,25,29,41,48,55,62,89,92,99,101,108,125,129,135,139,145,164,165,170,174,182,4,33,20]],
+  ["renewal","Verdant Sanctuary","Heal · regeneration · cleanse",["renewal","purity","sanctuary","warden"],[4,8,10,20,33,34,59,70,74,103,159,167,198,202,203,6,164,222]],
   ["grave","Spirit Host","Summon · revive · heal",["gravepact","afterlife","bulwark"],[11,17,26,32,38,68,76,97,127,133,153,156,158,200,207,208,198,125,4]],
-  ["astral","Astral Conclave","Haste · multicast · grow",["quickcast","astral","dragon","growthguard","colossus","rapidrelay"],[14,22,28,36,39,40,86,113,136,141,143,147,211,213,215,216,220,222,172,180,6,4]],
-  ["hunt","Crimson Hunt","Crit · burst · assassin · drain",["bloodhunt","flank","sundering","hunter"],[12,16,21,24,35,82,83,95,118,130,162,172,176,177,180,226,233,30,31,52,88,6,4]]
+  ["astral","Astral Conclave","Haste · multicast · grow",["quickcast","astral","dragon","growthguard","colossus","rapidrelay"],[14,22,28,36,39,86,113,136,141,143,147,211,213,215,216,220,222,172,180,6,4]],
+  ["hunt","Crimson Hunt","Crit · burst · assassin · drain",["bloodhunt","flank","sundering","hunter"],[12,16,21,24,35,82,83,95,118,130,162,172,176,177,180,30,31,52,88,6,4]]
 ].map(([id,name,theme,synergyKeys,families])=>Object.freeze({id,name,theme,synergyKeys:Object.freeze(synergyKeys),families:Object.freeze(families)})));
 const packById=new Map(creaturePacks.map(p=>[p.id,p]));
 const packFamilySets=new Map(creaturePacks.map(p=>[p.id,new Set(p.families)]));
@@ -135,7 +129,7 @@ function packNames(s){return s.packIds===undefined?["Full roster"]:s.packIds.map
 function activeCollectionCount(ids){return new Set(ids.filter(activeCreature)).size}
 function passiveInfo(c){if(!c||c.passiveDisabled||!familyPassives[c.family])return null;let [name,kind,target,base,step]=familyPassives[c.family],amount=base+step*(c.stage-1);return {name,kind,target,amount}}
 function describePassive(id){let p=passiveInfo(creatures[id]);if(!p)return "";let a=p.amount,where=p.target==="self"?"self":p.target==="weak"?"the weakest living ally":"self and adjacent living allies";return p.name+" — "+({statusDamage:"Direct attacks and abilities deal "+a+"% more raw damage to enemies affected by "+p.target+".",lowDamage:"Direct attacks and abilities deal "+a+"% more raw damage to enemies below half health.",castArmor:"After casting, gain "+a+" DEF for 4s.",castShield:"After casting, grant "+a+" shield to "+where+".",castHeal:"After casting, heal "+where+" for up to "+a+" base HP.",castWard:"After casting, grant a Ward to "+where+" for "+a+"s.",koAttack:"Gain "+a+" ATK for the battle whenever this creature defeats an enemy.",thirdBolt:"Every third cast fires an extra bolt for "+a+"% of attack power."}[p.kind])}
-function apexOptions(id){let c=creatures[id];return c?.stage===3?creatures.filter(x=>x.family===c.family&&x.stage===4):[]}
+function apexOptions(id){let c=creatures[id];return c?.stage===3?catalog.filter(x=>x.family===c.family&&x.stage===4):[]}
 const trainers=[["Merchant","Gain 6 extra gold and one free reroll each round (rerolls unavailable in Draft)."],["Alchemist","Double potion stat gains"],["Necromancer","Whenever an ally is knocked out, each surviving ally gains 5 ATK for the rest of the battle."],["Beastmaster","Summoned creatures gain 20 HP and 7 ATK. Summoning abilities recharge 15% faster."],["Gambler","Daily random 0–12 bonus gold"],["Engineer","Metal abilities recharge 30% faster"],["Collector","Rare offers more often"],["Evolutionist","Only two matching Stage 1 creatures are needed to evolve. Stage 2 still requires two copies."],["Guardian","Each ally begins with 16 shield. Frontline creatures gain 4 DEF."],["Berserker","Creatures gain 50% attack power while below half their maximum HP."],["Scholar","Ability power +25%; ability Burn, Poison, Curse, Regeneration and Reflect magnitudes +25%."],["Druid","All creatures gain 10% maximum HP. Healing performed by allies is 40% stronger."],["Trickster","One free reroll every round"],["Shadowmaster","Poison and curse stronger"],["Dragonkeeper","Dragon attacks +30%"],["Summoner","Summons gain extra attack"],["Timekeeper","All creatures have 20% shorter ability cooldowns, including their first cast."],["Blacksmith","Permanent relic and legacy equipment effects are 50% stronger, subject to existing effect caps."],["Astronomer","Cosmic attacks +30%"],["Wanderer","Start with extra gold"]];
 const trainerIds=[0,7,17,8,9,2,3,11,10,16];
 const selectableTrainer=id=>Number.isInteger(id)&&trainerIds.includes(id);
@@ -184,7 +178,7 @@ bleed:"Stacking damage every second; ignores armor",shock:"Adds electrical damag
 });
 function rng(seed){let a=2166136261;for(const c of String(seed))a=Math.imul(a^c.charCodeAt(0),16777619);a>>>=0;if(!a)a=1;return ()=>{a^=a<<13;a^=a>>>17;a^=a<<5;return(a>>>0)/4294967296}}
 function rand(s){return rng(s.seed+":"+s.counter++)()}
-function unit(s,id,spent=0){return{id,uid:++s.uid,attack:0,defense:0,hp:0,equip:-1,shiny:rand(s)<.015,spent}}
+function unit(s,id,spent=0){if(!creatures[id])throw new RangeError("Unknown creature ID");return{id,uid:++s.uid,attack:0,defense:0,hp:0,equip:-1,shiny:rand(s)<.015,spent}}
 // Economy schedule is shared by the shop, income preview and AI.
 const tierDays=[1,4,7,10,14,18,23,30],rarityPrices=[6,8,12,16,20,26,32];
 const rerollCost=6, victoryBonus=6, resaleRate=.5;
@@ -195,7 +189,7 @@ function shopTier(s){return Math.max(automaticTier(s.day),Math.min(tierDays.leng
 function nextTierDay(s){return tierDays[shopTier(s)+1]??null}
 function creaturePrice(id,mode){return mode==="Draft"?0:rarityPrices[rarity.indexOf(creatures[id]?.rarity)]??6}
 // Older saves lack a purchase ledger: estimate base-copy investment, never invent paid stones.
-function investedGold(s,u){if(!u)return 0;if(Number.isSafeInteger(u.spent)&&u.spent>=0)return u.spent;let c=creatures[u.id],base=creatures.find(x=>x.family===c.family&&x.stage===1),copies=(c.stage>=2?(s.trainer===7?2:3):1)*(c.stage>=3?2:1);return creaturePrice(base.id,s.mode)*copies}
+function investedGold(s,u){if(!u)return 0;if(Number.isSafeInteger(u.spent)&&u.spent>=0)return u.spent;let c=creatures[u.id],base=catalog.find(x=>x.family===c.family&&x.stage===1),copies=(c.stage>=2?(s.trainer===7?2:3):1)*(c.stage>=3?2:1);return creaturePrice(base.id,s.mode)*copies}
 function addInvestment(s,u,amount){u.spent=Math.min(Number.MAX_SAFE_INTEGER,investedGold(s,u)+amount)}
 function sellValue(s,u){return Math.floor(investedGold(s,u)*resaleRate)}
 function baseIncome(day){return Math.min(80,16+4*Math.max(0,day-1))}
@@ -206,7 +200,7 @@ function syncEconomy(s){let changed=false,tier=shopTier(s);if(s.shopLevel!==tier
 // Stage 3 is the final copy-merge stage; Stage 4 is a stone awakening.
 function completedFamilies(s){return new Set(s.team.filter(u=>u&&creatures[u.id]?.stage>=3).map(u=>creatures[u.id].family))}
 function recruitEligible(s,id,blocked=completedFamilies(s)){let c=creatures[id];return !!c&&!blocked.has(c.family)&&(packCreature(s,id)||s.packIds===undefined&&s.team.some(u=>u&&creatures[u.id]?.family===c.family))}
-function recruitPool(s,blocked=completedFamilies(s)){let max=tierWeights[shopTier(s)].length-1;return creatures.filter(c=>c.stage===1&&rarity.indexOf(c.rarity)<=max&&recruitEligible(s,c.id,blocked))}
+function recruitPool(s,blocked=completedFamilies(s)){let max=tierWeights[shopTier(s)].length-1;return catalog.filter(c=>c.stage===1&&rarity.indexOf(c.rarity)<=max&&recruitEligible(s,c.id,blocked))}
 function recruitBands(s,pool=recruitPool(s)){return tierWeights[shopTier(s)].map((w,rank)=>({rank,w:s.trainer===6&&rank>=2?w*1.8:w})).filter(x=>pool.some(c=>rarity.indexOf(c.rarity)===x.rank))}
 function shopOdds(s){let bands=recruitBands(s),total=bands.reduce((n,x)=>n+x.w,0);if(!total)return [];let rows=bands.map(x=>({rank:x.rank,rarity:rarity[x.rank],exact:x.w/total*100,percent:Math.floor(x.w/total*100)})),left=100-rows.reduce((n,x)=>n+x.percent,0);for(let x of [...rows].sort((a,b)=>(b.exact-b.percent)-(a.exact-a.percent)).slice(0,left))x.percent++;return rows.map(({rank,rarity,percent})=>({rank,rarity,percent}))}
 const ownedRecruitWeight=1.4;
@@ -236,9 +230,31 @@ function auraEntries(s){return Object.entries(s.blessings||{}).map(([key,count])
 function effectValue(s,u,k){let c=creatures[u.id],eq=equipment[u.equip],v=eq?.[1]===k?eq[2]*(s.trainer===17?1.5:1):0;if(!c)return v;for(let {kind,id,count} of auraEntries(s)){let [_,key,amount]=(kind==="equip"?equipment:items)[id];if(!applies(c,itemScope(kind,id)))continue;if(kind==="item"){key=key.startsWith("team")?key.slice(4):key;if(key==="defense")key="armor";if(key===k)v+=Math.max(1,Math.round(amount/3))*count*(s.trainer===1?2:1)}else if(key===k){let reduced=itemScope(kind,id)==="All creatures"?amount*.5:amount;v+=reduced*count*(s.trainer===17?1.5:1)}}for(let set of activeRelicSets(s))if(set.key===k&&applies(c,scoped[k]||"All creatures"))v+=set.amount;let caps={abilityAmp:.3,emberDeath:1,bloodPact:1,cd:.65,crit:.65,dodge:.65,speed:.8,drain:.8,invulnerability:1,multicast:1,taunt:1,stealth:1,ward:1,stun:2,freeze:2,blind:65,weakness:65,lifesteal:65,overcharge:65,slow:10,haste:10};return Math.min(caps[k]??100000,v)}
 function evolutionTarget(s,k){return s.team.findIndex(u=>u&&(k==="evolve"?creatures[u.id].stage<3:s.day>=6&&u.attack+u.defense+u.hp+effectValue(s,u,"attack")+effectValue(s,u,"armor")+effectValue(s,u,"hp")>=10&&apexOptions(u.id).some(x=>x.branch===k)))}
 function eggEligible(s,c,min){return c.stage===1&&packCreature(s,c.id)&&rarity.indexOf(c.rarity)>=min&&rarity.indexOf(c.rarity)<=Math.max(4,tierWeights[shopTier(s)].length-1)}
-function canGrant(s,kind,id){let d=(kind==="equip"?equipment:items)[id];if(!d)return false;let k=d[1];if(kind==="equip"||statKeys.includes(k))return auraCount(s,kind,id)<auraLimit(kind,id);if(["evolve","sun","moon"].includes(k))return evolutionTarget(s,k)>=0;if(k==="life")return s.lives<10;if(k==="income")return auraCount(s,"item",id)<3;if(k==="egg")return creatures.some(c=>eggEligible(s,c,d[2]-1)&&purchasePreview(s,c.id)?.space);return true}
-function grant(s,kind,id,fallback=false,spent=0){let d=(kind==="equip"?equipment:items)[id];if(!d)return false;if(!canGrant(s,kind,id)){if(fallback){s.gold=Math.min(999999,s.gold+6);return true}return false}let [_,k,v]=d;if(kind==="equip"||statKeys.includes(k)){s.blessings??={};let key=kind+":"+id;s.blessings[key]=auraCount(s,kind,id)+1;if(!stockEligible(s,kind,id))reconcileShop(s);return true}if(k==="gold")s.gold=Math.min(999999,s.gold+v);else if(k==="reroll")s.free=Math.min(999,s.free+v);else if(k==="life")s.lives=Math.min(10,s.lives+v);else if(k==="income"){s.blessings??={};s.blessings["item:"+id]=auraCount(s,"item",id)+1;if(!stockEligible(s,"item",id))reconcileShop(s)}else if(k==="gear"){let pool=equipment.map((_,i)=>i).filter(i=>canGrant(s,"equip",i));if(pool.length)grant(s,"equip",pool[Math.floor(rand(s)*pool.length)]);else s.gold=Math.min(999999,s.gold+6)}else if(k==="egg"){let pool=creatures.filter(c=>eggEligible(s,c,v-1)&&purchasePreview(s,c.id)?.space);combineIncoming(s,pool[Math.floor(rand(s)*pool.length)].id,spent)}else if(k==="evolve"){let u=s.team[evolutionTarget(s,k)];addInvestment(s,u,spent);u.id++;s.discovered.push(u.id);autoMerge(s)}else if(k==="sun"||k==="moon"){let u=s.team[evolutionTarget(s,k)];addInvestment(s,u,spent);u.id=apexOptions(u.id).find(x=>x.branch===k).id;s.discovered.push(u.id)}if(["egg","evolve","sun","moon"].includes(k))reconcileShop(s);return true}
-function migrate(s){if(s.phase==="encounter"){let changed=syncEconomy(s);return reconcileShop(s)||changed}if(s.phase!=="prep")return false;let changed=syncEconomy(s)||!s.blessings||s.inventory.length>0;s.blessings??={};for(let u of s.team)if(u&&u.spent===undefined){u.spent=investedGold(s,u);changed=true}changed=autoMerge(s)||changed;while(s.inventory.length){let it=s.inventory.shift();grant(s,it.kind,it.id,true)}return reconcileShop(s)||changed}
+function canGrant(s,kind,id){let d=(kind==="equip"?equipment:items)[id];if(!d)return false;let k=d[1];if(kind==="equip"||statKeys.includes(k))return auraCount(s,kind,id)<auraLimit(kind,id);if(["evolve","sun","moon"].includes(k))return evolutionTarget(s,k)>=0;if(k==="life")return s.lives<10;if(k==="income")return auraCount(s,"item",id)<3;if(k==="egg")return catalog.some(c=>eggEligible(s,c,d[2]-1)&&purchasePreview(s,c.id)?.space);return true}
+function grant(s,kind,id,fallback=false,spent=0){let d=(kind==="equip"?equipment:items)[id];if(!d)return false;if(!canGrant(s,kind,id)){if(fallback){s.gold=Math.min(999999,s.gold+6);return true}return false}let [_,k,v]=d;if(kind==="equip"||statKeys.includes(k)){s.blessings??={};let key=kind+":"+id;s.blessings[key]=auraCount(s,kind,id)+1;if(!stockEligible(s,kind,id))reconcileShop(s);return true}if(k==="gold")s.gold=Math.min(999999,s.gold+v);else if(k==="reroll")s.free=Math.min(999,s.free+v);else if(k==="life")s.lives=Math.min(10,s.lives+v);else if(k==="income"){s.blessings??={};s.blessings["item:"+id]=auraCount(s,"item",id)+1;if(!stockEligible(s,"item",id))reconcileShop(s)}else if(k==="gear"){let pool=equipment.map((_,i)=>i).filter(i=>canGrant(s,"equip",i));if(pool.length)grant(s,"equip",pool[Math.floor(rand(s)*pool.length)]);else s.gold=Math.min(999999,s.gold+6)}else if(k==="egg"){let pool=catalog.filter(c=>eggEligible(s,c,v-1)&&purchasePreview(s,c.id)?.space);combineIncoming(s,pool[Math.floor(rand(s)*pool.length)].id,spent)}else if(k==="evolve"){let u=s.team[evolutionTarget(s,k)];addInvestment(s,u,spent);u.id++;s.discovered.push(u.id);autoMerge(s)}else if(k==="sun"||k==="moon"){let u=s.team[evolutionTarget(s,k)];addInvestment(s,u,spent);u.id=apexOptions(u.id).find(x=>x.branch===k).id;s.discovered.push(u.id)}if(["egg","evolve","sun","moon"].includes(k))reconcileShop(s);return true}
+// Deleted IDs are accepted only at the import boundary.
+function migrateRemoved(s){
+  const gone=u=>u&&removedCreatureId(u.id);
+  const slots=s.shop.flatMap((o,i)=>o?.kind==="unit"&&removedCreatureId(o.id)?[i]:[]);
+  const owned=s.team.some(gone),pending=s.phase==="result"&&(owned||s.pending?.enemy?.team?.some(gone)||s.pending?.result?.log?.some(x=>removedCreatureId(x.id)));
+  const discoveries=s.discovered.filter(id=>!removedCreatureId(id));
+  if(!owned&&!pending&&!slots.length&&discoveries.length===s.discovered.length)return false;
+  s.discovered=discoveries;
+  for(const i of slots)s.shop[i]=null;
+  if(owned||pending||slots.length)syncEconomy(s);
+  for(let i=0;i<s.team.length;i++){let u=s.team[i];if(!gone(u))continue;
+    const stage=u.id<135?u.id-131:(u.id-681)%3+1;
+    const rank=u.id<135?0:Math.floor((Math.floor((u.id-681)/3)+1)/2);
+    const copies=(stage>=2?(s.trainer===7?2:3):1)*(stage>=3?2:1);
+    const cost=Number.isSafeInteger(u.spent)&&u.spent>=0?u.spent:s.mode==="Draft"?0:rarityPrices[rank]*copies;
+    s.gold=Math.min(999999,s.gold+Math.floor(cost*resaleRate));if(u.equip>=0)s.inventory.push({kind:"equip",id:u.equip});s.team[i]=null;
+  }
+  // Keep the already computed result; do not replay deleted creatures.
+  if(pending)settle(s);
+  if(["prep","encounter"].includes(s.phase))for(const i of slots)if(!s.shop[i])s.shop[i]=i===5&&s.mode!=="Draft"?rollItem(s):rollRecruit(s);
+  return true;
+}
+function migrate(s){let removed=migrateRemoved(s);if(s.phase==="encounter"){let changed=syncEconomy(s);return reconcileShop(s)||changed||removed}if(s.phase!=="prep")return removed;let changed=syncEconomy(s)||removed||!s.blessings||s.inventory.length>0;s.blessings??={};for(let u of s.team)if(u&&u.spent===undefined){u.spent=investedGold(s,u);changed=true}changed=autoMerge(s)||changed;while(s.inventory.length){let it=s.inventory.shift();grant(s,it.kind,it.id,true)}return reconcileShop(s)||changed}
 function canBuy(s,i){let o=s.shop[i];return s.phase==="prep"&&!!o&&s.gold>=o.price&&!(s.mode==="Draft"&&s.draft>=2)&&(o.kind==="unit"?!!purchasePreview(s,o.id)?.space:canGrant(s,o.kind,o.id))}
 function buy(s,i){if(!canBuy(s,i))return false;let o=s.shop[i];s.gold-=o.price;s.shop[i]=null;s.draft++;if(o.kind==="unit")combineIncoming(s,o.id,o.price);else grant(s,o.kind,o.id,false,o.price);migrate(s);return true}
 
@@ -255,7 +271,7 @@ function use(s,i,slot){let it=s.inventory[i],u=s.team[slot];if(!it||s.phase!=="p
 if(k==="sun"||k==="moon"){if(!awaken(s,slot,k))return false}
 else if(k==="life"){if(s.lives>=10)return false;s.lives=Math.min(10,s.lives+v)}
 else if(k==="income"){if(!grant(s,"item",it.id))return false}
-else if(k==="egg"){let n=s.team.indexOf(null);if(n<0)return false;let pool=creatures.filter(c=>eggEligible(s,c,v-1)&&recruitEligible(s,c.id));if(!pool.length)return false;let c=pool[Math.floor(rand(s)*pool.length)];s.team[n]=unit(s,c.id);s.discovered.push(c.id)}
+else if(k==="egg"){let n=s.team.indexOf(null);if(n<0)return false;let pool=catalog.filter(c=>eggEligible(s,c,v-1)&&recruitEligible(s,c.id));if(!pool.length)return false;let c=pool[Math.floor(rand(s)*pool.length)];s.team[n]=unit(s,c.id);s.discovered.push(c.id)}
 else if(k==="gear"){s.inventory.push({kind:"equip",id:Math.floor(rand(s)*equipment.length)})}
 else if(k.startsWith("team")){let targets=s.team.slice(0,6).filter(Boolean);if(!targets.length)return false;let stat=k.slice(4);for(let t of targets)t[stat]=Math.min(100000,t[stat]+v*(s.trainer===1?2:1))}
 else {if(k==="evolve"&&(!u||creatures[u.id].stage>=3))return false;if(k==="gold"&&s.gold>999999-v)return false;return useOld(s,i,slot)}
@@ -314,7 +330,7 @@ const bosses=[
 ["star","Oryxis, the Star Devourer",119,18,"Astral Gate","Starfall","Damages all enemies; briefly invulnerable at half health.",[117,108,114]]
 ].map(([id,name,creature,trainer,title,mechanic,description,adds],region)=>({id,name,creature,trainer,title,mechanic,description,adds,region}));
 function bossFor(day,region,mode){return mode==="Boss Rush"?bosses[(region+Math.max(0,day-1))%6]:day%5===0&&mode!=="Sandbox"?bosses[region]:null}
-function bossTeam(seed,day,region,mode){let b=bossFor(day,region,mode);if(!b)return null;let s=start(seed,b.trainer,b.region),early=mode==="Boss Rush"&&day<4,c=creatures[b.creature],id=early?creatures.find(x=>x.family===c.family&&x.stage===1).id:b.creature;let main=unit(s,id);main.hp=Math.min(900,Math.round((early?15:55)+day*5));main.attack=Math.min(180,Math.floor(day*.6));main.defense=Math.min(65,Math.floor(day/5));let team=[null,main,null,null,null,null];for(let i=0;i<Math.min(3,Math.floor(day/3));i++){let a=unit(s,b.adds[i]);a.hp=Math.min(250,day*2);a.attack=Math.min(80,Math.floor(day/2));team[[0,2,4][i]]=a}return{team,trainer:b.trainer,focus:b.mechanic,name:b.name+" · Boss AI",boss:b.id,region:b.region}}
+function bossTeam(seed,day,region,mode){let b=bossFor(day,region,mode);if(!b)return null;let s=start(seed,b.trainer,b.region),early=mode==="Boss Rush"&&day<4,c=creatures[b.creature],id=early?catalog.find(x=>x.family===c.family&&x.stage===1).id:b.creature;let main=unit(s,id);main.hp=Math.min(900,Math.round((early?15:55)+day*5));main.attack=Math.min(180,Math.floor(day*.6));main.defense=Math.min(65,Math.floor(day/5));let team=[null,main,null,null,null,null];for(let i=0;i<Math.min(3,Math.floor(day/3));i++){let a=unit(s,b.adds[i]);a.hp=Math.min(250,day*2);a.attack=Math.min(80,Math.floor(day/2));team[[0,2,4][i]]=a}return{team,trainer:b.trainer,focus:b.mechanic,name:b.name+" · Boss AI",boss:b.id,region:b.region}}
 // Shared numeric ability rules, consumed by combat and the creature inspector.
 // Core combat stats have one resolver and integer point values. Timing remains exact.
 const whole=n=>Math.round(Number.isFinite(n)?n:0);
@@ -471,6 +487,6 @@ s.phase="prep";migrate(s);return true}
 function chance(s,accept){if(s.phase!=="chance")return false;if(accept){s.second=true;s.lives=3;next(s)}else s.phase="defeat";return true}
 function canEndless(s){return !!s&&s.mode==="Classic"&&s.phase==="victory"&&s.wins>=10&&s.lives>0}
 function endless(s){if(!canEndless(s))return false;s.originMode="Classic";s.endlessBaseline={wins:s.wins,battles:s.history.length};s.mode="Endless";s.recorded=false;next(s);return true}
-function valid(s){return s&&s.v===1&&(s.packIds===undefined||validPackIds(s.packIds))&&typeof s.seed==="string"&&Number.isSafeInteger(s.counter)&&s.counter>=0&&Number.isSafeInteger(s.gold)&&s.gold>=0&&s.gold<=999999&&Number.isInteger(s.day)&&s.day>0&&Number.isInteger(s.trainer)&&!!trainers[s.trainer]&&Number.isInteger(s.region)&&!!regions[s.region]&&savedModes.includes(s.mode)&&Array.isArray(s.team)&&s.team.length===12&&s.team.every(u=>u===null||(Number.isInteger(u.id)&&!!creatures[u.id]&&["attack","defense","hp"].every(k=>Number.isFinite(u[k])&&u[k]>=0&&u[k]<=100000)&&(u.spent===undefined||Number.isSafeInteger(u.spent)&&u.spent>=0)&&Number.isInteger(u.equip)&&u.equip>=-1&&u.equip<equipment.length))&&Array.isArray(s.shop)&&s.shop.length===6&&s.shop.every(o=>!o||Number.isInteger(o.price)&&o.price>=0&&Number.isInteger(o.id)&&!!({unit:creatures,item:items,equip:equipment}[o.kind]?.[o.id]))&&Array.isArray(s.inventory)&&s.inventory.every(o=>!!({item:items,equip:equipment}[o.kind]?.[o.id]))&&(s.blessings===undefined||(s.blessings&&typeof s.blessings==="object"&&!Array.isArray(s.blessings)&&Object.entries(s.blessings).every(([key,v])=>/^(item|equip):\d+$/.test(key)&&Number.isSafeInteger(v)&&v>0&&v<=auraLimit(key.split(":")[0],Number(key.split(":")[1]))&&!!(key.startsWith("item:")?items:equipment)[Number(key.split(":")[1])])))&&Array.isArray(s.history)&&Array.isArray(s.discovered)&&["prep","result","chance","defeat","victory","encounter"].includes(s.phase)&&Number.isInteger(s.lives)&&s.lives>=0&&s.lives<=10&&Number.isInteger(s.wins)&&s.wins>=0&&(s.phase!=="result"||s.pending?.result?.log&&s.pending?.enemy?.team)}
-return{flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,passiveInfo,describePassive,trainerIds,selectableTrainer,regionDifficulties,regionDifficulty,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,activeFamilyIds,activeCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
+function valid(s,legacy=false){const known=id=>!!creatures[id]||legacy&&removedCreatureId(id);return s&&s.v===1&&(s.packIds===undefined||validPackIds(s.packIds))&&typeof s.seed==="string"&&Number.isSafeInteger(s.counter)&&s.counter>=0&&Number.isSafeInteger(s.gold)&&s.gold>=0&&s.gold<=999999&&Number.isInteger(s.day)&&s.day>0&&Number.isInteger(s.trainer)&&!!trainers[s.trainer]&&Number.isInteger(s.region)&&!!regions[s.region]&&savedModes.includes(s.mode)&&Array.isArray(s.team)&&s.team.length===12&&s.team.every(u=>u===null||(Number.isInteger(u.id)&&known(u.id)&&["attack","defense","hp"].every(k=>Number.isFinite(u[k])&&u[k]>=0&&u[k]<=100000)&&(u.spent===undefined||Number.isSafeInteger(u.spent)&&u.spent>=0)&&Number.isInteger(u.equip)&&u.equip>=-1&&u.equip<equipment.length))&&Array.isArray(s.shop)&&s.shop.length===6&&s.shop.every(o=>!o||Number.isInteger(o.price)&&o.price>=0&&Number.isInteger(o.id)&&(o.kind==="unit"?known(o.id):!!({item:items,equip:equipment}[o.kind]?.[o.id])))&&Array.isArray(s.inventory)&&s.inventory.every(o=>!!({item:items,equip:equipment}[o.kind]?.[o.id]))&&(s.blessings===undefined||(s.blessings&&typeof s.blessings==="object"&&!Array.isArray(s.blessings)&&Object.entries(s.blessings).every(([key,v])=>/^(item|equip):\d+$/.test(key)&&Number.isSafeInteger(v)&&v>0&&v<=auraLimit(key.split(":")[0],Number(key.split(":")[1]))&&!!(key.startsWith("item:")?items:equipment)[Number(key.split(":")[1])])))&&Array.isArray(s.history)&&Array.isArray(s.discovered)&&["prep","result","chance","defeat","victory","encounter"].includes(s.phase)&&Number.isInteger(s.lives)&&s.lives>=0&&s.lives<=10&&Number.isInteger(s.wins)&&s.wins>=0&&(s.phase!=="result"||s.pending?.result?.log&&s.pending?.enemy?.team)}
+return{flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,passiveInfo,describePassive,trainerIds,selectableTrainer,regionDifficulties,regionDifficulty,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
 })();
