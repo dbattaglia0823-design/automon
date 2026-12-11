@@ -1,0 +1,188 @@
+{
+  "version": "0.7.37",
+  "sourceGeneration": "ef02471f-9954-4a1a-9ac6-9a22052482c3",
+  "format": "192x192 transparent lossless WebP",
+  "method": "Original 4x5 sheet; component mapping and 3px fringe, centered 174px maximum extent; reviewed on dark background",
+  "assets": [
+    {
+      "id": 32,
+      "name": "Exposed Blade",
+      "folder": "equipment",
+      "path": "assets/equipment/032.webp",
+      "bytes": 26126,
+      "gitSha": "f54dc68f271c9321dafb0a62d35d3c08425c3b15",
+      "sha256": "1ad0845c0ebb249df3ec63d204f830b8b4d352bc9a17dfa3099633d98fe5a8e7"
+    },
+    {
+      "id": 33,
+      "name": "Spiked Mantle",
+      "folder": "equipment",
+      "path": "assets/equipment/033.webp",
+      "bytes": 43820,
+      "gitSha": "123c0e9878251e9beb9209974c2cb3568d1a7669",
+      "sha256": "8583323808e43d8b803523fb2df4097d25f491d25d8e53839891393e81d56e30"
+    },
+    {
+      "id": 34,
+      "name": "Frost Chain",
+      "folder": "equipment",
+      "path": "assets/equipment/034.webp",
+      "bytes": 35848,
+      "gitSha": "4dfd4da5a57f9b65408f07bee85ac67e9e5cbeb9",
+      "sha256": "7d22c10649b3bc98e666ebea1324de608e02d7d37009cac2497d7eaa4b6f00ca"
+    },
+    {
+      "id": 35,
+      "name": "Quiet Bell",
+      "folder": "equipment",
+      "path": "assets/equipment/035.webp",
+      "bytes": 35100,
+      "gitSha": "b5fcaa55075fac261ac4d49021e134df16478df5",
+      "sha256": "73bdba72829399d0bfe80bbea2df678d8669fb6ff97ea984c27dd5c511e5c33d"
+    },
+    {
+      "id": 36,
+      "name": "Mender's Seed",
+      "folder": "equipment",
+      "path": "assets/equipment/036.webp",
+      "bytes": 39186,
+      "gitSha": "9df8ce6b32e0674afd867f3bd40bea88883292a8",
+      "sha256": "0d0d4adf98da6402299660d80650d800ee8d1660b9f9433afc13b22cb077b46a"
+    },
+    {
+      "id": 37,
+      "name": "Gale Chime",
+      "folder": "equipment",
+      "path": "assets/equipment/037.webp",
+      "bytes": 37872,
+      "gitSha": "ed0b047a51b336944cfb52a5d8ad7305d50da789",
+      "sha256": "7431b73e93d1dbf45a9ecd5e3dd0ea4f961fadb487ae70b5b7404a8caa20b1ac"
+    },
+    {
+      "id": 38,
+      "name": "Time Snare",
+      "folder": "equipment",
+      "path": "assets/equipment/038.webp",
+      "bytes": 46032,
+      "gitSha": "ea7e72945f790585b5312ca247d8ded9a75c98eb",
+      "sha256": "05ff949f104e9656c28a7bb6ff024286ea0d43aa6b7d25942a0b345ec72aa7dd"
+    },
+    {
+      "id": 39,
+      "name": "Hex Pendant",
+      "folder": "equipment",
+      "path": "assets/equipment/039.webp",
+      "bytes": 32340,
+      "gitSha": "66fec64674b6b0c34a0b0f7066b4f3feb53d005c",
+      "sha256": "b0578f632ead02768ecf4a660cd4ccd6337e302bf072e1cdececfe89d5206e82"
+    },
+    {
+      "id": 40,
+      "name": "Cinder Crown",
+      "folder": "equipment",
+      "path": "assets/equipment/040.webp",
+      "bytes": 44160,
+      "gitSha": "2909362db8ed0f28b8a2de9c4ae9c6e3ce362260",
+      "sha256": "85c6d84862351b5724afd7627374d4f79103c44078f0f3776fc0269a264a10ee"
+    },
+    {
+      "id": 41,
+      "name": "Venom Crown",
+      "folder": "equipment",
+      "path": "assets/equipment/041.webp",
+      "bytes": 39532,
+      "gitSha": "8f721a2964e039af5c672ee9377326ebaa77d1cd",
+      "sha256": "2bb857ed2387418ce03a1b4159a0eee56686b6353f035643251b6a9f1582be70"
+    },
+    {
+      "id": 42,
+      "name": "Dusk Compass",
+      "folder": "equipment",
+      "path": "assets/equipment/042.webp",
+      "bytes": 42488,
+      "gitSha": "056148dd0453749bc8cd47fd195f3340905d15f6",
+      "sha256": "846e5e6a10821c5516ec78ec6203e1be0b1f177f196abfeb043b4793de28b99a"
+    },
+    {
+      "id": 43,
+      "name": "Merchant's Crest",
+      "folder": "equipment",
+      "path": "assets/equipment/043.webp",
+      "bytes": 52126,
+      "gitSha": "191ab925428fb998a92a9cf57ee46aa358c6d915",
+      "sha256": "fd05b2c00c506a9ddd7c255ab9cd5998382ab69d2897ce5d1f1df2e62c8132c5"
+    },
+    {
+      "id": 44,
+      "name": "Pearl Bastion",
+      "folder": "equipment",
+      "path": "assets/equipment/044.webp",
+      "bytes": 40806,
+      "gitSha": "1255e12effa79c3e65af5401efefce4e9ac52d4d",
+      "sha256": "9efd4dcd2374f4bd445c9e1fccbb6f10c8c5a989ab1f6af30955a572bd111851"
+    },
+    {
+      "id": 45,
+      "name": "Radiant Harp",
+      "folder": "equipment",
+      "path": "assets/equipment/045.webp",
+      "bytes": 42996,
+      "gitSha": "3fd7315dc2d9e0eaf55281671a85edd79af186bf",
+      "sha256": "cdf8093865e9364b54ccbc1a9bc24022d9d41abe2091ab6994aea95576857863"
+    },
+    {
+      "id": 46,
+      "name": "Astral Clock",
+      "folder": "equipment",
+      "path": "assets/equipment/046.webp",
+      "bytes": 52090,
+      "gitSha": "b9dff38132dc0a5dca13ddb28fc848ca52752cae",
+      "sha256": "b862f69767183a572e7e8b9c641c7a2efdddf3c14cb14d60face8109b1e2210c"
+    },
+    {
+      "id": 47,
+      "name": "Heart of Winter",
+      "folder": "equipment",
+      "path": "assets/equipment/047.webp",
+      "bytes": 44956,
+      "gitSha": "d39110b73021c1468e0b2ffc3507646b00e94ac8",
+      "sha256": "604ebd7330603fe7a4a28e2270c93163727844ac6c03d6a2acb4444685bba65c"
+    },
+    {
+      "id": 48,
+      "name": "Ember Legacy",
+      "folder": "equipment",
+      "path": "assets/equipment/048.webp",
+      "bytes": 44388,
+      "gitSha": "0d8692d2fd84d378c610a0224039a7ebbdec7188",
+      "sha256": "54c70f8a8fba5460a9a346b15cfd0dc7c34a2ad05264170893909ed62a922dd8"
+    },
+    {
+      "id": 49,
+      "name": "Sage Sigil",
+      "folder": "equipment",
+      "path": "assets/equipment/049.webp",
+      "bytes": 42856,
+      "gitSha": "a2231c7703efbf60823855c07a22c4ce9f9f4176",
+      "sha256": "ac26dc334419d0cc6a33f2c7e0f485a3dc94dc1e8d82c6b8425fced4923b5fae"
+    },
+    {
+      "id": 50,
+      "name": "Blood Covenant",
+      "folder": "equipment",
+      "path": "assets/equipment/050.webp",
+      "bytes": 49450,
+      "gitSha": "3b9f5b7c1bd3ae084f9ac857fc45cbc48c95a0dd",
+      "sha256": "91acc8c623253e9ec7f61f9fb50d7de0c2e9681904ef70a3895f85a29a73a6fb"
+    },
+    {
+      "id": 0,
+      "name": "Might draught",
+      "folder": "items",
+      "path": "assets/items/000.webp",
+      "bytes": 40214,
+      "gitSha": "d54f4f4f2b6b46f680d1d9a1a90ba23e05012978",
+      "sha256": "d384f6a8299ba6c79b7ca0d0c080787a1b2118aaf53e630530ece7c06a1459f9"
+    }
+  ]
+}

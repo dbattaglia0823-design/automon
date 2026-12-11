@@ -1,3 +1,7 @@
+# Mythbound: Arena v0.7.37 — Equipment artwork complete
+
+19 additional illustrated equipment sprites (IDs 32–50, Exposed Blade through Blood Covenant) and the first consumable (Might draught, ID 0). All 20 original icons are transparent lossless 192×192 WebP, visually reviewed against the dark interface and Git blob hashes matched to local exports. Equipment 51/51, consumables 1/30; remaining 29 items retain SVG fallback. Existing shared emblem renderer and offline build/cache/allowlist use the expanded registry. Added offline item archive decode regression. Development JS assertion harness: 99 groups passed; browser test syntax checked. Official CI and device validation separate. No game mechanics or saved data changed. [Manifest](equipment-artwork-0.7.37.json).
+
 # Mythbound: Arena v0.7.36 — Equipment artwork batch 2
 
 16 additional illustrated equipment sprites (IDs 16–31, Razor Quill through Sanguine Rune), 192×192 transparent lossless WebP; all Git blob hashes verified against the locally reviewed files. Shared emblem registry and offline cache expanded to 32/51 equipment, 0/30 consumables. Existing build and offline browser tests use the registry; no gameplay or save changes. Development JavaScript assertion harness: 99 groups passed; game/worker syntax checked. Official CI and physical device verification separate. [Manifest](equipment-artwork-0.7.36.json).
