@@ -1,0 +1,44 @@
+{
+  "version": "0.7.19",
+  "sources": [
+    "ad8eed76-7e6a-480f-9bda-a71d935dfda3"
+  ],
+  "sprites": [
+    {
+      "id": 429,
+      "name": "EchoMoth",
+      "gitBlob": "4b8fe5f2c73dafc38f74af200a649bd0d2a0410a",
+      "bytes": 15136
+    },
+    {
+      "id": 430,
+      "name": "EchoMoth Ascendant",
+      "gitBlob": "ee964402ea2b34718b071af68e1b658728dac41a",
+      "bytes": 15892
+    },
+    {
+      "id": 431,
+      "name": "EchoMoth Sovereign",
+      "gitBlob": "b83ad712fb8a43c4751d7481c67e60bf0dd3ee29",
+      "bytes": 18046
+    },
+    {
+      "id": 453,
+      "name": "ReverieSpirit",
+      "gitBlob": "a42bfb51c5f105bab823625ae35f0f8e26c75a53",
+      "bytes": 13556
+    },
+    {
+      "id": 454,
+      "name": "ReverieSpirit Ascendant",
+      "gitBlob": "91059e2fd475cff502c2e93791c9edc1681e123e",
+      "bytes": 16892
+    },
+    {
+      "id": 455,
+      "name": "ReverieSpirit Sovereign",
+      "gitBlob": "bc00b1d21c6b9e3c55911d6839938e62bf6d9272",
+      "bytes": 19104
+    }
+  ]
+}
