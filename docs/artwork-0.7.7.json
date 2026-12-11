@@ -1,0 +1,98 @@
+{
+  "version": "0.7.7",
+  "sources": [
+    "e75436e1-54d3-4b5a-a364-81232413412e"
+  ],
+  "sprites": [
+    {
+      "id": 135,
+      "name": "EmberRam",
+      "gitBlob": "8b308553da5c2283a5390a30c7214240bbaa818e",
+      "bytes": 16140
+    },
+    {
+      "id": 136,
+      "name": "EmberRam Ascendant",
+      "gitBlob": "aa93eb76cf05d46b1965162078b94ed47f68238e",
+      "bytes": 19312
+    },
+    {
+      "id": 137,
+      "name": "EmberRam Sovereign",
+      "gitBlob": "4fd26c862ffb1c020196c2beafc9d8ec33df2e6e",
+      "bytes": 20876
+    },
+    {
+      "id": 141,
+      "name": "CinderHound",
+      "gitBlob": "5c3b2ae22d5dd92be648ebc8b867f0e428f24f62",
+      "bytes": 17074
+    },
+    {
+      "id": 142,
+      "name": "CinderHound Ascendant",
+      "gitBlob": "7579c2e804673dd580168de2f9e6d9b50ced1ac5",
+      "bytes": 18340
+    },
+    {
+      "id": 143,
+      "name": "CinderHound Sovereign",
+      "gitBlob": "fed7a42663732016a5bc22be6b625d02ac816487",
+      "bytes": 22634
+    },
+    {
+      "id": 150,
+      "name": "PyreLion",
+      "gitBlob": "38acde4b1a06e96415dd6bf84413ece406f90744",
+      "bytes": 16890
+    },
+    {
+      "id": 151,
+      "name": "PyreLion Ascendant",
+      "gitBlob": "57876f07cf8cf1fb164d20374bcbfdb153db4362",
+      "bytes": 19940
+    },
+    {
+      "id": 152,
+      "name": "PyreLion Sovereign",
+      "gitBlob": "a26f9d633d0bef93c6064565cf2fdc9aac84bdb4",
+      "bytes": 21890
+    },
+    {
+      "id": 156,
+      "name": "InfernoDragon",
+      "gitBlob": "7f32bee1f09212e132462bf9a4f459f9fb5247e3",
+      "bytes": 16712
+    },
+    {
+      "id": 157,
+      "name": "InfernoDragon Ascendant",
+      "gitBlob": "7295cb07b40484401b1b601e92a0a1159b2b99f9",
+      "bytes": 18414
+    },
+    {
+      "id": 158,
+      "name": "InfernoDragon Sovereign",
+      "gitBlob": "2869219bc735daf33c92a18c34318473ae268d02",
+      "bytes": 24282
+    },
+    {
+      "id": 162,
+      "name": "SolarStag",
+      "gitBlob": "edceba65c6b7989b1165dffaa0b3ce14941a5443",
+      "bytes": 16472
+    },
+    {
+      "id": 163,
+      "name": "SolarStag Ascendant",
+      "gitBlob": "8460ef6afc17fdc10e2245a4cb14395e06ca9be1",
+      "bytes": 18120
+    },
+    {
+      "id": 164,
+      "name": "SolarStag Sovereign",
+      "gitBlob": "86606e64f38818b1ad5180ce488d6e65e727a1b3",
+      "bytes": 20450
+    }
+  ]
+}

@@ -1,4 +1,9 @@
-# Mythbound: Arena v0.7.6 — Awakening and Wayfarer illustrations
+# Mythbound: Arena v0.7.7 — Expanded Fire creature illustrations
+
+## v0.7.7 — Creature artwork batch
+15 reviewed original semi-cartoon illustrations for the full EmberRam, CinderHound, PyreLion, InfernoDragon and SolarStag evolution families. 150 of 417 active forms now illustrated (36.0%); 267 remain. Transparent 192×192 WebP assets, bottom-centered, existing renderer and stable IDs retained. The first mismatched concept sheet was rejected and replaced with an evolution-specific sheet; its neutral background was segmented and reviewed on dark backgrounds. All hashes verified against local exports; registry and offline precache updated atomically. 63 engine test groups passed in development harness; official browser and deployment validation pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.7.json).
+
+Sprite batches are integrated directly after quality and identity checks without an additional approval step, as requested by the owner.
 
 ## v0.7.6 — Creature artwork batch
 15 reviewed original semi-cartoon illustrations (IDs 120–134): all twelve awakening forms and all three Wayfarer stages. 135 of 417 active forms now illustrated (32.4%); 282 expanded roster forms remain. Transparent 192×192 WebP assets, bottom-centered, existing renderer and stable IDs retained. All hashes verified against local exports; registry and offline precache updated atomically. 63 engine test groups passed in development harness; official browser and deployment validation pending. No gameplay or save changes. See [artwork manifest](artwork-0.7.6.json).
