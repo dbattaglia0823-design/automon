@@ -1,0 +1,116 @@
+{
+  "version": "0.7.26",
+  "sources": [
+    "a6b3a3c6-2e9d-47f5-b856-34bb77309694"
+  ],
+  "sprites": [
+    {
+      "id": 567,
+      "name": "SpineSpider",
+      "gitBlob": "72e64d943b88b83d76273ef840c8f8fd9aac4b9f",
+      "bytes": 26564
+    },
+    {
+      "id": 568,
+      "name": "SpineSpider Ascendant",
+      "gitBlob": "211a6065befbdb7bfc853939f0ac47d9e9dec467",
+      "bytes": 29966
+    },
+    {
+      "id": 569,
+      "name": "SpineSpider Sovereign",
+      "gitBlob": "6cc3d382723963dd653ce9ad4fb97a20020990e1",
+      "bytes": 41870
+    },
+    {
+      "id": 573,
+      "name": "FumeMushroom",
+      "gitBlob": "c746742fed08ce8744c689fa204100168c57af0b",
+      "bytes": 37534
+    },
+    {
+      "id": 574,
+      "name": "FumeMushroom Ascendant",
+      "gitBlob": "48245f6a1eb9b554e7415621ec0a04d7f20e8840",
+      "bytes": 40322
+    },
+    {
+      "id": 575,
+      "name": "FumeMushroom Sovereign",
+      "gitBlob": "65e80fa0fa693aac03768cdfc55308e661a07241",
+      "bytes": 43786
+    },
+    {
+      "id": 579,
+      "name": "ToxinMoth",
+      "gitBlob": "12cf6f94d568bb70c0f64af486f4a88176bc9417",
+      "bytes": 33726
+    },
+    {
+      "id": 580,
+      "name": "ToxinMoth Ascendant",
+      "gitBlob": "839da3027875db3583ebef5689bd8de75c9a22d2",
+      "bytes": 36150
+    },
+    {
+      "id": 581,
+      "name": "ToxinMoth Sovereign",
+      "gitBlob": "9efa3c6c3d7ac31f8908d8fb8c2cf9e44bee137b",
+      "bytes": 45758
+    },
+    {
+      "id": 585,
+      "name": "BileFox",
+      "gitBlob": "3cec04d91de946f43ad610592ff69a1916896f12",
+      "bytes": 28536
+    },
+    {
+      "id": 586,
+      "name": "BileFox Ascendant",
+      "gitBlob": "5d2b3995dd5cd9f1cef8182d474740deba3b12e0",
+      "bytes": 34962
+    },
+    {
+      "id": 587,
+      "name": "BileFox Sovereign",
+      "gitBlob": "b4eed4332aaa7e0ab8fcd3d60afbc2be9682bc66",
+      "bytes": 46638
+    },
+    {
+      "id": 594,
+      "name": "BasiliskBat",
+      "gitBlob": "fabbf11c4db333f39e66091596e646a195795bf0",
+      "bytes": 22552
+    },
+    {
+      "id": 595,
+      "name": "BasiliskBat Ascendant",
+      "gitBlob": "c3ab060373800783e10778f4dced64550bd98f9f",
+      "bytes": 29690
+    },
+    {
+      "id": 596,
+      "name": "BasiliskBat Sovereign",
+      "gitBlob": "9ef79962d7f21d4ee8bc9526309a297b4d9a5c3f",
+      "bytes": 41082
+    },
+    {
+      "id": 600,
+      "name": "NightshadeSpirit",
+      "gitBlob": "dc4e6c659d25959c8e54081cb93b715d77c0df20",
+      "bytes": 33638
+    },
+    {
+      "id": 601,
+      "name": "NightshadeSpirit Ascendant",
+      "gitBlob": "5641848d7f5e1b0438876756390db2015647f236",
+      "bytes": 36684
+    },
+    {
+      "id": 602,
+      "name": "NightshadeSpirit Sovereign",
+      "gitBlob": "7ca26e79bdcb0709b6047fcf7ec2c34b8401b768",
+      "bytes": 41636
+    }
+  ]
+}
