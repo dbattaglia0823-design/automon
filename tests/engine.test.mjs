@@ -167,3 +167,29 @@ test("seeded two-pack assignment is distinct, reproducible and covers all 28 uno
  let old=E.start("legacy",0,0,"Classic",["wildfire"]);assert.ok(E.valid(old));assert.deepEqual(old.packIds,["wildfire"]);
  let s=E.startExpedition("continuation",0,0,"Classic");const ids=[...s.packIds];s.phase="victory";s.wins=10;assert.ok(E.endless(s));assert.deepEqual(s.packIds,ids);
 });
+
+test("compact ability preview covers every ability and displays its real baseline cast output",()=>{
+ const seen=new Set;
+ for(const c of E.creatures){let u={id:c.id,equip:-1},o={trainer:4},p=E.abilityPreview(o,u,c.attack),v=E.abilityValues(c,c.attack,4);
+  seen.add(p.ability);assert.equal(p.ability,c.ability);assert.ok(p.short.length>=3&&p.short.length<=4);assert.ok(!/NaN|undefined|Infinity/.test(p.value+" "+p.detail));assert.ok(p.detail.length>30);
+  if(["burn","spread","poison","shield","reflect","chain","crit","drain","grow","multicast","burst"].includes(c.ability))assert.equal(p.value,String(E.whole(v.amount)));
+  if(c.ability==="summon")assert.equal(p.value,String(v.hp));
+  if(c.ability==="revive")assert.equal(p.value,String(E.whole(v.fraction*100))+"%");
+  if(["freeze","silence"].includes(c.ability))assert.equal(p.value,E.formatDuration(v.duration));
+  if(["heal","regen"].includes(c.ability))assert.equal(p.value,String(E.whole(v.amount)));
+ }
+ assert.equal(seen.size,Object.keys(E.ability).length);
+ const poison=E.creatures.find(c=>c.ability==="poison"&&c.stage===1),u={id:poison.id,equip:-1};
+ assert.equal(E.abilityPreview({trainer:4},u,poison.attack).value,"6");
+ assert.equal(E.abilityPreview({trainer:13},u,poison.attack).value,"9");
+ assert.equal(E.abilityPreview({trainer:4},{...u,id:poison.id+1},poison.attack).value,"8");
+ const burst=E.creatures.find(c=>c.ability==="burst"&&c.stage===1),s=E.start("ability-chip",10);s.team[0]=E.unit(s,burst.id);s.team[0].attack=12;
+ let p=E.abilityPreview(s,s.team[0],undefined,0),power=E.creatureStats(s,s.team[0],0).attack;
+ assert.equal(p.value,String(E.whole(E.abilityValues(burst,power,10,E.effectValue(s,s.team[0],"abilityAmp")).amount)));
+ assert.ok(Number(E.abilityPreview(s,s.team[0],power+5).value)>Number(p.value));
+ const summon=E.creatures.find(c=>c.ability==="summon"&&c.stage===1),minion={id:summon.id,equip:-1,displayAbility:"burst",displayAttack:20};
+ assert.equal(E.abilityPreview(s,minion,20).ability,"burst");
+ assert.equal(E.abilityPreview(s,minion,20).value,String(E.whole(E.abilityValues({...summon,ability:"burst"},20,10,0).amount)));
+ const healer=E.creatures.find(c=>c.ability==="heal"&&c.stage===1),h={id:healer.id,equip:-1},owner={trainer:11};
+ assert.equal(E.abilityPreview(owner,h,20).value,String(E.whole(E.abilityValues(healer,20,11).amount*1.4)));
+});

@@ -342,6 +342,44 @@ case"revive":return {amount:q*(100+15*step)/100,fraction:(45+5*step)/100,synergy
 case"summon":return {hp:24+stage*10+(trainer===3?20:0),attack:8+stage*3+([3,15].includes(trainer)?7:0),armor:1+step,synergyHp:18};
 case"multicast":return {amount:q*(100+15*step)/100,targets:2};
 default:{let percent=240+20*step;return {amount:q*percent/100,percent}}}}
+// Compact ability readout: intrinsic cast output before target-specific and
+// conditional synergy modifiers. Uses current effective attack, not base attack.
+function abilityPreview(o,u,power,slot=-1){
+  let c=creatures[u.id];if(!c)return null;
+  const summoned=u.displayAbility==="burst";
+  if(summoned)c={...c,ability:"burst"};
+  o=o||{trainer:-1};const trainer=o.trainer??-1;
+  const atk=power??u.displayAttack??creatureStats(o,u,slot).attack;
+  const effect=k=>summoned?0:effectValue(o,u,k);
+  const v=abilityValues(c,atk,trainer,effect("abilityAmp")),n=x=>String(whole(x));
+  const heal=x=>n(x*(trainer===11?1.4:1)+effect("heal"));
+  const a=n(v.amount??0),duration=formatDuration(v.duration??0);
+  let short,value,detail,kind;
+  switch(c.ability){
+    case "burn":short="BRN";value=a;detail=a+" burn damage per second for "+duration;kind="dot";break;
+    case "spread":short="SPR";value=a;detail=a+" burn damage per second per target, up to "+v.targets+" enemies for "+duration;kind="dot";break;
+    case "poison":short="PSN";value=a;detail=a+" poison damage per second for "+duration;kind="poison";break;
+    case "curse":short="CRS";value=a+"%";detail=a+"% increased damage taken for "+duration;kind="control";break;
+    case "shield":short="SHD";value=a;detail="Up to "+a+" shield";kind="guard";break;
+    case "heal":short="HEAL";value=heal(v.amount);detail="Up to "+value+" HP restored per cast";kind="heal";break;
+    case "regen":short="REG";value=heal(v.amount);detail="Up to "+value+" HP restored per second for "+duration;kind="heal";break;
+    case "reflect":short="RFL";value=a;detail=a+" retaliatory damage per incoming direct hit for "+duration;kind="guard";break;
+    case "haste":short="HST";value=formatDuration(v.amount*.1);detail="Attack interval shortened by "+value+" for "+duration+"; ability advanced by "+formatDuration(v.advance);kind="control";break;
+    case "slow":short="SLW";value=formatDuration(v.amount*.1);detail="Attack interval increased by "+value+" for "+duration;kind="control";break;
+    case "freeze":short="FRZ";value=duration;detail="Disables attacks and casts for "+duration;kind="control";break;
+    case "silence":short="SIL";value=duration;detail="Disables casting for "+duration;kind="control";break;
+    case "cleanse":short="CLN";value=v.wardDuration?formatDuration(v.wardDuration):"";detail="Removes harmful statuses from every living ally"+(value?"; grants Ward for "+value:"");kind="heal";break;
+    case "revive":short="REV";value=n(v.fraction*100)+"%";detail="Revives with "+value+" max HP; otherwise heals up to "+heal(v.amount)+" HP";kind="heal";break;
+    case "summon":short="SUM";value=n(v.hp);detail="Summons one minion with "+v.hp+" HP, "+v.attack+" attack and "+v.armor+" armor";kind="summon";break;
+    case "chain":short="CHN";value=a;detail=a+" raw damage per target, up to "+v.targets+" enemies";kind="damage";break;
+    case "crit":short="CRT";value=a;detail=a+" raw critical damage";kind="damage";break;
+    case "drain":short="DRN";value=a;detail=a+" raw damage and up to "+heal(v.heal)+" self-healing";kind="damage";break;
+    case "grow":short="GRW";value=a;detail=a+" raw damage and +"+v.attack+" attack for this battle";kind="damage";break;
+    case "multicast":short="MUL";value=a;detail=a+" raw damage per bolt, "+v.targets+" bolts";kind="damage";break;
+    default:short="BST";value=a;detail=a+" raw damage";kind="damage";break;
+  }
+  return {ability:c.ability,short,value,kind,detail:detail+" (before target-specific and conditional synergy modifiers)."};
+}
 function describeAbility(id,u=null,owner=null){let c=creatures[id];if(!c)return "";if(u?.displayAbility==="burst")c={...c,ability:"burst"};let o=owner||{trainer:-1},unit=u||{id,equip:-1},trainer=o.trainer??-1,power=u?.displayAttack??creatureStats(o,unit,o.team?.indexOf(unit)??-1).attack;let v=abilityValues(c,power,trainer,effectValue(o,unit,"abilityAmp")),n=x=>String(whole(x)),amount=n(v.amount??0),duration=formatDuration(v.duration??0),heal=x=>n(x*(trainer===11?1.4:1)+effectValue(o,unit,"heal"));switch(c.ability){
 case"burn":return "Apply "+amount+" Burn to one enemy for "+duration+". Burn deals "+amount+" damage per second before modifiers and stacks with existing Burn.";
 case"spread":return "Apply "+amount+" Burn to each of up to "+v.targets+" enemies for "+duration+". Each takes "+amount+" damage per second before modifiers.";
@@ -421,5 +459,5 @@ function chance(s,accept){if(s.phase!=="chance")return false;if(accept){s.second
 function canEndless(s){return !!s&&s.mode==="Classic"&&s.phase==="victory"&&s.wins>=10&&s.lives>0}
 function endless(s){if(!canEndless(s))return false;s.originMode="Classic";s.endlessBaseline={wins:s.wins,battles:s.history.length};s.mode="Endless";s.recorded=false;next(s);return true}
 function valid(s){return s&&s.v===1&&(s.packIds===undefined||validPackIds(s.packIds))&&typeof s.seed==="string"&&Number.isSafeInteger(s.counter)&&s.counter>=0&&Number.isSafeInteger(s.gold)&&s.gold>=0&&s.gold<=999999&&Number.isInteger(s.day)&&s.day>0&&Number.isInteger(s.trainer)&&!!trainers[s.trainer]&&Number.isInteger(s.region)&&!!regions[s.region]&&savedModes.includes(s.mode)&&Array.isArray(s.team)&&s.team.length===12&&s.team.every(u=>u===null||(Number.isInteger(u.id)&&!!creatures[u.id]&&["attack","defense","hp"].every(k=>Number.isFinite(u[k])&&u[k]>=0&&u[k]<=100000)&&(u.spent===undefined||Number.isSafeInteger(u.spent)&&u.spent>=0)&&Number.isInteger(u.equip)&&u.equip>=-1&&u.equip<equipment.length))&&Array.isArray(s.shop)&&s.shop.length===6&&s.shop.every(o=>!o||Number.isInteger(o.price)&&o.price>=0&&Number.isInteger(o.id)&&!!({unit:creatures,item:items,equip:equipment}[o.kind]?.[o.id]))&&Array.isArray(s.inventory)&&s.inventory.every(o=>!!({item:items,equip:equipment}[o.kind]?.[o.id]))&&(s.blessings===undefined||(s.blessings&&typeof s.blessings==="object"&&!Array.isArray(s.blessings)&&Object.entries(s.blessings).every(([key,v])=>/^(item|equip):\d+$/.test(key)&&Number.isSafeInteger(v)&&v>0&&v<=auraLimit(key.split(":")[0],Number(key.split(":")[1]))&&!!(key.startsWith("item:")?items:equipment)[Number(key.split(":")[1])])))&&Array.isArray(s.history)&&Array.isArray(s.discovered)&&["prep","result","chance","defeat","victory","encounter"].includes(s.phase)&&Number.isInteger(s.lives)&&s.lives>=0&&s.lives<=10&&Number.isInteger(s.wins)&&s.wins>=0&&(s.phase!=="result"||s.pending?.result?.log&&s.pending?.enemy?.team)}
-return{creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,passiveInfo,describePassive,trainerIds,selectableTrainer,regionDifficulties,regionDifficulty,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,activeFamilyIds,activeCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
+return{creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,passiveInfo,describePassive,trainerIds,selectableTrainer,regionDifficulties,regionDifficulty,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,activeFamilyIds,activeCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
 })();
