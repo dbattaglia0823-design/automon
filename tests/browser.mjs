@@ -2,10 +2,11 @@ import {chromium,webkit} from "playwright";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {readFile,mkdir} from "node:fs/promises";
-import {illustratedIds} from "../art.mjs";
+import {illustratedIds,illustratedTrainerIds} from "../art.mjs";
 const origin="http://127.0.0.1:8766",url=origin+"/automon/";
 const files=new Set(["index.html","style.css","engine.mjs","art.mjs","game.mjs","playback.mjs","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","apple-touch-icon.png","sw.js"]);
 for(const id of illustratedIds)files.add("assets/creatures/"+String(id).padStart(3,"0")+".webp");
+for(const id of illustratedTrainerIds)files.add("assets/trainers/"+String(id).padStart(3,"0")+".webp");
 const mime={webp:"image/webp",html:"text/html; charset=utf-8",css:"text/css",mjs:"text/javascript",js:"text/javascript",webmanifest:"application/manifest+json",svg:"image/svg+xml",png:"image/png"};
 async function online(){let server=createServer(async(req,res)=>{let path=new URL(req.url,origin).pathname;if(path==="/automon/")path+="index.html";let f=path.slice("/automon/".length);if(!path.startsWith("/automon/")||!files.has(f)){res.writeHead(404).end();return}try{res.writeHead(200,{"Content-Type":mime[f.split(".").at(-1)],"Cache-Control":"no-store"});res.end(await readFile("dist/"+f))}catch{res.writeHead(500).end()}});await new Promise((ok,fail)=>{server.on("error",fail);server.listen(8766,"127.0.0.1",ok)});return server}
 async function disconnect(server){await new Promise(ok=>{server.close(ok);server.closeAllConnections()})}
