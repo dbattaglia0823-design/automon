@@ -211,3 +211,5 @@ test("flat health includes summons, and relic opening durations and Doom are obs
  assert.ok(result.log.some(x=>x.type==="doom expired"));
  assert.ok(result.log.some(x=>x.type==="doom"&&!x.statusUntil&&x.n>0));
 });
+
+test("old encounter saves reprice and convert before presenting choices, once",()=>{let s=E.start("old-encounter",4);s.phase="encounter";s.day=3;s.economyVersion=1;s.gold=8;s.team[0]=E.unit(s,0,3);assert.ok(E.migrate(s));assert.equal(s.gold,16);assert.equal(s.team[0].spent,6);assert.equal(s.economyVersion,2);assert.equal(s.phase,"encounter");assert.equal(E.migrate(s),false);assert.ok(E.valid(s))});

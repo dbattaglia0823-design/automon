@@ -1,4 +1,7 @@
-# Mythbound: Arena v0.7.4 — Battle and economy balance
+# Mythbound: Arena v0.7.5 — Battle and economy balance
+
+## v0.7.5 — Encounter migration follow-up
+Normalize legacy encounter saves before rendering the merchant and encounter choices. Preserve phase and existing purchases; 63 engine test groups passed in the development harness. Browser/device verification pending.
 
 ## v0.7.4 — More health, larger economy and meaningful relics
 Every catalog form gains exactly +40 base HP; summons gain +40 too, before trainer/region bonuses. Sudden death begins after 35s instead of 30s; 60s ceiling retained. Economy denomination doubles prices, income, starting cash, paid encounters, gold rewards, rerolls, AI budgets and relevant trainer/relic payouts. Legacy balances and known invested amounts convert once; locked offers reprice, existing IDs remain. Gold payout consumables are reward-only to avoid merchant profit loops. Refund is 50% of total actual investment, including all combined copies and paid evolution/egg costs; free units still refund zero. Targeted buffs to 19 relics, plus 11 opening-effect durations, and Ember Legacy's transfer; resolve expired Doom before actions can overwrite it. Audit includes all 51 effects by scope and runtime hook; stronger effects unchanged. 62 engine test groups passed in development harness; paired synthetic 120 battles: mean 12.99s → 17.46s. Official browser CI and real-device balance testing pending.
