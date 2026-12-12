@@ -487,3 +487,48 @@ test("retired Draft cannot start but archived runs retain purchases and settle n
  assert.ok(E.valid(pending));assert.equal(E.canEndless(pending),false);
  const fresh=E.startExpedition("classic-new",0,2);assert.equal(fresh.mode,"Classic");assert.equal(fresh.packIds.length,4);assert.equal(fresh.free,1);
 });
+
+function profileFixture(run=null){return {xp:0,records:[],collection:[],rating:1000,run}}
+test("Expedition gives exactly-once XP and collects acquisitions including consumed items",()=>{
+ const s=E.startExpedition("profile-xp",0,0,"Expedition");const p=profileFixture(s);
+ assert.equal(E.profileLevel(p),1);assert.equal(E.profileProgress(p).trainer.filter(t=>t.unlocked).length,5);
+ const offer=s.shop.findIndex(o=>o?.kind==="unit"&&E.canBuy(s,s.shop.indexOf(o)));assert.ok(E.buy(s,offer));
+ assert.ok(E.grant(s,"equip",0));assert.ok(E.grant(s,"item",4));
+ assert.ok(E.syncProfile(p,s));assert.deepEqual(p.relicCollection,[0]);assert.deepEqual(p.itemCollection,[4]);assert.equal(p.xp,0);
+ s.team[0].attack=10000;s.team[0].hp=10000;assert.ok(E.fight(s));assert.ok(E.syncProfile(p,s));assert.equal(p.xp,0);assert.ok(E.settle(s));
+ assert.ok(s.history[0].win);assert.ok(E.syncProfile(p,s));assert.equal(p.xp,25);assert.equal(s.xpCursor,1);
+ assert.ok(E.syncProfile(p,s));assert.equal(p.xp,25);
+ const restored=JSON.parse(JSON.stringify(p));assert.ok(E.valid(restored.run));assert.ok(E.validProfileProgress(restored));E.syncProfile(restored,restored.run);assert.equal(restored.xp,25);
+ assert.ok(E.recordExpedition(restored,restored.run,true));assert.equal(restored.xp,25);assert.equal(restored.records.length,1);assert.equal(E.recordExpedition(restored,restored.run,true),false);assert.equal(restored.records.length,1);
+ const losing=E.startExpedition("lose-xp");losing.team[0]=E.unit(losing,0);losing.phase="result";losing.pending={enemy:{focus:"fixture",team:[]},result:{win:false,hp:[0,1],duration:1,log:[]}};assert.ok(E.settle(losing));const lossProfile=profileFixture(losing);E.syncProfile(lossProfile,losing);assert.equal(lossProfile.xp,10);
+ const old=E.start("legacy-expedition");old.team[0]=E.unit(old,0);old.phase="victory";old.wins=10;old.history=Array.from({length:10},()=>({win:true}));const oldProfile=profileFixture(old);oldProfile.xp=300;assert.ok(E.recordExpedition(oldProfile,old));assert.equal(oldProfile.xp,550);assert.equal(E.recordExpedition(oldProfile,old),false);assert.equal(oldProfile.xp,550);
+});
+test("Sandbox and retired modes cannot unlock new-run challenges or profile rewards",()=>{
+ const sandbox=E.startExpedition("sandbox-profile",16,5,"Sandbox",true),p=profileFixture(sandbox),before=JSON.stringify(p);
+ sandbox.team[0]=E.unit(sandbox,0);sandbox.discovered.push(0);assert.ok(E.grant(sandbox,"equip",0));sandbox.history.push({win:true,boss:"root",synergies:["wildfire"]});
+ const prior=JSON.stringify(p);assert.equal(E.syncProfile(p,sandbox),false);assert.equal(E.recordExpedition(p,sandbox),false);assert.equal(JSON.stringify(p),prior);
+ assert.equal(E.trainerUnlocked(p,16),false);assert.equal(E.selectCosmetic(p,"title","challenge-guardian"),false);
+ for(const opts of [{challenge:"guardian"},{masteryEncounter:true}]){let rejected=false;try{E.startExpedition("illegal",0,0,"Sandbox",false,opts)}catch{rejected=true}assert.ok(rejected)}
+ const archived=E.start("old-gauntlet");archived.mode="Boss Rush";assert.ok(E.valid(archived));assert.equal(E.expeditionBossMode(archived),"Boss Rush");
+});
+test("Guardian Gauntlet is a real rotating challenge inside Expedition and records all six wins",()=>{
+ const s=E.startExpedition("guardian-challenge",0,2,"Expedition",false,{challenge:"guardian"}),p=profileFixture(s);
+ assert.equal(s.mode,"Classic");assert.equal(E.expeditionBossMode(s),"Boss Rush");
+ s.team[0]=E.unit(s,0);s.team[0].attack=30000;s.team[0].hp=30000;let ids=[];
+ for(let day=1;day<=10;day++){assert.equal(s.day,day);if(s.phase==="encounter"){const choice=[0,1,2].find(i=>E.canEncounter(s,i));assert.ok(E.encounter(s,choice))}
+ const result=E.fight(s);assert.ok(result.result.win);assert.equal(result.enemy.boss,E.bosses[(2+day-1)%6].id);ids.push(result.enemy.boss);assert.ok(E.settle(s));E.syncProfile(p,s)}
+ assert.equal(s.phase,"victory");assert.equal(new Set(ids).size,6);assert.equal(p.xp,250);assert.ok(E.recordExpedition(p,s));assert.equal(p.xp,250);assert.equal(p.records[0].guardians.length,6);assert.equal(E.profileProgress(p).regional[2].wins,0);assert.equal(E.profileProgress(p).challenges.find(x=>x[0]==="guardian")[2],6);assert.ok(E.selectCosmetic(p,"title","challenge-guardian"));
+ assert.ok(E.endless(s));assert.equal(s.mode,"Endless");assert.equal(E.expeditionBossMode(s),"Endless");assert.equal(s.xpCursor,10);
+ if(s.phase==="encounter")assert.ok(E.encounter(s,[0,1,2].find(i=>E.canEncounter(s,i))));assert.ok(E.fight(s));assert.ok(E.settle(s));E.syncProfile(p,s);assert.equal(p.xp,275);assert.ok(E.recordExpedition(p,s,true));assert.equal(p.records.length,2);assert.equal(p.records[1].wins,1);assert.equal(p.records[1].battles,1);assert.equal(p.xp,275);
+});
+test("regional, elemental, trainer and challenge rewards derive from verified records",()=>{
+ const p=profileFixture();assert.equal(E.trainerUnlocked(p,9),false);p.xp=200;assert.equal(E.trainerUnlocked(p,9),true);assert.equal(E.trainerUnlocked(p,16),false);
+ p.records.push({mode:"Classic",wins:10,trainer:"Timekeeper",region:"Emerald Wilds",tracked:true,battleElements:["Fire"],commonOnly:true,summon:true,revive:true,maxAttack:201,relicSetCount:3});
+ assert.ok(E.trainerUnlocked(p,16));assert.equal(E.profileProgress(p).regional[0].wins,1);assert.ok(E.selectCosmetic(p,"emblem","emblem-0"));assert.equal(E.selectCosmetic(p,"palette","palette-0"),false);
+ for(let i=0;i<19;i++)p.records.push({...p.records[0]});
+ const q=E.profileProgress(p);assert.equal(q.regional[0].wins,20);assert.equal(q.elemental.find(x=>x.element==="Fire").wins,20);for(const id of ["common","purist","carry","undying","relic"]){let x=q.challenges.find(x=>x[0]===id);assert.ok(x[2]>=x[3],id)}
+ for(const [kind,id] of [["palette","palette-0"],["arena","arena-0"],["title","title-0"],["title","element-fire"]])assert.ok(E.selectCosmetic(p,kind,id));
+ assert.ok(E.validProfileProgress(p));assert.equal(E.cosmeticFor(p,"title").id,"element-fire");
+ const fake={...p,records:[{mode:"Sandbox",wins:100,region:"Emerald Wilds",battleElements:["Fire"],commonOnly:true,tracked:true}]};assert.equal(E.profileProgress(fake).regional[0].wins,0);assert.equal(E.cosmeticFor(fake,"title").id,"default-title");
+ let found=false;for(let i=0;i<200&&!found;i++){let s=E.startExpedition("shrine"+i,0,0,"Expedition",false,{masteryEncounter:true});s.day=3;s.phase="encounter";if(E.encounterInfo(s)[0].startsWith("Mastery shrine")){found=true;const old=E.startExpedition("shrine"+i,0,0);old.day=3;old.phase="encounter";assert.ok(!E.encounterInfo(old)[0].startsWith("Mastery shrine"));assert.ok(E.encounter(s,2));assert.ok(E.valid(s))}}assert.ok(found);
+});

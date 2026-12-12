@@ -160,7 +160,7 @@ for(let m of E.modes.filter(x=>x!=="Sandbox"))add(displayMode(m)+" · ten victor
 for(let n of [1,5,10,20])add("Endless · "+n+" additional victories",Math.max(0,...runs.filter(x=>x.mode==="Endless").map(x=>x.wins)),n);
 for(let t of E.types)add(t+" · discovery",found.filter(c=>c.element===t).length,1);
 return result}
-function masterySummary(runs){return '<details class="mastery-summary"><summary>Elemental mastery & Endless records</summary>'+E.types.map(element=>{const id="element-"+element.toLowerCase(),entries=runs.filter(x=>x.packIds?.includes(id)),champ=entries.filter(x=>x.wins>=10&&x.mode!=="Endless").length;return '<p class="muted">'+esc(element)+' · '+champ+' championships / '+entries.length+' expeditions</p>'}).join("")+'<p>Best Endless wins: '+Math.max(0,...runs.filter(x=>x.mode==="Endless").map(x=>x.wins))+'</p></details>'}
+function masterySummary(runs){const progress=E.profileProgress(data);return '<details class="mastery-summary"><summary>Elemental mastery & Endless records</summary>'+progress.elemental.map(x=>'<p class="muted">'+esc(x.element)+' · '+x.wins+' championships with element fielded</p>').join("")+'<p>Best Endless wins: '+progress.bestEndless+'</p></details>'}
 
 let progressTab="overview";
 function progressionScreen(){

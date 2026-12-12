@@ -1,7 +1,7 @@
 import {E} from "../engine.mjs";
 // Deterministic full-expedition policies; synthetic behavior, not player telemetry.
-export function simulateRun(seed,trainer,region,policy="balanced",maxBattles=30){
-  const s=E.startExpedition(seed,trainer,region);let purchases=0,rerolls=0,firstUpgrade=null,champion=false,endlessWins=0;
+export function simulateRun(seed,trainer,region,policy="balanced",maxBattles=30,options={}){
+  const s=E.startExpedition(seed,trainer,region,"Classic",false,options);let purchases=0,rerolls=0,firstUpgrade=null,champion=false,endlessWins=0;
   const creaturesTraining=u=>E.creatures[u.id].ability==="train"&&E.growthInfo(E.creatures[u.id]).target!=="self";
   const organize=()=>{let owned=s.team.filter(Boolean).sort((a,b)=>E.strategicUnitValue(b)-E.strategicUnitValue(a));s.team=[...E.strategicFormation(owned.slice(0,6),trainer,2),...owned.slice(6),...Array(6).fill(null)].slice(0,12)};
   for(let guard=0;guard<maxBattles*4+20&&s.history.length<maxBattles;guard++){
