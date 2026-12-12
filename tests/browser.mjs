@@ -187,9 +187,16 @@ async function checkAccountReset(page){
 
 
 async function checkArchiveNavigation(page){
+ // The unified preparation board uses inline controls, not the retired bottom dock.
  await page.getByRole("button",{name:/Continue · Day/}).click();
- await page.locator("nav.bottom [data-act='codex']").click();
+ await page.locator(".unified-board").waitFor();
+ const day=await page.locator(".hud-day b").textContent();
+ const team=await page.locator(".team-panel [data-slot]").evaluateAll(els=>els.map(el=>[el.dataset.slot,el.dataset.creature??null]));
+ await page.locator("[data-act='settings']").click();
+ await page.getByRole("button",{name:"Return home",exact:true}).click();
+ await page.getByRole("button",{name:"Creature codex",exact:true}).click();
  assert.equal(await page.locator("nav.bottom").count(),0);
+ assert.equal(await page.locator("main.shell.no-nav").count(),1);
  for(const action of ["db:trainers","db:equipment","db:items","db:status","synergies","bosses"]){
   await page.locator("[data-act='"+action+"']").click();
   assert.equal(await page.locator("nav.bottom").count(),0,action+" no gameplay dock");
@@ -199,7 +206,11 @@ async function checkArchiveNavigation(page){
  }
  await page.getByRole("button",{name:"Home",exact:true}).click();
  await page.getByRole("button",{name:/Continue · Day/}).click();
- assert.equal(await page.locator("nav.bottom").count(),1);
+ await page.locator(".unified-board").waitFor();
+ assert.equal(await page.locator(".hud-day b").textContent(),day);
+ assert.deepEqual(await page.locator(".team-panel [data-slot]").evaluateAll(els=>els.map(el=>[el.dataset.slot,el.dataset.creature??null])),team);
+ assert.equal(await page.locator("#shop").count(),1);
+ assert.ok(await page.locator(".round-actions [data-act='fight']").isEnabled());
  await settingsFromRun(page);await page.getByRole("button",{name:"Home",exact:true}).click();
 }
 

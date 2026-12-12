@@ -724,3 +724,19 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
 
 /* Archive/reference screens use the full scrollable viewport without the gameplay dock. */
 html[data-screen=codex] .shell.no-nav,html[data-screen=synergies] .shell.no-nav,html[data-screen=bosses] .shell.no-nav{padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+
+/* Compact narrow preparation layouts even when several recruit advice rows appear. */
+@media(max-width:360px) and (max-height:740px){
+  .unified-board .offer .recruit-advice,.unified-board .offer .scope-preview{font-size:.56rem;line-height:1.05;padding:1px 2px;min-height:0;margin:0}
+  .unified-board .offer{gap:1px;padding:1px}
+  .unified-board .offer .slot{min-height:42px}
+  .unified-board .offer .slot>svg{height:16px}
+  .unified-board .offer .buy,.unified-board .offer .lock{min-height:27px}
+  .unified-board .team-panel .arena .slot{min-height:48px}
+  .unified-board .team-panel .arena .prep-sprite svg{max-height:24px}
+  .unified-board .team-panel .bench .prep-figure{min-height:41px;max-height:43px}
+  .unified-board .team-panel .bench .prep-sprite svg{max-height:17px}
+  .unified-board .team-meta button{min-height:27px}
+  .unified-board .shop-actions button,.unified-board .income-preview{min-height:28px}
+  .round-actions>.primary{min-height:36px}
+}
