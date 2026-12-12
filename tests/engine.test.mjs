@@ -415,3 +415,16 @@ test("ability power and invested attack strengthen real damage and status casts"
  const damage=E.creatures[9];assert.ok(E.abilityValues(damage,damage.attack,4,0,50).amount>E.abilityValues(damage,damage.attack,4).amount);
  for(const c of E.activeCreatures.filter(c=>c.stage===1)){const next=E.catalog.find(x=>x.family===c.family&&x.stage===2);assert.ok(next.attack-c.attack>=15);assert.ok(next.hp-c.hp>=85);assert.ok(next.defense-c.defense>=5)}
 });
+
+test("elemental training is capped per round and across the expedition, old saves remain valid",()=>{
+ const s=E.start("mentor-cap",4);s.team=Array(12).fill(null);const mentor=E.catalog.find(c=>c.family===41&&c.stage===3);
+ s.team[0]=E.unit(s,0);for(let i=1;i<6;i++)s.team[i]=E.unit(s,mentor.id);
+ assert.equal(E.growthPlan(s,true).reduce((n,x)=>n+x.amount,0),40);assert.ok(E.valid(s));
+ s.team[0].power=295;const awards=E.growthPlan(s,true);assert.equal(awards.reduce((n,x)=>n+x.amount,0),5);
+ s.phase="result";s.pending={enemy:{focus:"cap",team:[]},result:{win:true,hp:[1,0],duration:1,growth:awards,log:[]}};
+ assert.ok(E.settle(s));assert.equal(s.team[0].power,300);assert.equal(E.growthPlan(s,true).length,0);
+});
+test("higher difficulty AI buys scoped permanent investments deterministically",()=>{
+ let invested=0;for(let i=0;i<30;i++){let a=E.ai("ai-invest-"+i,12,5);let b=E.ai("ai-invest-"+i,12,5);assert.deepEqual(a,b);invested+=Object.values(a.blessings||{}).reduce((n,x)=>n+x,0);}
+ assert.ok(invested>0);
+});
