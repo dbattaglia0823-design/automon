@@ -532,3 +532,11 @@ test("regional, elemental, trainer and challenge rewards derive from verified re
  const fake={...p,records:[{mode:"Sandbox",wins:100,region:"Emerald Wilds",battleElements:["Fire"],commonOnly:true,tracked:true}]};assert.equal(E.profileProgress(fake).regional[0].wins,0);assert.equal(E.cosmeticFor(fake,"title").id,"default-title");
  let found=false;for(let i=0;i<200&&!found;i++){let s=E.startExpedition("shrine"+i,0,0,"Expedition",false,{masteryEncounter:true});s.day=3;s.phase="encounter";if(E.encounterInfo(s)[0].startsWith("Mastery shrine")){found=true;const old=E.startExpedition("shrine"+i,0,0);old.day=3;old.phase="encounter";assert.ok(!E.encounterInfo(old)[0].startsWith("Mastery shrine"));assert.ok(E.encounter(s,2));assert.ok(E.valid(s))}}assert.ok(found);
 });
+
+test("Gauntlet escort evolution and day pressure are optional and never leak to standard runs",()=>{
+ for(let region=0;region<6;region++){
+  const s=E.startExpedition("gauntlet-scaling",0,region,"Expedition",false,{challenge:"guardian"});s.day=9;s.team[0]=E.unit(s,0);
+  const q=E.fight(s).enemy;assert.equal(q.gauntletScale,124);assert.equal(q.endlessDifficulty,100);assert.equal(q.team.filter(Boolean).length,4);assert.ok(q.team.filter(Boolean).every(u=>E.creatures[u.id].stage>=3));
+  const standard=E.startExpedition("gauntlet-scaling",0,region);standard.day=9;standard.team[0]=E.unit(standard,0);const normal=E.fight(standard).enemy;assert.equal(normal.gauntletScale,undefined);assert.equal(normal.boss,undefined);
+ }
+});
