@@ -1,3 +1,7 @@
+# Mythbound: Arena v0.9.4 — Default Expedition selection
+
+New-run setup automatically selects Expedition (stable Classic mode ID) and enables Next immediately. Sandbox remains selectable, Guardian Gauntlet defaults off, and trainer/region selection remains explicit. Resetting setup restores Expedition regardless of previous selection. Source syntax and extracted setup default/readiness checks passed; browser regression now asserts preselection and advances without a mode click for ordinary Expedition scenarios. Official CI/deployment pending. No combat or save changes.
+
 # Mythbound: Arena v0.9.3 — Full-screen Archive
 
 The Archive creature catalog and its trainers, equipment, items, status, synergy and guardian reference screens now render without the gameplay footer, regardless of whether a run is saved. Removed reserved bottom docking space on Archive screens; retain top Home and Archive navigation. Gameplay Team/Shop/Pack/Battle navigation remains unchanged. No gameplay or save changes. Game/service worker/browser test syntax and four renderer call-site checks passed. Added browser regression for opening Archive from an active team, visiting all reference tabs, and returning to the normal gameplay dock via Home/Continue. Official browser checks pending.
