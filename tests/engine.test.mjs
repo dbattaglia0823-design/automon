@@ -460,3 +460,19 @@ test("phoenix boss rebirth happens exactly once and recorded final snapshots rem
  assert.deepEqual(r,E.battle(p,enemy,"rebirth"));
  for(let side=0;side<2;side++)assert.equal(Object.entries(r.final).filter(([k])=>k.startsWith(side+":")).reduce((n,[,v])=>n+v.stats.health,0),r.hp[side]);
 });
+
+test("regional enemy themes remain valid at every day and through Endless awakenings",()=>{
+ for(let region=0;region<E.regions.length;region++)for(let day of [1,5,10,20,40]){
+   const s=E.startExpedition("regions:"+day,0,region),q=E.ai("regional-ai:"+day,day,region);
+   const ids=E.regionalEnemyPacks(region);
+   assert.deepEqual(q.packIds,ids);assert.ok(q.team.some(Boolean));assert.ok(q.team.filter(Boolean).every(u=>E.packCreature({packIds:ids},u.id)));
+   assert.deepEqual(q,E.ai("regional-ai:"+day,day,region));
+   s.mode="Endless";s.endlessBaseline={wins:10,battles:0};s.history=Array(15).fill({win:true});const a=E.enhanceEndless(q,s);
+   assert.ok(a.team.filter(Boolean).every(u=>E.packCreature({packIds:ids},u.id)));
+   assert.deepEqual(E.scaleOpponent(q,region,250),E.scaleOpponent(q,0,250));
+ }
+});
+test("existing pending battles and player investment survive the regional theme update",()=>{
+ const s=E.startExpedition("legacy-region",0,5);s.team[0]=E.unit(s,0);s.team[0].attack=123;s.team[0].power=30;
+ const p=E.fight(s);p.enemy.difficulty=205;const before=JSON.stringify(s);const restored=JSON.parse(before);assert.ok(E.valid(restored));assert.equal(JSON.stringify(restored),before);assert.ok(E.settle(restored));assert.equal(restored.team[0].attack,123);assert.equal(restored.team[0].power,30);
+});
