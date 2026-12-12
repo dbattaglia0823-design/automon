@@ -701,3 +701,10 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
 
 /* Four compact elemental pack cards: two columns on phones, four on wide screens. */
 .pack-reveal .pack-tile{min-height:56px}.pack-reveal .pack-tile .pack-theme{display:none}@media(min-width:600px){.pack-reveal{grid-template-columns:repeat(4,minmax(0,1fr))}.pack-reveal .pack-tile{min-height:72px;padding:7px 22px 7px 9px}}@media(max-height:500px) and (orientation:landscape){.pack-reveal .pack-tile{min-height:46px;padding:4px 18px 4px 6px}.pack-reveal-note{margin:2px 0;font-size:.68rem}}
+
+/* Native WebP combat nodes remain mounted throughout playback. */
+.battle-sprite .native-battle-sprite{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:144px;object-fit:contain;pointer-events:none}.enemy-side .native-battle-sprite{transform:scaleX(-1)}.native-battle-sprite.shiny-sprite{filter:hue-rotate(55deg) saturate(1.15) brightness(1.08)}
+@keyframes arena-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.025)}}
+@keyframes arena-hit{0%{transform:translateX(0) scale(1)}45%{transform:translateX(7%) scale(1.075)}100%{transform:translateX(0) scale(1)}}
+@keyframes arena-hit-enemy{0%{transform:translateX(0) scale(1)}45%{transform:translateX(-7%) scale(1.075)}100%{transform:translateX(0) scale(1)}}
+.battleunit:not(.fallen):not(.striking) .battle-sprite{animation:arena-breathe 2.6s ease-in-out infinite}.battleunit.striking .battle-sprite{animation:arena-hit .32s ease-out}.enemy-side .battleunit.striking .battle-sprite{animation:arena-hit-enemy .32s ease-out}.battleunit.fallen .battle-sprite{animation:none;transition:opacity .25s ease}.motion-paused .battle-sprite{animation-play-state:paused}.recruit-advice{display:block;font-size:10px;color:#b9e8c4;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;min-height:0;padding:2px 3px}.mastery-summary{margin-top:12px}.mastery-summary p{margin:4px 0}.reduce .battle-sprite{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.battle-sprite{animation:none!important;transition:none!important}}
