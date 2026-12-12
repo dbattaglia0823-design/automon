@@ -263,7 +263,7 @@ test("all active creature forms have reviewed illustrations",()=>{const active=E
 
 test("single abilities and permanent training across the full roster",()=>{
  const families=E.activeCreatures.filter(c=>c.stage===1);
- assert.equal(families.filter(c=>E.growthInfo(c)).length,27);
+ assert.equal(families.filter(c=>E.growthInfo(c)).length,34);
  assert.equal(E.passiveInfo,undefined);assert.equal(E.signatureInfo,undefined);
  for(const c of E.catalog){
    const text=E.describeAbility(c.id);assert.ok(!/Signature|Family passive|undefined|NaN/.test(text),c.name);
@@ -327,7 +327,7 @@ test("all creature ability descriptions are short, quantified and consistent wit
    assert.equal(preview.detail,desc,c.name);
    assert.ok(desc.length<=120&&desc.length>=12,c.name+": "+desc);
    assert.ok(!/raw damage|before target|conditional synergy|ability attack power|undefined|NaN/.test(desc),c.name);
-   if(c.ability==="train"){let v=E.growthInfo(c);assert.ok(desc.includes("+"+v.amount+(v.stat==="power"?"%":"")+" permanent "));assert.ok(desc.startsWith(v.trigger==="victory"?"On victory":"After battle"))}
+   if(c.ability==="train"){let v=E.growthInfo(c);assert.ok(desc.includes("+"+v.amount+(["power","tempo"].includes(v.stat)?"%":"")+" permanent "));assert.ok(desc.startsWith(v.trigger==="victory"?"On victory":"After battle"))}
  }
  const reflect=E.activeCreatures.find(c=>c.ability==="reflect"&&c.castCount>1);
  assert.match(E.describeAbility(reflect.id),/^Give \d+ thorns to up to \d+ frontline allies/);
