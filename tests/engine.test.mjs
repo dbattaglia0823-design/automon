@@ -548,3 +548,27 @@ test("shop advances every odd day, preserves existing tiers and catches up witho
  const old=E.startExpedition("legacy-quick-tier",0,0);old.day=9;old.shopLevel=2;old.frozen=true;const offers=JSON.stringify(old.shop),gold=old.gold;assert.ok(E.syncEconomy(old));assert.equal(old.shopLevel,4);assert.equal(old.gold,gold);assert.equal(JSON.stringify(old.shop),offers);assert.equal(E.syncEconomy(old),false);assert.ok(E.valid(old));
  const unrestricted=E.start("early-high-rarity");unrestricted.day=7;E.refresh(unrestricted,true);const odds=E.shopOdds(unrestricted);assert.ok(odds.find(x=>x.rarity==="Legendary").percent>0);assert.equal(E.nextTierDay(unrestricted),9);
 });
+
+test("Coilwyrm advances the same amount for eligible allies after simultaneous casts, never postpones ready casts",()=>{
+ const coil=E.creatures[44],v=E.abilityValues(coil,coil.attack,4);
+ assert.equal(v.advance,1.25);assert.equal(v.radius,2);assert.match(E.describeAbility(coil.id),/up to 1\.25s/);
+ const unit=id=>makeUnit(id,-1,10000);
+ const p={trainer:4,team:[unit(0),unit(0),unit(44),unit(0),unit(0),unit(0)]},q={trainer:4,team:[unit(3)]};
+ const b=E.battle(p,q,"coilwyrm-stage3");
+ const first=b.log.find(x=>x.type==="cast"&&x.from==="0:2");assert.ok(first);
+ const advances=b.log.filter(x=>x.type==="cast advance"&&x.from==="0:2"&&x.t===first.t);
+ assert.deepEqual(advances.map(x=>x.to).sort(),["0:0","0:1","0:2","0:3","0:4","0:5"]);
+ for(const a of advances){assert.equal(a.requested,1.25);assert.equal(a.seconds,Math.min(1.25,a.readyBefore-a.t));assert.ok(a.readyAfter>=a.t&&a.readyAfter<a.readyBefore);assert.equal(a.readyAfter,a.readyBefore-a.seconds);}
+ for(const a of b.log.filter(x=>x.type==="cast advance")){assert.ok(a.seconds>0&&a.seconds<=a.requested+1e-9);assert.ok(a.readyAfter<=a.readyBefore);assert.ok(a.readyAfter>=a.t)}
+ // The rear slot is two columns away from a front Coilwyrm; opposite rear lane is out of range.
+ const front=E.battle({...p,team:[unit(44),unit(0),unit(0),unit(0),unit(0),unit(0)]},q,"coilwyrm-front");
+ const event=front.log.find(x=>x.type==="cast"&&x.from==="0:0");const targets=front.log.filter(x=>x.type==="cast advance"&&x.from==="0:0"&&x.t===event.t).map(x=>x.to).sort();
+ assert.deepEqual(targets,["0:0","0:1","0:2","0:3","0:4"]);
+ assert.deepEqual(b,E.battle(p,q,"coilwyrm-stage3"));
+});
+test("haste clips to remaining charge without pushing a ready ally back",()=>{
+ const p={trainer:4,team:[makeUnit(44,-1,10000),makeUnit(0,-1,10000)]},q={trainer:4,team:[makeUnit(3,-1,10000)]};
+ const b=E.battle(p,q,"coil-clamp");const clipped=b.log.find(x=>x.type==="cast advance"&&x.seconds<x.requested);
+ assert.ok(clipped);assert.equal(clipped.readyAfter,clipped.t);
+ for(const a of b.log.filter(x=>x.type==="cast advance"))assert.ok(a.readyBefore>a.t&&a.readyAfter<=a.readyBefore);
+});

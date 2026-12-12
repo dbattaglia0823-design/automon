@@ -1,3 +1,7 @@
+# Mythbound: Arena v0.9.5 — Haste timing correction
+
+Coilwyrm and all other Haste casters now apply charge advances after all units have taken their turn for that simulation tick. A ready/overdue cast is never pushed back, and same-tick recipients receive the advance on their new charge cycle rather than losing it to cast reset. Preserve existing Manhattan-radius targeting, caster inclusion and training exclusion; Stage 3 Coilwyrm advances eligible casts by up to 1.25s before power modifiers (remaining charge caps actual reduction). Added exact fractional-second cast advance events and positive combat feedback. Existing recorded pending results remain intact. 119 development JS regression groups passed; official browser/Node CI and deployment pending.
+
 # Mythbound: Arena v0.9.4 — Default Expedition selection
 
 New-run setup automatically selects Expedition (stable Classic mode ID) and enables Next immediately. Sandbox remains selectable, Guardian Gauntlet defaults off, and trainer/region selection remains explicit. Resetting setup restores Expedition regardless of previous selection. Source syntax and extracted setup default/readiness checks passed; browser regression now asserts preselection and advances without a mode click for ordinary Expedition scenarios. Official CI/deployment pending. No combat or save changes.
