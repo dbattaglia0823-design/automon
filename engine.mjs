@@ -258,7 +258,7 @@ function rng(seed){let a=2166136261;for(const c of String(seed))a=Math.imul(a^c.
 function rand(s){return rng(s.seed+":"+s.counter++)()}
 function unit(s,id,spent=0){if(!creatures[id])throw new RangeError("Unknown creature ID");return{id,uid:++s.uid,attack:0,defense:0,hp:0,equip:-1,shiny:rand(s)<.015,spent}}
 // Economy schedule is shared by the shop, income preview and AI.
-const tierDays=[1,4,7,10,14,18,23,30],rarityPrices=[6,8,12,16,20,26,32];
+const tierDays=[1,3,5,7,9,11,13,15],rarityPrices=[6,8,12,16,20,26,32];
 const rerollCost=6, victoryBonus=6, resaleRate=.5;
 const relicTierWeights=[[50,32],[50,32,19],[50,32,19,11],[50,32,19,11,6],[30,25,22,15,8],[22,24,24,18,12],[14,20,25,23,18],[8,14,23,25,30]];
 const tierWeights=[...relicTierWeights.slice(0,5),[21,23,23,18,12,3],[12,18,23,22,16,7,2],[6,10,16,20,28,14,6]];
