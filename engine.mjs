@@ -79,7 +79,7 @@ for(const [element,prefixList,shapeList,abilityList] of catalogThemes){
 // The active roster is explicitly curated, not inferred from ID order or rarity.
 // Keep the full historical ID table for saves, old battles, and unfinished legacy teams.
 // Flat health adjustment applied once to every catalog form, not per copy merged.
-const flatHealthBonus=290;
+const flatHealthBonus=140;
 const legacyFlatHealthBonus=40;
 // Preserve all deleted ID reservations before appending future content.
 creatures.length=Math.max(creatures.length,720);

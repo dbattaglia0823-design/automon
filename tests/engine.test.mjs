@@ -212,8 +212,8 @@ test("economy v2 preserves old purchasing power and exact combined investment on
  assert.equal(E.rerollCost,6);assert.equal(E.start("fresh",2).gold,24);assert.equal(E.start("fresh",0).economyVersion,2);
 });
 test("flat health includes summons, and relic opening durations and Doom are observable in battle",()=>{
- assert.equal(E.flatHealthBonus,290);
- let c=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),v=E.abilityValues(c,c.attack,4);assert.equal(v.hp,324);
+ assert.equal(E.flatHealthBonus,140);
+ let c=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),v=E.abilityValues(c,c.attack,4);assert.equal(v.hp,174);
  const tank=E.catalog.find(c=>c.role==="tank"&&c.stage===1),shadow=E.catalog.find(c=>c.element==="Shadow"&&c.stage===1);
  const p=E.start("relic-proof",4);p.team[0]=E.unit(p,tank.id);p.team[0].hp=5000;p.team[1]=E.unit(p,shadow.id);p.team[1].hp=5000;for(const id of [25,28,22])assert.ok(E.grant(p,"equip",id));
  const q={team:[makeUnit(3,-1,5000)],trainer:4},result=E.battle(p,q,"relic-proof");
@@ -302,20 +302,20 @@ test("large flat health is intrinsic at every stage and does not multiply stored
  const base={tank:128,damage:103,assassin:101,controller:103,healer:105,support:103,summoner:103};
  for(const c of E.catalog){
    const step=Math.min(2,c.stage-1),previous=Math.round((base[c.role]+39*step+(c.stage===4?55:0))*(1+c.baseRank*.025));
-   assert.equal(c.hp,previous+250,c.name);
+   assert.equal(c.hp,previous+100,c.name);
    const owner={trainer:4,team:[makeUnit(c.id,-1,17)]};
    assert.equal(E.creatureStats(owner,owner.team[0],0).maxHealth,c.hp+17);
  }
  const summoner=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),owner={trainer:4,team:[makeUnit(summoner.id,-1,2000)]};
  const result=E.battle(owner,{trainer:4,team:[makeUnit(3,-1,2000)]},"flat-hp-summon");
  const summon=result.log.find(x=>x.type==="summon");
- assert.ok(summon);assert.equal(summon.max,324);
+ assert.ok(summon);assert.equal(summon.max,174);
 });
 test("authoritative final snapshots match both health totals and summon identity",()=>{
  for(let i=0;i<80;i++){
    const p=E.ai("snapshot-p"+i,1+i%20,i%6),q=E.ai("snapshot-q"+i,1+i%20,i%6),r=E.battle(p,q,i);
    for(let side=0;side<2;side++)assert.equal(Object.entries(r.final).filter(([key])=>key.startsWith(side+":")).reduce((n,[,v])=>n+v.stats.health,0),r.hp[side]);
-   for(const [key,v] of Object.entries(r.final)){assert.ok(v.stats.health>=0);if(v.summon){assert.equal(v.summon.displayAbility,"burst");assert.ok(v.summon.maxHealth>=324)}}
+   for(const [key,v] of Object.entries(r.final)){assert.ok(v.stats.health>=0);if(v.summon){assert.equal(v.summon.displayAbility,"burst");assert.ok(v.summon.maxHealth>=174)}}
    assert.deepEqual(r.final,E.battle(p,q,i).final);
  }
 });
@@ -387,4 +387,12 @@ test("equipment and item artwork has stable IDs and shared emblem aliases",()=>{
  assert.deepEqual([...illustratedEquipmentIds],Array.from({length:E.equipment.length},(_,i)=>i));
  assert.deepEqual([...illustratedItemIds],Array.from({length:E.items.length},(_,i)=>i));
  for(const [kind,folder,defs,ids] of [["equip","equipment",E.equipment,illustratedEquipmentIds],["item","items",E.items,illustratedItemIds]])for(let i=0;i<defs.length;i++){const svg=emblem(i,kind);assert.equal(svg,emblem(i,folder));assert.match(svg,/<svg/);assert.equal(svg.includes('data-illustrated-'+folder+'="'+i+'"'),ids.includes(i));if(ids.includes(i))assert.ok(svg.includes('href="./assets/'+folder+'/'+String(i).padStart(3,"0")+'.webp"'))}
+});
+
+test("reduced flat health applies once to all forms, summons and boss base stats",()=>{
+ assert.equal(E.creatures[0].hp,201);assert.equal(E.creatures[1].hp,240);assert.equal(E.creatures[2].hp,279);
+ for(const c of E.catalog){assert.ok(c.hp>=201);if(c.ability==="summon")for(const trainer of [3,4])assert.equal(E.abilityValues(c,c.attack,trainer).hp,24+c.stage*10+140+(trainer===3?20:0));}
+ const s=E.start("health-upgrade",4);s.team[0]=E.unit(s,0);s.team[0].hp=150;assert.equal(E.openingStats(s,s.team[0],0).health,351);
+ const reloaded=JSON.parse(JSON.stringify(s));assert.ok(E.valid(reloaded));assert.equal(reloaded.team[0].hp,150);assert.equal(E.openingStats(reloaded,reloaded.team[0],0).health,351);
+ for(let region=0;region<6;region++){const b=E.bossTeam("hp-boss-"+region,5,region,"Classic");assert.ok(b);for(const u of b.team.filter(Boolean))assert.equal(E.openingStats({...b,trainer:4},u).health,E.creatures[u.id].hp+u.hp);}
 });
