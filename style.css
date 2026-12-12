@@ -390,9 +390,9 @@ dialog::backdrop{background:#05090cb8;backdrop-filter:blur(2px)}
 @media(min-width:900px) and (max-height:740px){.dense-setup .trainer-grid{gap:5px}.dense-setup .trainer-tile{min-height:91px;padding:4px;gap:2px}.dense-setup .trainer-art{height:37px;width:37px}.dense-setup .trainer-perk{font-size:.66rem;line-height:1.1}.dense-setup .setup-header{gap:5px}}
 
 /* v0.4.9 — open preparation figures, owned recruits, real cooldown charge. */
-.region-difficulty{display:block;color:#a9dfbc;font-size:.64rem;font-weight:750;line-height:1.1}
-.region-difficulty[data-difficulty="2"],.region-difficulty[data-difficulty="3"]{color:#e9c482}
-.region-difficulty[data-difficulty="4"],.region-difficulty[data-difficulty="5"]{color:#f4a59b}
+.region-theme{display:block;color:#a9dfbc;font-size:.64rem;font-weight:750;line-height:1.1}
+.region-theme[data-difficulty="2"],.region-theme[data-difficulty="3"]{color:#e9c482}
+.region-theme[data-difficulty="4"],.region-theme[data-difficulty="5"]{color:#f4a59b}
 .unified-board .team-panel .prep-figure{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;background:none;border:1px solid transparent;border-radius:5px;box-shadow:none;gap:1px;overflow:hidden}
 .unified-board .team-panel .prep-figure.empty{background:none;border:1px solid transparent;color:#839d92}
 .unified-board .team-panel .prep-figure:not(.empty):hover{border-color:var(--rare);background:#ebf5e509}
@@ -415,7 +415,7 @@ dialog::backdrop{background:#05090cb8;backdrop-filter:blur(2px)}
 .ability-charge>span{display:block;width:100%;background:linear-gradient(0deg,#597fb9,#b5edff);box-shadow:0 0 5px #85ddff}
 .enemy-side .ability-charge{left:auto;right:0}
 .ability-charge.cast-flash{border-color:#fff2ae;box-shadow:0 0 9px #ffe79e;background:#b3893f}
-@media(max-width:599px){.ability-charge{width:4px}.owned-preview{top:13px;right:2px;font-size:.52rem;padding:1px 2px}.region-difficulty{font-size:.56rem}.unified-board .team-panel .arena .prep-sprite svg{max-height:29px}.unified-board .team-panel .arena .prep-figure .name{display:none}.unified-board .team-panel .bench .prep-figure{min-height:44px;max-height:47px}.unified-board .team-panel .bench .prep-sprite svg{max-height:21px}.unified-board .team-panel .bench .prep-figure .battle-statline span{font-size:.49rem;padding:1px 1px}.dense-setup .region-copy{gap:2px;padding:4px}}
+@media(max-width:599px){.ability-charge{width:4px}.owned-preview{top:13px;right:2px;font-size:.52rem;padding:1px 2px}.region-theme{font-size:.56rem}.unified-board .team-panel .arena .prep-sprite svg{max-height:29px}.unified-board .team-panel .arena .prep-figure .name{display:none}.unified-board .team-panel .bench .prep-figure{min-height:44px;max-height:47px}.unified-board .team-panel .bench .prep-sprite svg{max-height:21px}.unified-board .team-panel .bench .prep-figure .battle-statline span{font-size:.49rem;padding:1px 1px}.dense-setup .region-copy{gap:2px;padding:4px}}
 @media(min-width:900px){.unified-board .team-panel .bench .prep-figure{min-height:70px;max-height:80px}.unified-board .team-panel .bench .prep-sprite svg{max-height:44px}.unified-board .team-panel .arena .prep-sprite svg{max-height:65px}.unified-board .team-panel .arena .prep-figure{min-height:100px}}
 
 /* v0.5.0: four distinct modes, larger descriptions instead of redundant pages. */
