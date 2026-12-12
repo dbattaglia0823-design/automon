@@ -471,7 +471,8 @@ default:{let percent=240+20*step;return {amount:q*percent/100,percent}}}}
 function abilityValues(c,power,trainer=-1,boost=0,permanentPower=0){
   const bonus=Math.min(maxPower,Math.max(0,permanentPower||0))/100;
   const v=coreValues(c,power,trainer,boost+bonus);
-  const invested=1+Math.min(3,Math.max(0,power-c.attack)*.025),stageFactor=[1,1.4,1.8,2.5][c.stage-1];
+  const baseAttack=Math.round(roleStats[c.role][0]*(1+c.baseRank*.03));
+  const invested=1+Math.min(3,Math.max(0,power-baseAttack)*.025),stageFactor=[1,1.4,1.8,2.5][c.stage-1];
   if(["burn","spread","poison","regen","reflect","shock","curse"].includes(c.ability))v.amount=whole(Math.min(c.ability==="curse"?90:1000,v.amount*invested*stageFactor));
   if(c.ability==="slow")v.amount=Math.min(12,whole(v.amount*(1+Math.min(.75,(invested-1)+bonus))));
   if(["freeze","silence"].includes(c.ability))v.duration=Math.round(v.duration*(1+Math.min(.5,(invested-1)*.2+bonus*.25))*100)/100;
