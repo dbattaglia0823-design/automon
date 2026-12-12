@@ -1,0 +1,125 @@
+{
+  "version": "0.7.39",
+  "sourceGeneration": "719f8504-b1df-4be8-b352-e6fad6ca0f46",
+  "format": "192x192 transparent lossless WebP",
+  "method": "Original isolated 13-icon sheet; connected alpha component extraction, centered 174px maximum extent, dark-background review",
+  "assets": [
+    {
+      "id": 17,
+      "name": "Merchant writ",
+      "folder": "items",
+      "path": "assets/items/017.webp",
+      "bytes": 43648,
+      "gitSha": "47e644926871e48c80c628e594bfa1db1cdf6a1c",
+      "sha256": "363381b50417e5831a2f71c148c526f775d54cc170ad82a6f61c5a55e3454267"
+    },
+    {
+      "id": 18,
+      "name": "Recruitment egg",
+      "folder": "items",
+      "path": "assets/items/018.webp",
+      "bytes": 43834,
+      "gitSha": "14f2d30d7dedd473393edeb7e4ca904b179eee21",
+      "sha256": "707f609d25e12db9bbb250ce8be2c464825e9e9804db294c037186749fed1e25"
+    },
+    {
+      "id": 19,
+      "name": "Rare egg",
+      "folder": "items",
+      "path": "assets/items/019.webp",
+      "bytes": 44104,
+      "gitSha": "7a89455959c6bf209ec3752326a431aedddbdfb3",
+      "sha256": "f55ce045d2acd71237e123a971b597067ff31de366e9c2dc2d3489b6519a35c2"
+    },
+    {
+      "id": 20,
+      "name": "Armor draught",
+      "folder": "items",
+      "path": "assets/items/020.webp",
+      "bytes": 42608,
+      "gitSha": "0ab20318eb7a1901451db0a208bf3b6a4c83eb73",
+      "sha256": "cea192d3a6fef19bfac2563eff629f2bdd289ed9211cc153d09f5725111c7021"
+    },
+    {
+      "id": 21,
+      "name": "Giant heart",
+      "folder": "items",
+      "path": "assets/items/021.webp",
+      "bytes": 46832,
+      "gitSha": "276563f5956446fffb9a10324b80778d5a6b5596",
+      "sha256": "400937866d61fec91473fdfaec13569405fb0be0345dd96a7fae21c8470d05c8"
+    },
+    {
+      "id": 22,
+      "name": "Dragon tonic",
+      "folder": "items",
+      "path": "assets/items/022.webp",
+      "bytes": 47270,
+      "gitSha": "7d65521f049024b80217d6b190adafad0fc39595",
+      "sha256": "ee31017cd82ccba27308fc98635974a65420233b68d3e6b6e5a9635776680c2c"
+    },
+    {
+      "id": 23,
+      "name": "Fortune seal",
+      "folder": "items",
+      "path": "assets/items/023.webp",
+      "bytes": 46786,
+      "gitSha": "81b8420fdf342f4cc4e14837835b1144f795cdf5",
+      "sha256": "af80acefd35e6fb36c622ed8f789b2a24f1fb4b7f3d3184ea4fc758156281bea"
+    },
+    {
+      "id": 24,
+      "name": "Smith's crate",
+      "folder": "items",
+      "path": "assets/items/024.webp",
+      "bytes": 52300,
+      "gitSha": "5d9db663ca0e503dd1af4217c39787d7ece9ddc1",
+      "sha256": "e274e6d978b2dc443c1b70d26591f52c6ffd66d99a1b1d010c1108cf24b29a7d"
+    },
+    {
+      "id": 25,
+      "name": "Purifying nectar",
+      "folder": "items",
+      "path": "assets/items/025.webp",
+      "bytes": 41278,
+      "gitSha": "60196ffc1d40e94c4c038b986f2dafb2bf804665",
+      "sha256": "8d237daa00bcf78ee205b1e671df263b31f1602a8589c56d61e6f4ecf7aa3194"
+    },
+    {
+      "id": 26,
+      "name": "Battle standard",
+      "folder": "items",
+      "path": "assets/items/026.webp",
+      "bytes": 43078,
+      "gitSha": "c5fc6bb207b6db167d06e1bbe638a9a72209c062",
+      "sha256": "e603488874f11bf7184ba5a6b915db3442f2a0401e73a63b823e541de7626b1d"
+    },
+    {
+      "id": 27,
+      "name": "Guard oath",
+      "folder": "items",
+      "path": "assets/items/027.webp",
+      "bytes": 51164,
+      "gitSha": "09143b2fa332196fb5f042b23242f6b6ae4e1bb1",
+      "sha256": "039cd22fec1691544c942b6bd43eaa587beb2cd0303e9206fa8fb6c6cec95a39"
+    },
+    {
+      "id": 28,
+      "name": "Prismatic egg",
+      "folder": "items",
+      "path": "assets/items/028.webp",
+      "bytes": 41866,
+      "gitSha": "e772c41c57bdb53da1c384a1cdb8b2efc181b293",
+      "sha256": "b72ef2c5ef803ed1a260566230b3b781a1ec4c6ea845de04aa94a64969c196c6"
+    },
+    {
+      "id": 29,
+      "name": "Treasury bond",
+      "folder": "items",
+      "path": "assets/items/029.webp",
+      "bytes": 56380,
+      "gitSha": "3a9bc9663ebd71647b2996dd991e2a20d70bb75b",
+      "sha256": "878fa27648e8f3c77261832bb9446ac226c00b9562785c7303f017db29a7c165"
+    }
+  ]
+}
