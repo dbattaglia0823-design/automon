@@ -119,7 +119,7 @@ async function checkPlaybackControls(page){
   const tap=action=>controls.locator("[data-act='"+action+"']").tap();
   await tap("pause");assert.equal(await controls.locator("[data-act='pause']").textContent(),"Resume");
   let frozen=await elapsed();await page.waitForTimeout(350);assert.equal(await elapsed(),frozen);
-  assert.equal(await page.locator(".battle-sprite").count(),12);
+  assert.equal(await page.locator(".battle-sprite").count(),12);assert.equal(await page.locator(".native-battle-sprite").count(),12);await page.evaluate(()=>{window.__originalBattleSprite=document.querySelector(".native-battle-sprite")});
   await landscapeBattleFits(page,"iPhone 16 Pro landscape",402);
   await landscapeBattleFits(page,"iPhone landscape reduced browser height",320);
   assert.equal(await elapsed(),frozen,"rotation must not restart playback");
@@ -129,7 +129,7 @@ async function checkPlaybackControls(page){
     let rate=await page.evaluate(async()=>{let clock=document.querySelector("#clock"),a=Number(clock.dataset.elapsed),start=performance.now();await new Promise(r=>setTimeout(r,550));return (Number(clock.dataset.elapsed)-a)/((performance.now()-start)/1000)});
     assert.ok(Math.abs(rate-speed)<.35*speed+.15,"expected "+speed+"x, measured "+rate);
   }
-  await tap("pause");frozen=await elapsed();await page.waitForTimeout(300);assert.equal(await elapsed(),frozen);
+  assert.ok(await page.evaluate(()=>window.__originalBattleSprite===document.querySelector(".native-battle-sprite")),"battle sprite identity survives playback and rotation");await tap("pause");frozen=await elapsed();await page.waitForTimeout(300);assert.equal(await elapsed(),frozen);
   await tap("pause");await page.waitForFunction(a=>Number(document.querySelector("#clock").dataset.elapsed)>a,frozen);
   await tap("pause");await landscapeBattleFits(page,"landscape before skip",402);await tap("skip");
   await page.getByRole("button",{name:"Next round"}).waitFor({timeout:5000});
@@ -141,7 +141,7 @@ async function checkPlaybackControls(page){
   assert.equal(await controls.locator("[data-act='skip']").count(),0);assert.equal(await page.locator("#progress,.battle-panel>.meter").count(),0);assert.deepEqual(await page.locator(".battle-side-heading span").allTextContents(),expected.hp.map(x=>x+" HP"));
   await page.waitForTimeout(300);assert.equal(await elapsed(),expected.duration);
   await page.getByRole("button",{name:"Next round"}).tap();
-  await page.locator("#shop").waitFor();assert.match(await page.locator(".hud-day b").textContent(),/^2$/);
+  await page.locator("#shop").waitFor();assert.match(await page.locator(".hud-day b").textContent(),/^2$/);await page.locator("[data-act=trainingpreview]").click();assert.equal(await page.getByRole("heading",{name:"Next battle training"}).count(),1);await page.getByRole("button",{name:"Close"}).click();
 }
 
 async function checkEndless(page){await page.evaluate(async()=>{const {E}=await import("./engine.mjs");const db=await new Promise((resolve,reject)=>{let req=indexedDB.open("mythbound-arena",1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});let data=await new Promise((resolve,reject)=>{let tx=db.transaction("state","readonly"),req=tx.objectStore("state").get("active");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});let s=E.start("endless-fixture",0,0,"Classic");s.team[0]=E.unit(s,0);for(let id=0;id<E.equipment.length;id++)E.grant(s,"equip",id);s.wins=9;s.day=10;s.phase="result";s.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1}};E.settle(s);data.run=s;await new Promise((resolve,reject)=>{let tx=db.transaction("state","readwrite");tx.objectStore("state").put(data,"active");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()});await page.goto(url+"?endless=1",{waitUntil:"domcontentloaded"});await page.getByRole("button",{name:/Continue · Day 10/}).click();await page.getByRole("button",{name:"Continue into Endless"}).click();await page.locator(".team-panel [data-slot='0'][data-creature='0']").waitFor();assert.equal(await page.locator(".hud-wins b").textContent(),"10");assert.match(await page.locator(".hud-wins .label").textContent(),/Endless wins/);await fits(page,"Endless continuation");await page.locator("[data-act='bonuses']").click();let details=page.locator(".bonuses-dialog .dialog-body");assert.equal(await details.locator(":scope > .lineitem").count(),51);assert.ok(await details.evaluate(el=>el.scrollHeight>el.clientHeight));let initial=await page.evaluate(()=>({y:scrollY,top:document.querySelector("#app").getBoundingClientRect().top}));await details.hover();await page.mouse.wheel(0,600);await page.waitForFunction(()=>document.querySelector(".bonuses-dialog .dialog-body").scrollTop>0);assert.deepEqual(await page.evaluate(()=>({y:scrollY,top:document.querySelector("#app").getBoundingClientRect().top})),initial);await page.getByRole("button",{name:"Close"}).click();assert.equal(await page.locator("html.bonuses-open").count(),0);await fits(page,"bonus overlay closed");}

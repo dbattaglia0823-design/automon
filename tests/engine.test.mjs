@@ -428,3 +428,35 @@ test("higher difficulty AI buys scoped permanent investments deterministically",
  let invested=0;for(let i=0;i<30;i++){let a=E.ai("ai-invest-"+i,12,5);let b=E.ai("ai-invest-"+i,12,5);assert.deepEqual(a,b);invested+=Object.values(a.blessings||{}).reduce((n,x)=>n+x,0);}
  assert.ok(invested>0);
 });
+
+test("every element has a specialized mentor with available compatible recruits",()=>{
+ const mentors=E.activeCreatures.filter(c=>c.stage===1&&E.growthInfo(c)?.target==="element");
+ assert.equal(mentors.length,15);assert.deepEqual([...new Set(mentors.map(c=>c.element))].sort(),[...E.types].sort());
+ for(const mentor of mentors){const target=E.activeCreatures.find(c=>c.stage===1&&E.elementTrainingTarget(mentor,c));assert.ok(target,mentor.name);
+ const wrong=E.activeCreatures.find(c=>c.stage===1&&c.element!==mentor.element&&c.ability!=="train"),s=E.start("mentor-all:"+mentor.id,4);
+ s.team[0]=E.unit(s,target.id);s.team[1]=E.unit(s,wrong.id);s.team[2]=E.unit(s,mentor.id);s.team[6]=E.unit(s,target.id);
+ const plan=E.growthPlan(s,true);assert.ok(plan.some(x=>x.source===2&&x.target===0));assert.ok(!plan.some(x=>x.source===2&&[1,6].includes(x.target)));
+ const advice=E.recruitmentAdvice(s,mentor.id);assert.ok(advice.targets.includes(target.name));assert.ok(!advice.targets.includes(wrong.name));
+ }
+});
+test("wind tempo is permanent, capped, reflected in cooldown and preserved by evolution",()=>{
+ const mentor=E.activeCreatures.find(c=>c.family===116&&c.stage===1),target=E.activeCreatures.find(c=>c.stage===1&&E.elementTrainingTarget(mentor,c));
+ let s=E.start("tempo",7);s.team[0]=E.unit(s,target.id);s.team[2]=E.unit(s,mentor.id);const before=E.creatureStats(s,s.team[0],0).cooldown;
+ const growth=E.growthPlan(s,false);assert.ok(growth.some(x=>x.stat==="tempo"&&x.target===0&&x.amount===3));
+ s.phase="result";s.pending={enemy:{team:[],focus:"tempo"},result:{win:false,hp:[0,1],duration:1,log:[],growth}};assert.ok(E.settle(s));assert.equal(s.team[0].tempo,3);
+ assert.ok(E.creatureStats(s,s.team[0],0).cooldown<before);s.phase="prep";s.team[6]=E.unit(s,target.id);s.team[6].tempo=28;assert.ok(E.merge(s,0));assert.equal(s.team[0].tempo,30);assert.ok(E.valid(JSON.parse(JSON.stringify(s))));s.team[0].tempo=31;assert.equal(E.valid(s),false);
+});
+test("build relics reward a carry, improve summons and protect rear allies",()=>{
+ const c=f=>E.activeCreatures.find(c=>c.family===f&&c.stage===1);
+ let s=E.start("comet-training",4);s.team[0]=E.unit(s,c(0).id);s.team[2]=E.unit(s,c(41).id);
+ const a=E.growthPlan(s,true).find(x=>x.stat==="power");assert.equal(a.amount,10);assert.ok(E.grant(s,"equip",14));assert.equal(E.growthPlan(s,true).find(x=>x.stat==="power").amount,13);
+ const summoner=c(26),p={trainer:4,team:[{...makeUnit(summoner.id,-1,1000,100)}]},q={trainer:4,team:[makeUnit(3,-1,10000)]},base=E.battle(p,q,"inherit").log.find(x=>x.type==="summon"),enhanced=E.battle({...p,blessings:{"equip:27":1}},q,"inherit").log.find(x=>x.type==="summon");assert.ok(base&&enhanced);assert.equal(enhanced.max-base.max,200);assert.equal(enhanced.stats.attack-base.stats.attack,20);
+ const attacker={trainer:4,team:[makeUnit(0,-1,1000,50)]},defender={trainer:4,team:[makeUnit(3,-1,1000),null,null,null,makeUnit(12,-1,1000)],blessings:{"equip:44":1}};
+ const guard=E.battle(attacker,defender,"guard").log.find(x=>x.type==="guard bond");assert.ok(guard&&guard.from==="1:0"&&guard.to==="1:4");
+});
+test("phoenix boss rebirth happens exactly once and recorded final snapshots remain authoritative",()=>{
+ const enemy=E.bossTeam("rebirth",5,1,"Classic"),p={trainer:4,team:[makeUnit(3,-1,5000,2000)]};
+ const r=E.battle(p,enemy,"rebirth");assert.equal(r.log.filter(x=>x.type==="boss: Phoenix rebirth").length,1);assert.ok(r.log.some(x=>x.type==="revive"&&x.to==="1:1"));
+ assert.deepEqual(r,E.battle(p,enemy,"rebirth"));
+ for(let side=0;side<2;side++)assert.equal(Object.entries(r.final).filter(([k])=>k.startsWith(side+":")).reduce((n,[,v])=>n+v.stats.health,0),r.hp[side]);
+});
