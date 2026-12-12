@@ -719,3 +719,5 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
 
 /* Keep the challenge checkbox from inheriting full-width text-input rules. */
 .guardian-option{min-width:0;max-width:100%;white-space:normal}.guardian-option input[type=checkbox]{width:18px;height:18px;min-width:18px;max-width:18px;padding:0;margin:0;flex:0 0 18px}
+
+.save-grid .reset-account{grid-column:1/-1;color:#ffb3a8;border-color:#99554e;background:#33212a;min-height:36px}
