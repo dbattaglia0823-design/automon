@@ -721,3 +721,6 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
 .guardian-option{min-width:0;max-width:100%;white-space:normal}.guardian-option input[type=checkbox]{width:18px;height:18px;min-width:18px;max-width:18px;padding:0;margin:0;flex:0 0 18px}
 
 .save-grid .reset-account{grid-column:1/-1;color:#ffb3a8;border-color:#99554e;background:#33212a;min-height:36px}
+
+/* Archive/reference screens use the full scrollable viewport without the gameplay dock. */
+html[data-screen=codex] .shell.no-nav,html[data-screen=synergies] .shell.no-nav,html[data-screen=bosses] .shell.no-nav{padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
