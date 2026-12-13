@@ -807,3 +807,7 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 
 /* Trainer experience uses the existing progression card and meter. */
 .profile-trainer .trainer-xp-meter{margin-top:6px;min-height:6px}.profile-trainer .trainer-xp-meter+small{display:block;margin-top:3px}.trainer-info{white-space:nowrap}
+
+/* Distinguish basic attack timing from skill timing without adding a card row. */
+.ability-stat .skill-time{font-size:.82em;opacity:.82;font-weight:650}.battle-statline .ability-stat{min-width:0;overflow:hidden;text-overflow:ellipsis}.inspect-stats>div[data-stat="attack time"] b{color:#efbda2}.ability-heading .muted{color:#c8c4f6;font-size:.85em}
+@media(max-width:360px){.battle-statline .ability-stat{font-size:.47rem;letter-spacing:-.025em}.battle-statline .skill-time{font-size:.8em}}
