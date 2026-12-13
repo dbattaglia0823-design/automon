@@ -1,3 +1,18 @@
+# Mythbound: Arena v0.9.7 — Unified rarity and evolution balance
+
+All 396 active and 678 historical forms now use displayed-rarity combat bands (base recruitment rank still controls catalog ordering, prices and shop eligibility). Every adjacent rarity has strictly separated intrinsic ATK, DEF, HP and cooldown ranges across roles and evolution stages. Role offsets preserve tank durability and offensive roles within each band. Every evolution increases intrinsic stats and improves cooldown, including capped Celestial stages. Training, status magnitude, duration, direct damage coefficients, healing, shielding, summon stats, revival and cast advance now use common per-ability rarity curves. Comparable ability numeric fields never decline at higher rarity, including target counts, when tested with equal added ATK and permanent power. Discrete target/cap plateaus are intentional; distinct targeting/trigger rules remain. High-rarity area specialists keep their extra targets without the previous per-target potency penalty. Only invested ATK (above intrinsic ATK) amplifies status output a second time. Existing investments remain additive, and stored battle results remain authoritative. No ID, artwork, price or shop schedule changes. All regions use identical rules.
+
+Active ranges (ATK / DEF / HP / cooldown seconds):
+- Common | 12–16 | 4–9 | 201–228 | 5–5
+- Uncommon | 23–29 | 13–19 | 261–297 | 4.55–4.65
+- Rare | 34–42 | 22–29 | 321–366 | 4.1–4.3
+- Epic | 45–53 | 31–38 | 381–426 | 3.75–3.95
+- Legendary | 56–64 | 40–47 | 441–486 | 3.4–3.6
+- Mythical | 67–75 | 49–56 | 503–546 | 3.05–3.25
+- Celestial | 78–88 | 58–66 | 563–615 | 2.6–2.9
+
+Development assertion harness 122/122 passed, including cross-rarity comparisons over all historical forms and all comparable ability fields at 0/20/100 added ATK and 0/50/300 permanent ability power. Initial candidate simulation: 120 expeditions, 114 championships, 2338 battles, zero time-limit battles. This was before the final AI valuation and minor ability curve refinements; final candidate simulation and official CI/browser/deployment remain separate. v0.9.6 official CI and Pages succeeded. Different ability types cannot be directly compared by raw number; contextual effects, targets, synergies and trained units can outperform higher-rarity untrained units. Further playtesting required for economic value and balance.
+
 # Mythbound: Arena v0.9.6 — Browser regression repair
 
 Official v0.9.5 validation passed 119/119 Node tests and built 509 local assets; Pages deployment succeeded. Browser smoke failed because the archive regression tried to click the retired `nav.bottom` on the unified preparation board. Use the existing pause/Home/Creature codex route with a saved expedition, retain assertions across all reference tabs, verify unchanged day and team on return, and verify shop and battle controls. Also compact the advice rows, formation and offer spacing on narrow short phone viewports to address the v0.9.2 320×667 creature-badges overflow (698px document height). Existing fit limits and functional assertions remain unchanged. Source syntax checks passed; browser confirmation of this repair is pending. No combat or save changes.

@@ -450,7 +450,7 @@ test("wind tempo is permanent, capped, reflected in cooldown and preserved by ev
 });
 test("build relics reward a carry, improve summons and protect rear allies",()=>{
  const c=f=>E.activeCreatures.find(c=>c.family===f&&c.stage===1);
- let s=E.start("comet-training",4);s.team[0]=E.unit(s,c(0).id);s.team[2]=E.unit(s,c(41).id);
+ let s=E.start("comet-training",4);s.team[0]=E.unit(s,c(0).id);s.team[2]=E.unit(s,c(41).id);s.team[0].attack=20;
  const a=E.growthPlan(s,true).find(x=>x.stat==="power");assert.equal(a.amount,12);assert.ok(E.grant(s,"equip",14));assert.equal(E.growthPlan(s,true).find(x=>x.stat==="power").amount,15);
  const summoner=c(26),p={trainer:4,team:[{...makeUnit(summoner.id,-1,1000,100)}]},q={trainer:4,team:[makeUnit(3,-1,10000)]},base=E.battle(p,q,"inherit").log.find(x=>x.type==="summon"),enhanced=E.battle({...p,blessings:{"equip:27":1}},q,"inherit").log.find(x=>x.type==="summon");assert.ok(base&&enhanced);assert.equal(enhanced.max-base.max,200);assert.equal(enhanced.stats.attack-base.stats.attack,20);
  const attacker={trainer:4,team:[makeUnit(0,-1,1000,50)]},defender={trainer:4,team:[makeUnit(3,-1,1000),null,null,null,makeUnit(12,-1,1000)],blessings:{"equip:44":1}};
