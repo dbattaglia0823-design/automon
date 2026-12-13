@@ -800,3 +800,7 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 
 /* Keep the six concise tutorial cards within the smallest supported portrait viewport. */
 @media(max-width:360px) and (max-height:740px){.lesson-grid{gap:3px}.lesson{padding:3px 5px}.lesson h3{margin:0 0 2px}.lesson p{font-size:.72rem;line-height:1.2;margin:0}}
+
+/* Keep the persistent item shop in the merchant header, not a separate row. */
+.merchant-title{display:flex;flex-wrap:nowrap;gap:4px;align-items:center}.merchant-title h2{flex:1;min-width:0;white-space:nowrap}.merchant-title .special-shop-link{width:auto;min-height:24px;padding:3px 6px;white-space:nowrap;font-size:.69rem}
+@media(max-width:360px){.unified-board .merchant-title h2{font-size:.78rem}.merchant-title .section-glyph{display:none}.merchant-title .special-shop-link{min-height:23px;padding:2px 4px;font-size:.62rem}.merchant-title .shop-tier{font-size:.56rem}}

@@ -86,7 +86,9 @@ creatures.length=Math.max(creatures.length,720);
 const catalog=Object.freeze(creatures.filter(Boolean));
 
 // Recruitment rarity remains the stable shop/family sort key. Displayed rarity governs combat strength.
-const baseRanks=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,rarity.indexOf(c.rarity)]));
+const legacyRecruitRanks=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,rarity.indexOf(c.rarity)]));
+const baseRanks=new Map([...legacyRecruitRanks].map(([family,rank])=>[family,Math.min(4,rank)]));
+for(const c of catalog)c.rarity=rarity[c.stage===4?6:baseRanks.get(c.family)+c.stage-1];
 
 // Explicit round-end training replaces a monster's combat cast, not adds
 // a hidden passive. Fixed bonuses never scale with accumulated attack.
@@ -110,7 +112,7 @@ function growthInfo(c){
   if(c?.ability!=="train"||!growthSpecs[c.family])return null;
   const [originalStat,target,trigger]=growthSpecs[c.family],stat=originalStat==="power"?"attack":originalStat==="tempo"?"defense":originalStat;
   const rank=rarity.indexOf(c.rarity),step=c.stage-1;
-  const amount=({attack:4+4*rank+step,defense:3+2*rank+Math.min(step,1),hp:16+10*rank+2*step,power:8+4*rank+step,tempo:1+rank+Math.floor(step/2)})[stat];
+  const amount=({attack:4+5*rank+step,defense:3+3*rank+Math.min(step,1),hp:16+14*rank+2*step,power:8+5*rank+step,tempo:1+rank+Math.floor(step/2)})[stat];
   return {stat,target,trigger,amount};
 }
 function growthDescription(c){
@@ -155,10 +157,10 @@ function rarityRank(c){return Math.max(0,rarity.indexOf(c.rarity))}
 for(const c of catalog){
   const rank=rarityRank(c),[atk,def,hp]=roleStats[c.role],step=c.stage-1;
   c.baseRank=baseRanks.get(c.family);
-  c.attack=atk+11*rank+2*step;
-  c.defense=def+9*rank+step;
-  c.hp=hp+flatHealthBonus-legacyFlatHealthBonus+60*rank+9*step;
-  c.cd=Math.round((5-.35*rank-.1*step)*1000)/1000;
+  c.attack=atk+15*rank+3*step;
+  c.defense=def+12*rank+2*step;
+  c.hp=hp+flatHealthBonus-legacyFlatHealthBonus+85*rank+15*step;
+  c.cd=Math.round((5-.45*rank-.13*step)*1000)/1000;
 }
 const removedCreatureId=id=>Number.isInteger(id)&&(id>=132&&id<=134||id>=681&&id<=719);
 const activeFamilyIds=Object.freeze([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,41,43,46,48,50,52,53,55,57,59,62,64,66,68,70,72,74,76,78,80,82,83,86,88,89,92,95,97,99,101,103,104,106,108,111,113,115,116,118,121,123,125,127,129,130,133,135,136,139,141,143,145,147,148,150,153,156,158,159,162,164,165,167,170,172,174,176,177,180,182,185,187,189,191,194,196,198,200,202,203,207,208,211,213,215,216,220,222]);
@@ -296,20 +298,20 @@ function unit(s,id,spent=0){if(!creatures[id])throw new RangeError("Unknown crea
 const tierDays=[1,3,5,7,9,11,13,15],rarityPrices=[6,8,12,16,20,26,32];
 const rerollCost=6, victoryBonus=6, resaleRate=.5;
 const relicTierWeights=[[50,32],[50,32,19],[50,32,19,11],[50,32,19,11,6],[30,25,22,15,8],[22,24,24,18,12],[14,20,25,23,18],[8,14,23,25,30]];
-const tierWeights=[...relicTierWeights.slice(0,5),[21,23,23,18,12,3],[12,18,23,22,16,7,2],[6,10,16,20,28,14,6]];
+const tierWeights=[...relicTierWeights.slice(0,5),[20,22,24,20,14],[12,17,24,26,21],[6,10,18,32,34]];
 function automaticTier(day){return Math.max(0,tierDays.findLastIndex(d=>day>=d))}
 function shopTier(s){return Math.max(automaticTier(s.day),Math.min(tierDays.length-1,Math.max(0,s.shopLevel||0)))}
 function nextTierDay(s){return tierDays[shopTier(s)+1]??null}
 function creaturePrice(id,mode){return mode==="Draft"?0:rarityPrices[rarity.indexOf(creatures[id]?.rarity)]??6}
 // Older saves lack a purchase ledger: estimate base-copy investment, never invent paid stones.
-function investedGold(s,u){if(!u)return 0;if(Number.isSafeInteger(u.spent)&&u.spent>=0)return u.spent;let c=creatures[u.id],base=catalog.find(x=>x.family===c.family&&x.stage===1),copies=(c.stage>=2?(effectiveTrainer(s)===7?2:3):1)*(c.stage>=3?2:1);return creaturePrice(base.id,s.mode)*copies}
+function investedGold(s,u){if(!u)return 0;if(Number.isSafeInteger(u.spent)&&u.spent>=0)return u.spent;let c=creatures[u.id],base=catalog.find(x=>x.family===c.family&&x.stage===1),copies=(c.stage>=2?(effectiveTrainer(s)===7?2:3):1)*(c.stage>=3?2:1);return (s.mode==="Draft"?0:rarityPrices[legacyRecruitRanks.get(base.family)])*copies}
 function addInvestment(s,u,amount){u.spent=Math.min(Number.MAX_SAFE_INTEGER,investedGold(s,u)+amount)}
 function sellValue(s,u){return Math.floor(investedGold(s,u)*resaleRate)}
 function baseIncome(day){return Math.min(80,16+4*Math.max(0,day-1))}
 function incomeBreakdown(s,win=false,gambler=0){let base=baseIncome(s.day),interest=Math.min(6,2*Math.floor(s.gold/10)),victory=win?victoryBonus:0,trainer=effectiveTrainer(s)===20?6:effectiveTrainer(s)===0?3:s.trainer===4?gambler:0,relics=Math.floor(s.team.slice(0,6).reduce((n,u)=>n+(u?effectValue(s,u,"gold"):0),0)),fortune=4*auraCount(s,"item",23),milestone=milestoneValue(s,"income");return {base,interest,victory,trainer,relics,fortune,...(milestone?{milestone}:{}),total:base+interest+victory+trainer+relics+fortune+milestone}}
 function itemPrice(id){let d=items[id];return d?.[1]==="gold"?d[2]:d?.[1]==="reroll"?3:["sun","moon","gear","egg","life","income"].includes(d?.[1])?10:6}
 function merchantEligible(s,kind,id){return stockEligible(s,kind,id)&&!(kind==="item"&&["gold","sun","moon"].includes(items[id]?.[1]))}
-function syncEconomy(s){let changed=false,tier=shopTier(s);if(s.shopLevel!==tier){s.shopLevel=tier;changed=true}for(const o of s.shop||[])if(o?.kind==="item"&&items[o.id]?.[1]==="reroll"&&o.price!==3&&s.mode!=="Draft"){o.price=3;changed=true}if(s.economyVersion!==2){s.gold=Math.min(999999,s.gold*2);for(const u of s.team||[])if(u&&Number.isSafeInteger(u.spent)&&u.spent>=0)u.spent=Math.min(Number.MAX_SAFE_INTEGER,u.spent*2);for(let o of s.shop||[])if(o)o.price=o.kind==="unit"?creaturePrice(o.id,s.mode):o.kind==="equip"?relicPrice(o.id):itemPrice(o.id);s.economyVersion=2;changed=true}return changed}
+function syncEconomy(s){let changed=false,tier=shopTier(s);if(s.shopLevel!==tier){s.shopLevel=tier;changed=true}for(const o of s.shop||[])if(o?.kind==="unit"&&s.mode!=="Draft"&&creatures[o.id]&&legacyRecruitRanks.get(creatures[o.id].family)>4&&o.price===rarityPrices[legacyRecruitRanks.get(creatures[o.id].family)]){o.price=creaturePrice(o.id,s.mode);changed=true}for(const o of s.shop||[])if(o?.kind==="item"&&items[o.id]?.[1]==="reroll"&&o.price!==3&&s.mode!=="Draft"){o.price=3;changed=true}if(s.economyVersion!==2){s.gold=Math.min(999999,s.gold*2);for(const u of s.team||[])if(u&&Number.isSafeInteger(u.spent)&&u.spent>=0)u.spent=Math.min(Number.MAX_SAFE_INTEGER,u.spent*2);for(let o of s.shop||[])if(o)o.price=o.kind==="unit"?creaturePrice(o.id,s.mode):o.kind==="equip"?relicPrice(o.id):itemPrice(o.id);s.economyVersion=2;changed=true}return changed}
 // Stage 3 is the final copy-merge stage; Stage 4 is a stone awakening.
 function completedFamilies(s){return new Set(s.team.filter(u=>u&&creatures[u.id]?.stage>=3).map(u=>creatures[u.id].family))}
 function recruitEligible(s,id,blocked=completedFamilies(s)){let c=creatures[id];return !!c&&!blocked.has(c.family)&&(packCreature(s,id)||s.packIds===undefined&&s.team.some(u=>u&&creatures[u.id]?.family===c.family))}
@@ -514,32 +516,34 @@ function formatDuration(seconds){return String(whole(seconds*1000)/1000)+"s"}
 // Target count variants remain distinct but never penalize per-target magnitude.
 function coreValues(c,power,trainer=-1,boost=0){
  const mastery=trainer===30&&["heal","shield","regen","reflect"].includes(c.ability)?1.35:trainer===10?1.15:1,q=power*mastery*(1+boost),shadow=trainer===13?1.5:1,spell=mastery*(1+boost),rank=rarityRank(c),step=c.stage-1;
- const duration=(base,per=.25)=>Math.round((base+rank*per+step*.05)*100)/100,percent=(base,per=8)=>base+rank*per+step*2;
- const area=(base)=>Math.max(base,c.castCount||0);
+ const duration=(base,per=.3)=>Math.round((base+rank*per+step*.05)*100)/100,percent=(base,per=12)=>base+rank*per+step*2;
+ // Higher rarities inherit the minimum coverage of the preceding band, while
+ // specialized area variants retain larger coverage within each band.
+ const area=(base)=>{const bounds={spread:[rank>=6?5:rank>=5?4:base,rank>=6?6:rank>=5?5:rank>=4?4:base],shield:[rank>=6?3:rank>=5?2:base,rank>=6?6:rank>=5?3:rank>=4?2:base],slow:[rank>=6?3:rank>=5?2:base,rank>=5?3:rank>=4?2:base],poison:[rank>=6?3:rank>=5?2:base,rank>=5?3:rank>=4?2:base],reflect:[rank>=5?2:base,rank>=4?2:base],freeze:[rank>=5?2:base,rank>=4?2:base],silence:[rank>=5?2:base,rank>=4?2:base]}[c.ability];return bounds?Math.min(bounds[1],Math.max(bounds[0],base,c.castCount||0)):Math.max(base,c.castCount||0)};
  switch(c.ability){
  case"burn":return {amount:whole((8+4*rank+step)*spell),duration:duration(6),targets:1};
- case"spread":return {amount:whole((7+3*rank+step)*spell),duration:duration(6),targets:area(rank>=5?4:rank>=2?3:2)};
- case"poison":return {amount:whole((6+3*rank+step)*shadow*spell),duration:duration(7),targets:area(rank>=6?3:1)};
- case"curse":return {amount:whole((25+5*rank+step)*shadow*spell),duration:duration(6)};
+ case"spread":return {amount:whole((7+4*rank+step)*spell),duration:duration(6),targets:area(rank>=5?4:rank>=2?3:2)};
+ case"poison":return {amount:whole((6+4*rank+step)*shadow*spell),duration:duration(7),targets:area(rank>=6?3:1)};
+ case"curse":return {amount:whole((25+6*rank+step)*shadow*spell),duration:duration(6)};
  case"shield":return {amount:q*percent(150)/100,targets:area(rank>=6?2:rank>=5?2:1)};
  case"heal":return {amount:q*percent(170)/100,targets:area(rank>=5?2:1)};
- case"regen":return {amount:whole((7+3*rank+step)*spell),duration:duration(5)};
- case"reflect":return {amount:whole((7+3*rank+step)*spell),duration:duration(6),targets:area(1)};
- case"haste":return {advance:Math.round((.7+.15*rank+.05*step)*100)/100,radius:rank>=3?2:1};
- case"freeze":return {amount:1,duration:duration(1.25,.16),targets:area(1)};
+ case"regen":return {amount:whole((7+4*rank+step)*spell),duration:duration(5)};
+ case"reflect":return {amount:whole((7+4*rank+step)*spell),duration:duration(6),targets:area(1)};
+ case"haste":return {advance:Math.round((.7+.2*rank+.05*step)*100)/100,radius:rank>=3?2:1};
+ case"freeze":return {amount:1,duration:duration(1.25,.2),targets:area(1)};
  case"slow":return {amount:Math.min(12,5+rank+Math.floor(step/2)),duration:duration(5),targets:area(1)};
- case"silence":return {amount:1,duration:duration(2.5,.25),targets:area(1)};
+ case"silence":return {amount:1,duration:duration(2.5,.3),targets:area(1)};
  case"cleanse":return {targets:Math.min(6,2+Math.floor((rank+1)/2))};
- case"chain":{const p=percent(85,6);return {amount:q*p/100,targets:area(rank>=5?4:3),percent:p}}
- case"crit":{const p=percent(200,8);return {amount:q*p/100,percent:p}}
- case"drain":return {amount:q*percent(140)/100,fraction:(55+rank*4+step)/100};
- case"grow":return {amount:3+3*rank+step};
+ case"chain":{const p=percent(85,9);return {amount:q*p/100,targets:area(rank>=5?4:3),percent:p}}
+ case"crit":{const p=percent(200,12);return {amount:q*p/100,percent:p}}
+ case"drain":return {amount:q*percent(140)/100,fraction:(55+rank*5+step)/100};
+ case"grow":return {amount:3+4*rank+step};
  case"revive":return {fraction:(40+rank*5+step)/100,synergyFraction:(55+rank*5+step)/100};
- case"summon":return {hp:174+rank*30+step*8+(trainer===23?100:trainer===3?40:0),attack:11+rank*6+step+(trainer===3?10:trainer===15?7:0),armor:1+rank*2+step,synergyHp:18};
+ case"summon":return {hp:174+rank*42+step*12+(trainer===23?100:trainer===3?40:0),attack:11+rank*8+step+(trainer===3?10:trainer===15?7:0),armor:1+rank*3+step,synergyHp:18};
  case"multicast":return {amount:q*percent(100)/100,targets:2};
  case"train":return {amount:growthInfo(c).amount};
- case"shock":return {amount:whole((14+4*rank+step)*spell),duration:duration(5),targets:area(3)};
- default:{const p=percent(240,8);return {amount:q*p/100,percent:p}}
+ case"shock":return {amount:whole((14+5*rank+step)*spell),duration:duration(5),targets:area(3)};
+ default:{const p=percent(240,12);return {amount:q*p/100,percent:p}}
  }
 }
 function abilityValues(c,power,trainer=-1,boost=0,permanentPower=0){
