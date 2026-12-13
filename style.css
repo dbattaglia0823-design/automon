@@ -768,3 +768,12 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 .battleunit.boss-unit .battle-level{color:#ffdf9f;background:#52251e;border:1px solid #e9a050;padding:1px 3px;border-radius:3px;font-weight:900;letter-spacing:.03em}
 .battleunit.boss-unit .battle-sprite .boss-art{max-width:100%;filter:drop-shadow(0 0 4px #ef9a4755) drop-shadow(1px 3px 2px #0009)}
 .battleunit.boss-unit.fallen .battle-sprite .boss-art{filter:grayscale(1)}
+
+/* Expedition milestone choices */
+.milestone-panel{max-width:680px;width:100%;margin:0 auto;gap:12px;border-color:#b99a62}
+.milestone-grid{display:grid;gap:8px}
+.milestone-card{min-height:82px;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:1px solid #cba66a;border-radius:10px;background:radial-gradient(ellipse at 0 50%,#7e643845,transparent 65%),linear-gradient(150deg,#303443,#192333);box-shadow:inset 0 1px #e6c98a30}
+.milestone-card>span:last-child{display:grid;gap:4px;min-width:0}.milestone-card b{color:#f3d39b;font-size:1rem}.milestone-card small{color:var(--text);font-size:.82rem;font-weight:500;line-height:1.35}
+.milestone-icon{display:grid;place-items:center;flex:0 0 43px;height:43px;border:1px solid #b99a62;border-radius:50%;color:#f3d39b;background:#171c29}.milestone-icon svg{width:25px;height:25px}.milestone-bonus b{color:var(--gold)}
+@media(min-width:600px){.milestone-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.milestone-card{flex-direction:column;align-items:flex-start;min-height:145px}}
+@media(max-height:500px) and (orientation:landscape){.milestone-card{min-height:100px;padding:7px;gap:5px}.milestone-icon{height:30px;flex-basis:30px}}

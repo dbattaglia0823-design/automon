@@ -18,7 +18,7 @@ test("status metadata, ward, doom and no infinite reflection",()=>{let run=(a,b,
 const makeUnit=(id,equip=-1,hp=0,attack=0)=>({id,equip,hp,attack,defense:0});
 test("all regional boss pulses, schedule, deterministic replay and one-time rewards",()=>{assert.equal(E.bosses.length,6);assert.equal(E.bossFor(1,0,"Classic"),null);assert.equal(E.bossFor(5,0,"Classic").id,"root");assert.equal(E.bossFor(1,0,"Boss Rush").id,"root");assert.equal(E.bossFor(6,0,"Boss Rush").id,"star");assert.equal(E.bossFor(5,0,"Sandbox"),null);for(let i=0;i<6;i++){let e=E.bossTeam("boss",10,i,"Classic");e.team[1].hp+=1000;let p={team:[makeUnit(6,-1,500),makeUnit(21,-1,500),makeUnit(24,-1,500)],trainer:8};let b=E.battle(p,e,"boss"+i);assert.equal(b.boss,E.bosses[i].id);assert.ok(b.log.some(x=>x.type==="boss: "+E.bosses[i].mechanic));assert.deepEqual(b,E.battle(p,e,"boss"+i));assert.ok(b.initial["1:1"].hp>1000)}let s=E.start("boss reward");s.day=5;s.team[0]=E.unit(s,2);s.team[0].attack=2000;s.team[0].hp=5000;let p=E.fight(s);assert.ok(p.result.win);assert.equal(p.result.boss,"root");let n=E.auraEntries(s).length;assert.ok(E.settle(s));assert.equal(E.auraEntries(s).length,n+1);assert.equal(s.inventory.length,0);assert.equal(E.settle(s),false);assert.equal(s.history[0].boss,"root")});
 test("each synergy rule qualifies and activates in a real deterministic battle",()=>{let u=makeUnit;const cases={wildfire:[0,[0,15]],toxichex:[0,[27,90]],bloodhunt:[0,[0,93]],bulwark:[0,[18,12]],thornwall:[0,[3,18]],renewal:[0,[24,12]],stormnet:[0,[15,21]],quickcast:[0,[42,117]],gravepact:[0,[33,96]],afterlife:[2,[96,0]],ironline:[0,[3,18]],rearward:[0,[18,null,12]],flank:[0,[18,null,null,null,0,36]],furnace:[0,[u(0,4)]],venom:[0,[u(27,5)]],sundering:[0,[u(36,16)]],shockwave:[0,[u(15,17)]],purity:[0,[60,12]],rime:[0,[54,81]],mirror:[0,[u(18,7)]],colossus:[0,[u(108,2)]],laststand:[9,[18,0]],dragon:[0,[108,42]],astral:[0,[117,15]],machina:[5,[u(72,12)]],warden:[8,[12]],hunter:[0,[90,0]],dusk:[0,[u(0,8)]],common:[0,[0,3,6]],apex:[0,[120,121]],sanctuary:[0,[60,18]],growthguard:[0,[108,18]],rapidrelay:[0,[42,15]]};assert.equal(E.synergies.length,33);assert.equal(Object.keys(cases).length,33);assert.equal(E.synergyIds({team:[],trainer:0}).length,0);for(let [id,[trainer,ids]] of Object.entries(cases)){let team=ids.map(x=>x==null?null:typeof x==="number"?u(x,-1,80):{...x,hp:80}),p={team,trainer},q={team:[u(3,-1,150),u(0,-1,150),null,null,u(12,-1,150),u(36,-1,150)],trainer:0};if(id==="bloodhunt"){p.team[0].hp=1000;p.team[1].hp=1000;p.team[0].equip=9;q.team[0].attack=25;q.team[1].attack=25;}if(id==="afterlife"){p.team[0].hp=400;p.team[1].hp=0;q.team=[u(3,-1,150),u(0,-1,150,50)]}if(id==="dusk"){q.team=[u(0)];p.team[0].attack=80}if(id==="toxichex"){q.team=[u(3,-1,600)];p.team.forEach(x=>x.hp=100)}assert.ok(E.synergyIds(p).includes(id),id+" eligibility");let b=E.battle(p,q,id+"0");assert.ok(b.synergies[0].includes(id),id+" activation");assert.deepEqual(b,E.battle(p,q,id+"0"))}});
-test("all artwork outputs distinct; regional and boss assets available",()=>{assert.equal(new Set(E.catalog.map(x=>art(x))).size,E.catalog.length);assert.equal(new Set(E.bosses.map(x=>bossArt(x.id))).size,6);assert.equal(new Set(E.regions.map((_,i)=>regionArt(i))).size,6);for(let i=0;i<6;i++)assert.match(regionArt(i),/<svg/);for(let b of E.bosses)assert.match(bossArt(b.id),/<svg/)});
+test("all artwork outputs distinct; regional and boss assets available",()=>{assert.equal(new Set(E.catalog.map(x=>art(x))).size,E.catalog.length);assert.equal(new Set(E.bosses.map(x=>bossArt(x.id))).size,6);assert.equal(new Set(E.regions.map((_,i)=>regionArt(i))).size,6);for(let i=0;i<6;i++)assert.match(regionArt(i),/<svg/);for(let b of E.bosses)assert.ok(bossArt(b.id).includes('data-illustrated-boss="'+b.id+'"'))});
 test("mixed opponents and synergy combat remain bounded",()=>{for(let i=0;i<1000;i++){let p=E.ai("p"+i,1+i%20,i%6),q=i%5===0?E.bossTeam("q"+i,5+i%20,i%6,"Boss Rush"):E.ai("q"+i,1+i%20,i%6),b=E.battle(p,q,i);assert.ok(Number.isFinite(b.hp[0]+b.hp[1])&&b.duration<=60&&b.log.length<=2500);if(i<50)assert.deepEqual(b,E.battle(p,q,i));for(let side of [0,1])assert.ok(b.synergies[side].every(id=>b.qualified[side].includes(id)))}});
 
 test("automatic purchase previews, full-board evolution, chain evolution and Evolutionist",()=>{let s=E.start("auto");s.gold=100;s.team[0]=E.unit(s,0);s.team[6]=E.unit(s,0);s.team[1]=E.unit(s,1);for(let i=2;i<12;i++)if(!s.team[i])s.team[i]=E.unit(s,3+i*3);s.team[6].attack=5;s.shop[0]={kind:"unit",id:0,price:3};assert.equal(E.purchasePreview(s,0).stage,3);assert.ok(E.canBuy(s,0));assert.ok(E.buy(s,0));assert.equal(s.team[0].id,2);assert.equal(s.team[0].attack,5);assert.equal(s.team[6],null);assert.equal(s.team[1],null);assert.equal(s.inventory.length,0);let q=E.start("evo",7);q.team[7]=E.unit(q,0);q.shop[0]={kind:"unit",id:0,price:3};assert.equal(E.purchasePreview(q,0).stage,2);assert.ok(E.buy(q,0));assert.equal(q.team[7].id,1)});
@@ -175,11 +175,11 @@ test("seeded four-pack assignment is distinct, reproducible and covers all 1365 
  const counts=new Map;for(let i=0;i<30000;i++){const seed="pack-draw:"+i,ids=E.drawPacks(seed);assert.equal(ids.length,4);assert.ok(E.validPackIds(ids));assert.deepEqual(ids,E.drawPacks(seed));assert.deepEqual(ids,[...ids].sort());const key=ids.join("+");counts.set(key,(counts.get(key)||0)+1)}
  assert.equal(counts.size,1365);assert.ok([...counts.values()].every(n=>n>0&&n<55));
  const changed=E.drawPacks("mutable");changed.pop();assert.equal(E.drawPacks("mutable").length,4);
- for(const mode of E.modes){for(let i=0;i<20;i++){let seed="expedition:"+i,s=E.startExpedition(seed,0,i%6,mode);assert.deepEqual(s.packIds,E.drawPacks(seed));assert.deepEqual(s,{...E.start(seed,0,i%6,mode,E.drawPacks(seed)),encounterRevision:2,...(mode==="Classic"?{xpCursor:0,recruitRanks:[],gearDiscoveries:[],itemDiscoveries:[]}:{})});assert.deepEqual(s.packIds,E.startExpedition(seed,7,(i+1)%6,mode).packIds);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(s,o.id)));assert.ok(E.valid(JSON.parse(JSON.stringify(s))))}}
+ for(const mode of E.modes){for(let i=0;i<20;i++){let seed="expedition:"+i,s=E.startExpedition(seed,0,i%6,mode);assert.deepEqual(s.packIds,E.drawPacks(seed));assert.deepEqual(s,{...E.start(seed,0,i%6,mode,E.drawPacks(seed)),encounterRevision:2,...(mode==="Classic"?{winTarget:20,milestoneBlessings:[],xpCursor:0,recruitRanks:[],gearDiscoveries:[],itemDiscoveries:[]}:{})});assert.deepEqual(s.packIds,E.startExpedition(seed,7,(i+1)%6,mode).packIds);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(s,o.id)));assert.ok(E.valid(JSON.parse(JSON.stringify(s))))}}
  let sandbox=E.startExpedition("sandbox",0,0,"Sandbox",true);assert.equal(sandbox.packIds,undefined);assert.equal(E.runCreatures(sandbox).length,396);
  let rejected=false;try{E.startExpedition("invalid",0,0,"Classic",true)}catch{rejected=true}assert.ok(rejected);
  let old=E.start("legacy",0,0,"Classic",["wildfire"]);assert.ok(E.valid(old));assert.deepEqual(old.packIds,["wildfire"]);
- let s=E.startExpedition("continuation",0,0,"Classic");const ids=[...s.packIds];s.phase="victory";s.wins=10;assert.ok(E.endless(s));assert.deepEqual(s.packIds,ids);
+ let s=E.startExpedition("continuation",0,0,"Classic");const ids=[...s.packIds];s.phase="victory";s.wins=20;s.milestoneBlessings=["warbanner","dawnbarrier","titanheart"];assert.ok(E.endless(s));assert.deepEqual(s.packIds,ids);
 });
 
 test("compact ability preview covers every ability and displays its real baseline cast output",()=>{
@@ -276,12 +276,12 @@ test("single abilities and permanent training across the full roster",()=>{
 test("training is positional, capped, permanent and only settles once",()=>{
  const c=f=>E.catalog.find(c=>c.family===f&&c.stage===1);
  let s=E.start("train",4);s.team=Array(12).fill(null);s.team[0]=E.unit(s,c(3).id);s.team[2]=E.unit(s,c(113).id);s.team[4]=E.unit(s,c(10).id);s.team[6]=E.unit(s,c(222).id);
- let p=E.growthPlan(s,false);assert.ok(p.some(x=>x.source===2&&x.target===0&&x.stat==="attack"&&x.amount===3));assert.ok(p.some(x=>x.source===4&&x.target===2&&x.stat==="hp"));assert.ok(!p.some(x=>x.source>=6||x.target>=6));
+ let p=E.growthPlan(s,false);assert.ok(p.some(x=>x.source===2&&x.target===0&&x.stat==="attack"&&x.amount===4));assert.ok(p.some(x=>x.source===4&&x.target===2&&x.stat==="hp"));assert.ok(!p.some(x=>x.source>=6||x.target>=6));
  const enemy={team:[makeUnit(3,-1,4000)],trainer:4},b=E.battle(s,enemy,"train");assert.ok(!b.log.some(e=>e.type==="cast"&&["0:2","0:4"].includes(e.from)));assert.deepEqual(b,E.battle(s,enemy,"train"));
- s.pending={enemy,result:b};s.phase="result";s=JSON.parse(JSON.stringify(s));let before=s.team[0].attack;assert.ok(E.valid(s));assert.ok(E.settle(s));assert.equal(s.team[0].attack,before+3);assert.equal(E.settle(s),false);assert.equal(s.team[0].attack,before+3);
+ s.pending={enemy,result:b};s.phase="result";s=JSON.parse(JSON.stringify(s));let before=s.team[0].attack;assert.ok(E.valid(s));assert.ok(E.settle(s));assert.equal(s.team[0].attack,before+4);assert.equal(E.settle(s),false);assert.equal(s.team[0].attack,before+4);
  let q=E.start("cap",4);q.team=Array(12).fill(null);q.team[0]=E.unit(q,c(3).id);for(let i=1;i<6;i++)q.team[i]=E.unit(q,c(143).id+2);
  let plan=E.growthPlan(q,true);assert.equal(plan.reduce((n,x)=>n+x.amount,0),30);
- let v=E.start("victory-growth",4);v.team[0]=E.unit(v,c(172).id);assert.equal(E.growthPlan(v,false).length,0);assert.equal(E.growthPlan(v,true)[0].amount,3);
+ let v=E.start("victory-growth",4);v.team[0]=E.unit(v,c(172).id);assert.equal(E.growthPlan(v,false).length,0);assert.equal(E.growthPlan(v,true)[0].amount,4);
  v.phase="result";v.pending={enemy,result:{win:true,hp:[1,0],duration:1,log:[]}};assert.ok(E.settle(v));assert.equal(v.team[0].attack,0,"old saved result grants no retroactive training");
 });
 test("trained stats remain when evolving or moving a carry",()=>{
@@ -344,7 +344,7 @@ test("every trainer definition has its own stable illustrated portrait",()=>{ass
  s.team[2]=E.unit(s,c(103).id);s.team[3]=E.unit(s,c(165).id);s.team[3].hp=999;
  s.team[4]=E.unit(s,c(89).id);s.team[6]=E.unit(s,c(15).id);s.team[6].hp=9999;
  const loss=E.growthPlan(s,false),win=E.growthPlan(s,true);
- assert.ok(loss.some(x=>x.source===2&&x.target===1&&x.stat==="hp"&&x.amount===20));
+ assert.ok(loss.some(x=>x.source===2&&x.target===1&&x.stat==="hp"&&x.amount===26));
  assert.ok(loss.some(x=>x.source===4&&x.target===4&&x.stat==="defense"));
  assert.ok(!loss.some(x=>x.source===3));assert.ok(win.some(x=>x.source===3&&x.target===1&&x.stat==="defense"));
  assert.match(E.describeAbility(c(103).id),/highest-HP/);
@@ -515,11 +515,11 @@ test("Guardian Gauntlet is a real rotating challenge inside Expedition and recor
  const s=E.startExpedition("guardian-challenge",0,2,"Expedition",false,{challenge:"guardian"}),p=profileFixture(s);
  assert.equal(s.mode,"Classic");assert.equal(E.expeditionBossMode(s),"Boss Rush");
  s.team[0]=E.unit(s,0);s.team[0].attack=30000;s.team[0].hp=30000;let ids=[];
- for(let day=1;day<=10;day++){assert.equal(s.day,day);if(s.phase==="encounter"){const choice=[0,1,2].find(i=>E.canEncounter(s,i));assert.ok(E.encounter(s,choice))}
- const result=E.fight(s);assert.ok(result.result.win);assert.equal(result.enemy.boss,E.bosses[(2+day-1)%6].id);ids.push(result.enemy.boss);assert.ok(E.settle(s));E.syncProfile(p,s)}
- assert.equal(s.phase,"victory");assert.equal(new Set(ids).size,6);assert.equal(p.xp,250);assert.ok(E.recordExpedition(p,s));assert.equal(p.xp,250);assert.equal(p.records[0].guardians.length,6);assert.equal(E.profileProgress(p).regional[2].wins,0);assert.equal(E.profileProgress(p).challenges.find(x=>x[0]==="guardian")[2],6);assert.ok(E.selectCosmetic(p,"title","challenge-guardian"));
- assert.ok(E.endless(s));assert.equal(s.mode,"Endless");assert.equal(E.expeditionBossMode(s),"Endless");assert.equal(s.xpCursor,10);
- if(s.phase==="encounter")assert.ok(E.encounter(s,[0,1,2].find(i=>E.canEncounter(s,i))));assert.ok(E.fight(s));assert.ok(E.settle(s));E.syncProfile(p,s);assert.equal(p.xp,275);assert.ok(E.recordExpedition(p,s,true));assert.equal(p.records.length,2);assert.equal(p.records[1].wins,1);assert.equal(p.records[1].battles,1);assert.equal(p.xp,275);
+ for(let day=1;day<=20;day++){assert.equal(s.day,day);if(s.phase==="encounter"){const choice=[0,1,2].find(i=>E.canEncounter(s,i));assert.ok(E.encounter(s,choice))}
+ const result=E.fight(s);assert.ok(result.result.win);assert.equal(result.enemy.boss,E.bosses[(2+day-1)%6].id);ids.push(result.enemy.boss);assert.ok(E.settle(s));if(s.phase==="milestone")assert.ok(E.chooseMilestone(s,E.milestoneChoices(s)[0].id));E.syncProfile(p,s)}
+ assert.equal(s.phase,"victory");assert.equal(new Set(ids).size,6);assert.equal(p.xp,500);assert.ok(E.recordExpedition(p,s));assert.equal(p.xp,500);assert.equal(p.records[0].guardians.length,6);assert.equal(E.profileProgress(p).regional[2].wins,0);assert.equal(E.profileProgress(p).challenges.find(x=>x[0]==="guardian")[2],6);assert.ok(E.selectCosmetic(p,"title","challenge-guardian"));
+ assert.ok(E.endless(s));assert.equal(s.mode,"Endless");assert.equal(E.expeditionBossMode(s),"Endless");assert.equal(s.xpCursor,20);
+ if(s.phase==="encounter")assert.ok(E.encounter(s,[0,1,2].find(i=>E.canEncounter(s,i))));assert.ok(E.fight(s));assert.ok(E.settle(s));E.syncProfile(p,s);assert.equal(p.xp,525);assert.ok(E.recordExpedition(p,s,true));assert.equal(p.records.length,2);assert.equal(p.records[1].wins,1);assert.equal(p.records[1].battles,1);assert.equal(p.xp,525);
 });
 test("regional, elemental, trainer and challenge rewards derive from verified records",()=>{
  const p=profileFixture();assert.equal(E.trainerUnlocked(p,9),false);p.xp=200;assert.equal(E.trainerUnlocked(p,9),true);assert.equal(E.trainerUnlocked(p,16),false);
@@ -591,4 +591,36 @@ test("rarity rebalance leaves invested stats additive and recorded battle settle
  const s=E.startExpedition("rarity-save",0,0);s.team[0]=E.unit(s,0);s.team[0].attack=80;s.team[0].hp=300;s.team[0].defense=12;s.team[0].power=50;
  const unit=JSON.parse(JSON.stringify(s.team[0]));const old=E.creatureStats(s,s.team[0],0);assert.equal(old.attack,E.creatures[0].attack+80);
  assert.ok(E.fight(s));const pending=JSON.stringify(s.pending);const restored=JSON.parse(JSON.stringify(s));assert.ok(E.valid(restored));assert.equal(JSON.stringify(restored.pending),pending);assert.ok(E.settle(restored));assert.deepEqual(restored.team[0],unit);
+});
+
+test("twenty-win expeditions award one persistent milestone choice after each fifth victory",()=>{
+ const s=E.startExpedition("milestone-fixture",0,0);s.team[0]=E.unit(s,0);const p=profileFixture(s);
+ assert.equal(E.winTarget(s),20);assert.equal(E.winTarget(E.start("legacy")),10);
+ const choices=["warbanner","merchantpact","titanheart"];
+ for(let n=1;n<=20;n++){
+   if(s.phase==="encounter")assert.ok(E.encounter(s,[0,1,2].find(i=>E.canEncounter(s,i))));
+   assert.equal(s.phase,"prep");s.phase="result";s.pending={enemy:{focus:"fixture",team:[]},result:{win:true,hp:[1,0],duration:1,log:[]}};
+   assert.ok(E.settle(s));assert.equal(s.wins,n);assert.ok(E.valid(s));
+   if(n%5===0&&n<20){
+     assert.equal(s.phase,"milestone");assert.equal(E.milestoneChoices(s).length,3);assert.equal(E.canEndless(s),false);
+     const copy=JSON.parse(JSON.stringify(s));assert.ok(E.valid(copy));assert.deepEqual(E.milestoneChoices(copy),E.milestoneChoices(s));
+     const snapshot=JSON.stringify(s);assert.equal(E.chooseMilestone(s,"invalid"),false);assert.equal(JSON.stringify(s),snapshot);
+     const before=E.creatureStats(s,s.team[0],0),income=E.incomeBreakdown(s,true).total,day=s.day,gold=s.gold;
+     assert.ok(E.chooseMilestone(s,choices[n/5-1]));assert.equal(s.day,day+1);assert.ok(E.valid(s));assert.equal(E.chooseMilestone(s,choices[n/5-1]),false);
+     const after=E.creatureStats(s,s.team[0],0);if(n===5)assert.equal(after.attack-before.attack,4);
+     if(n===10)assert.equal(s.gold-gold,income+5);
+     if(n===15)assert.equal(after.maxHealth-before.maxHealth,75);
+   }else if(n<20)assert.notEqual(s.phase,"victory");
+ }
+ assert.equal(s.phase,"victory");assert.ok(E.canEndless(s));assert.ok(E.recordExpedition(p,s));assert.equal(p.records[0].winTarget,20);assert.equal(E.profileProgress(p).championships,1);
+ assert.equal(E.isChampionship({mode:"Classic",wins:10,winTarget:20}),false);assert.equal(E.isChampionship({mode:"Classic",wins:10}),true);
+ assert.ok(E.endless(s));assert.deepEqual(s.endlessBaseline,{wins:20,battles:20});assert.equal(E.milestoneEntries(s).length,3);assert.ok(E.valid(s));
+ const recruit=E.unit(s,0),plain=E.start("plain",0);assert.equal(E.creatureStats(s,recruit).attack-E.creatureStats(plain,recruit).attack,4);
+ const tampered=JSON.parse(JSON.stringify(s));tampered.milestoneBlessings[0]="titanheart";assert.equal(E.valid(tampered),false);
+ const sandbox=E.startExpedition("sandbox-milestone",0,0,"Sandbox");assert.deepEqual(E.milestoneChoices(sandbox),[]);assert.equal(E.chooseMilestone(sandbox,"warbanner"),false);
+});
+test("flat growth is increased without altering percentage growth or caps",()=>{
+ for(const c of E.catalog){const v=E.growthInfo(c);if(!v)continue;const rank=E.rarity.indexOf(c.rarity),step=c.stage-1;
+ const expected={attack:4+4*rank+step,defense:3+2*rank+Math.min(step,1),hp:16+10*rank+2*step,power:8+4*rank+step,tempo:1+rank+Math.floor(step/2)};assert.equal(v.amount,expected[v.stat]);}
+ assert.deepEqual(E.growthCaps,{attack:30,defense:15,hp:100,power:40,tempo:8});
 });
