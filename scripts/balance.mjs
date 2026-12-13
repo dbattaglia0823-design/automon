@@ -8,6 +8,7 @@ export function simulateRun(seed,trainer,region,policy="balanced",maxBattles=30,
     if(s.phase==="victory"){champion=true;if(!E.endless(s))break;continue}
     if(s.phase==="chance"){E.chance(s,true);continue}
     if(s.phase==="defeat")break;
+    if(s.phase==="guardianReward"){const ids=E.guardianRewardChoices(s);if(!E.chooseGuardianReward(s,ids[0]))break;continue}
     if(s.phase==="milestone"){const choices=E.milestoneChoices(s);const choice=choices.find(b=>b.key===(policy==="carry"?"hp":policy==="relic"?"income":"attack"))||choices[0];if(!choice||!E.chooseMilestone(s,choice.id))break;continue}
     if(s.phase==="encounter"){let eligible=[0,1,2].filter(i=>E.canEncounter(s,i));if(!eligible.length)break;E.encounter(s,eligible[0]);continue}
     if(s.phase!=="prep")break;
@@ -22,7 +23,7 @@ export function simulateRun(seed,trainer,region,policy="balanced",maxBattles=30,
     }
     organize();if(!s.team.slice(0,6).some(Boolean))break;
     if(!E.fight(s)||!E.settle(s))break;
-    if(s.wins>=E.winTarget(s))champion=true;
+    if(s.phase==="victory"||s.mode==="Endless")champion=true;
     if(s.mode==="Endless")endlessWins=s.wins-E.winTarget(s);
     if(!E.valid(s))throw Error("Invalid simulated run "+seed);
   }
