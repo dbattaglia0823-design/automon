@@ -1,0 +1,61 @@
+{
+  "version": "0.9.9",
+  "sources": [
+    "8dbaca1a-6836-4d76-9743-1ae039b5b93c"
+  ],
+  "format": "transparent WebP",
+  "dimensions": [
+    384,
+    384
+  ],
+  "sprites": [
+    {
+      "id": "root",
+      "name": "Thorncrown, the Ancient Root",
+      "path": "assets/bosses/root.webp",
+      "gitBlob": "3fcf85bde33a00f0fb7fae797c42592d9b6ab4e3",
+      "bytes": 81230,
+      "sha256": "d00cf6cc5928a9873586d2ae44782a1e2e2f65348d1a0c71f473c8f002508802"
+    },
+    {
+      "id": "pyre",
+      "name": "Vorrak, the Ash Tyrant",
+      "path": "assets/bosses/pyre.webp",
+      "gitBlob": "5bd7c49d141029f52a7cee4180ed44735efd3d21",
+      "bytes": 75826,
+      "sha256": "983c13a06b40d3d39d2c7dc72d8a97d81bafc805441b85f460d5c94156d5af6e"
+    },
+    {
+      "id": "frost",
+      "name": "Iskar, the Winter Maw",
+      "path": "assets/bosses/frost.webp",
+      "gitBlob": "8baa2156cb50f6e622ff8c9722d95285ed7895e3",
+      "bytes": 72230,
+      "sha256": "c952d3a7aa30a489eb513764cb7b336b8abfbc6ae887a2932f7ab6374374baea"
+    },
+    {
+      "id": "abyss",
+      "name": "Nhal, the Drowned Oracle",
+      "path": "assets/bosses/abyss.webp",
+      "gitBlob": "89018edc443735fe16a451114ae14660507c4b37",
+      "bytes": 84502,
+      "sha256": "5d92c6fd2358d7bbc34b85f209f00a1d30a19c60c2cbcb8f3f1af53295884ac3"
+    },
+    {
+      "id": "clock",
+      "name": "Arcturion, the Iron Engine",
+      "path": "assets/bosses/clock.webp",
+      "gitBlob": "076ad3aa89de6c2b8dd4dce578f2b77f26141554",
+      "bytes": 78680,
+      "sha256": "a533e92fd59555077422cae655a3de8b14d3c67c23e18e4c418e6b8a0d909b67"
+    },
+    {
+      "id": "star",
+      "name": "Oryxis, the Star Devourer",
+      "path": "assets/bosses/star.webp",
+      "gitBlob": "96327561937608a19f09da33531475b018a64d33",
+      "bytes": 86836,
+      "sha256": "ba6fc5ff3ddf11b93678d3b4a902cfd80d7ec8cb8ffb0840621ce13216cc4ae6"
+    }
+  ]
+}

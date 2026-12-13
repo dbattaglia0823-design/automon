@@ -759,3 +759,12 @@ html[data-screen=codex] .shell.no-nav,html[data-screen=synergies] .shell.no-nav,
 @media(min-width:600px){.pack-reveal .pack-tile.selected{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;padding:12px;gap:6px;min-height:0}.pack-card-art{grid-column:1;grid-row:2;width:min(100%,120px);justify-self:center}.pack-card-copy{grid-row:3}.pack-reveal .pack-tile .pack-theme{font-size:.78rem}.pack-reveal .pack-tile small{font-size:.69rem}}
 @media(max-width:360px){.pack-reveal{gap:5px}.pack-reveal .pack-tile.selected{grid-template-columns:minmax(0,1fr) 42px;min-height:84px;padding:6px;gap:3px}.pack-card-heading{gap:3px}.pack-card-heading b{font-size:.79rem}.pack-card-heading .creature-icon{width:18px;height:18px;flex-basis:18px}.pack-card-heading svg{width:13px;height:13px}.pack-reveal .pack-tile .pack-theme{font-size:.64rem}.pack-reveal .pack-tile small{font-size:.58rem}.setup-pack-chip{padding:1px 4px}}
 @media(max-height:500px) and (orientation:landscape){.pack-reveal .pack-tile.selected{padding:6px;gap:3px}.pack-card-art{width:min(100%,58px)}.pack-reveal .pack-tile .pack-theme{font-size:.66rem}}
+
+/* v0.9.9 — high-resolution original guardian sprites and a distinct boss frame. */
+.boss-art{display:block;object-fit:contain;max-width:100%;height:auto;pointer-events:none}
+.boss-preview .boss-art{width:76px;height:76px;flex:none;filter:drop-shadow(0 0 7px #e3a56855)}
+dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35dvh);object-fit:contain;margin:0 auto;filter:drop-shadow(0 0 12px #db9f5a55)}
+.battleunit.boss-unit:not(.fallen) .battle-figure{background:radial-gradient(ellipse at 50% 55%,#e4a25325,transparent 72%),linear-gradient(155deg,#71362438,#161a2d44);box-shadow:inset 0 0 0 2px #ffc36e,inset 0 -3px #d65d35,0 0 7px #e8783255}
+.battleunit.boss-unit .battle-level{color:#ffdf9f;background:#52251e;border:1px solid #e9a050;padding:1px 3px;border-radius:3px;font-weight:900;letter-spacing:.03em}
+.battleunit.boss-unit .battle-sprite .boss-art{max-width:100%;filter:drop-shadow(0 0 4px #ef9a4755) drop-shadow(1px 3px 2px #0009)}
+.battleunit.boss-unit.fallen .battle-sprite .boss-art{filter:grayscale(1)}
