@@ -740,3 +740,22 @@ html[data-screen=codex] .shell.no-nav,html[data-screen=synergies] .shell.no-nav,
   .unified-board .shop-actions button,.unified-board .income-preview{min-height:28px}
   .round-actions>.primary{min-height:36px}
 }
+
+/* v0.9.8 — illustrated recruitment reveal; packs remain visible during later choices. */
+.pack-reveal{gap:8px}
+.pack-reveal .pack-tile.selected{display:grid;grid-template-columns:minmax(0,1fr) 64px;grid-template-rows:auto 1fr;align-items:center;justify-content:stretch;gap:5px;padding:9px;min-height:96px;border-color:var(--pack-accent,var(--gold));background:radial-gradient(ellipse at 95% 48%,color-mix(in srgb,var(--pack-accent,var(--gold)) 22%,#151d2b),transparent 75%),#182232;box-shadow:inset 0 0 0 1px #ffffff08}
+.pack-card-heading{display:flex;align-items:center;gap:5px;min-width:0;grid-column:1;grid-row:1}
+.pack-card-heading b{color:var(--pack-accent);font-size:clamp(.88rem,3.6vw,1.15rem)}
+.pack-card-heading .creature-icon{position:static;display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:6px;color:var(--pack-accent);background:#0e1725;border:1px solid var(--pack-accent)}
+.pack-card-heading svg{width:17px;height:17px}
+.pack-card-art{grid-column:2;grid-row:1/3;width:100%;aspect-ratio:1;display:grid;place-items:center;pointer-events:none}
+.pack-card-art svg,.pack-card-art img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #050914a0)}
+.pack-card-copy{grid-column:1;grid-row:2;display:grid;gap:4px;min-width:0}
+.pack-reveal .pack-tile .pack-theme{display:block;color:var(--text);font-size:.7rem;line-height:1.25}
+.pack-reveal .pack-tile small{font-size:.61rem;color:var(--muted);line-height:1.2}
+.pack-reveal .full-roster-card{grid-column:1/-1;display:flex!important;align-items:flex-start}
+.setup-pack-context{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.setup-pack-chip{font-size:.65rem;line-height:1.15;padding:2px 5px;border-radius:4px;color:var(--pack-accent,var(--gold));border:1px solid color-mix(in srgb,var(--pack-accent,var(--gold)) 45%,#202a3b);background:#172031}
+@media(min-width:600px){.pack-reveal .pack-tile.selected{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;padding:12px;gap:6px;min-height:0}.pack-card-art{grid-column:1;grid-row:2;width:min(100%,120px);justify-self:center}.pack-card-copy{grid-row:3}.pack-reveal .pack-tile .pack-theme{font-size:.78rem}.pack-reveal .pack-tile small{font-size:.69rem}}
+@media(max-width:360px){.pack-reveal{gap:5px}.pack-reveal .pack-tile.selected{grid-template-columns:minmax(0,1fr) 42px;min-height:84px;padding:6px;gap:3px}.pack-card-heading{gap:3px}.pack-card-heading b{font-size:.79rem}.pack-card-heading .creature-icon{width:18px;height:18px;flex-basis:18px}.pack-card-heading svg{width:13px;height:13px}.pack-reveal .pack-tile .pack-theme{font-size:.64rem}.pack-reveal .pack-tile small{font-size:.58rem}.setup-pack-chip{padding:1px 4px}}
+@media(max-height:500px) and (orientation:landscape){.pack-reveal .pack-tile.selected{padding:6px;gap:3px}.pack-card-art{width:min(100%,58px)}.pack-reveal .pack-tile .pack-theme{font-size:.66rem}}
