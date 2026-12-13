@@ -85,8 +85,7 @@ const legacyFlatHealthBonus=40;
 creatures.length=Math.max(creatures.length,720);
 const catalog=Object.freeze(creatures.filter(Boolean));
 
-// Recruitment rarity, not evolved display rarity, determines the base-stat
-// premium. Role and evolution stage remain independent axes of strength.
+// Recruitment rarity remains the stable shop/family sort key. Displayed rarity governs combat strength.
 const baseRanks=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,rarity.indexOf(c.rarity)]));
 
 // Explicit round-end training replaces a monster's combat cast, not adds
@@ -110,7 +109,9 @@ for(const c of catalog){
 function growthInfo(c){
   if(c?.ability!=="train"||!growthSpecs[c.family])return null;
   const [stat,target,trigger,base]=growthSpecs[c.family];
-  return {stat,target,trigger,amount:Math.round(base*(["power","tempo"].includes(stat)?1:stat==="hp"?2.5:3)*[1,2,3.5,6][c.stage-1])};
+  const rank=rarity.indexOf(c.rarity),step=c.stage-1;
+  const amount=({attack:3+3*rank+step,defense:2+2*rank+step,hp:12+8*rank+2*step,power:8+4*rank+step,tempo:1+rank+Math.floor(step/2)})[stat];
+  return {stat,target,trigger,amount};
 }
 function growthDescription(c){
   const v=growthInfo(c),trigger=v.trigger==="victory"?"On victory":"After battle",amount="+"+v.amount+(["power","tempo"].includes(v.stat)?"%":"")+" permanent "+growthLabels[v.stat],target={element:c.element+(c.family===41?" Burn":c.family===189?" Poison":mentorCasts[c.family]?" "+mentorCasts[c.family].join("/"):" casting")+" allies",ahead:"ally ahead",strong:"highest-ATK non-training ally",stronghp:"highest-HP non-training ally",near:"adjacent allies"}[v.target];return trigger+", "+(v.target==="self"?"gain "+amount:"give "+target+" "+amount)+".";
@@ -146,13 +147,18 @@ function applyGrowth(owner,plan){for(const v of plan){const u=owner.team[v.targe
 function enemyCountText(v){return v.targets>1?"each of up to "+v.targets+" enemies":"one enemy"}
 function allyCountText(v,fallback){return v.targets>1?"each of up to "+v.targets+" weakest allies":fallback}
 
+// Non-overlapping displayed-rarity bands: no intrinsic lower-rarity form exceeds
+// a higher-rarity form in ATK, DEF, HP or cooldown efficiency. Role offsets and
+// stage bonuses fit within each band, including Celestial awakenings.
 const roleStats={tank:[12,9,128],damage:[16,4,103],assassin:[16,4,101],controller:[13,4,103],healer:[12,4,105],support:[12,4,103],summoner:[12,4,103]};
+function rarityRank(c){return Math.max(0,rarity.indexOf(c.rarity))}
 for(const c of catalog){
-  const rank=baseRanks.get(c.family),[atk,def,hp]=roleStats[c.role],step=Math.min(2,c.stage-1),apex=c.stage===4;
-  c.baseRank=rank;
-  c.attack=Math.round((atk+[0,16,40,72][c.stage-1])*(1+rank*.03));
-  c.defense=def+[0,5,13,23][c.stage-1]+Math.floor((rank+1)/2);
-  c.hp=Math.round((hp+[0,85,210,380][c.stage-1])*(1+rank*.025))+flatHealthBonus-legacyFlatHealthBonus;
+  const rank=rarityRank(c),[atk,def,hp]=roleStats[c.role],step=c.stage-1;
+  c.baseRank=baseRanks.get(c.family);
+  c.attack=atk+11*rank+2*step;
+  c.defense=def+9*rank+step;
+  c.hp=hp+flatHealthBonus-legacyFlatHealthBonus+60*rank+9*step;
+  c.cd=Math.round((5-.35*rank-.1*step)*1000)/1000;
 }
 const removedCreatureId=id=>Number.isInteger(id)&&(id>=132&&id<=134||id>=681&&id<=719);
 const activeFamilyIds=Object.freeze([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,41,43,46,48,50,52,53,55,57,59,62,64,66,68,70,72,74,76,78,80,82,83,86,88,89,92,95,97,99,101,103,104,106,108,111,113,115,116,118,121,123,125,127,129,130,133,135,136,139,141,143,145,147,148,150,153,156,158,159,162,164,165,167,170,172,174,176,177,180,182,185,187,189,191,194,196,198,200,202,203,207,208,211,213,215,216,220,222]);
@@ -461,48 +467,50 @@ function statChanges(before,after,keys=["attack","armor","maxHealth","shield","c
 function formatDuration(seconds){return String(whole(seconds*1000)/1000)+"s"}
 // Every ability scales intrinsically with stage, even at the same attack power.
 // Stage 1 behavior is retained; the shared resolver drives combat and descriptions.
-function coreValues(c,power,trainer=-1,boost=0){let q=power*(trainer===10?1.25:1)*(1+boost),shadow=trainer===13?1.5:1,spell=(trainer===10?1.25:1)*(1+boost),stage=c.stage,step=stage-1;switch(c.ability){
-case"burn":return {amount:whole((5+stage*3)*spell),duration:6+step*.5,targets:1};
-case"spread":return {amount:whole((5+stage*2)*spell),duration:6+step*.5,targets:stage>=3?3:2};
-case"poison":return {amount:whole((4+stage*2)*shadow*spell),duration:7+step*.5,targets:1};
-case"curse":return {amount:whole((25+stage*5)*shadow*spell),duration:6+step*.5};
-case"shield":return {amount:q*(150+15*step)/100};
-case"heal":return {amount:q*(170+15*step)/100};
-case"regen":return {amount:whole((5+stage*2)*spell),duration:5+step*.5};
-case"reflect":return {amount:whole((5+stage*2)*spell),duration:6+step*.5};
-case"haste":return {advance:.75+step*.25,radius:stage>=3?2:1};
-case"freeze":return {amount:1,duration:1.5+step*.25};
-case"slow":return {amount:5+step,duration:5+step*.5};
-case"silence":return {amount:1,duration:3+step*.5};
-case"cleanse":return {targets:Math.min(6,stage+1)};
-case"chain":{let percent=85+10*step;return {amount:q*percent/100,targets:3,percent}}
-case"crit":{let percent=200+20*step;return {amount:q*percent/100,percent}}
-case"drain":return {amount:q*(140+15*step)/100,fraction:(60+5*step)/100};
-case"grow":return {amount:3*stage};
-case"revive":return {fraction:(45+5*step)/100,synergyFraction:(60+5*step)/100};
-case"summon":return {hp:24+stage*10+flatHealthBonus+(trainer===3?20:0),attack:8+stage*3+([3,15].includes(trainer)?7:0),armor:1+step,synergyHp:18};
-case"multicast":return {amount:q*(100+15*step)/100,targets:2};
-case"train":return {amount:growthInfo(c).amount};
-case"shock":return {amount:whole((10+stage*4)*spell),duration:5+step*.5,targets:3};
-default:{let percent=240+20*step;return {amount:q*percent/100,percent}}}}
+// Same-ability potency is monotone across displayed rarity, then evolution.
+// Target count variants remain distinct but never penalize per-target magnitude.
+function coreValues(c,power,trainer=-1,boost=0){
+ const q=power*(trainer===10?1.25:1)*(1+boost),shadow=trainer===13?1.5:1,spell=(trainer===10?1.25:1)*(1+boost),rank=rarityRank(c),step=c.stage-1;
+ const duration=(base,per=.25)=>Math.round((base+rank*per+step*.05)*100)/100,percent=(base,per=8)=>base+rank*per+step*2;
+ const area=(base)=>Math.max(base,c.castCount||0);
+ switch(c.ability){
+ case"burn":return {amount:whole((8+4*rank+step)*spell),duration:duration(6),targets:1};
+ case"spread":return {amount:whole((7+3*rank+step)*spell),duration:duration(6),targets:area(rank>=6?6:rank>=5?4:rank>=2?3:2)};
+ case"poison":return {amount:whole((6+3*rank+step)*shadow*spell),duration:duration(7),targets:area(rank>=6?3:1)};
+ case"curse":return {amount:whole((25+5*rank+step)*shadow*spell),duration:duration(6)};
+ case"shield":return {amount:q*percent(150)/100,targets:area(rank>=6?2:rank>=5?2:1)};
+ case"heal":return {amount:q*percent(170)/100,targets:area(rank>=5?2:1)};
+ case"regen":return {amount:whole((7+3*rank+step)*spell),duration:duration(5)};
+ case"reflect":return {amount:whole((7+3*rank+step)*spell),duration:duration(6),targets:area(1)};
+ case"haste":return {advance:Math.round((.7+.15*rank+.05*step)*100)/100,radius:rank>=3?2:1};
+ case"freeze":return {amount:1,duration:duration(1.25,.16),targets:area(1)};
+ case"slow":return {amount:Math.min(12,5+rank+Math.floor(step/2)),duration:duration(5),targets:area(1)};
+ case"silence":return {amount:1,duration:duration(2.5,.25),targets:area(1)};
+ case"cleanse":return {targets:Math.min(6,2+Math.floor(rank/2)+Math.floor(step/2))};
+ case"chain":{const p=percent(85,6);return {amount:q*p/100,targets:area(rank>=5?4:3),percent:p}}
+ case"crit":{const p=percent(200,8);return {amount:q*p/100,percent:p}}
+ case"drain":return {amount:q*percent(140)/100,fraction:(55+rank*4+step)/100};
+ case"grow":return {amount:3+3*rank+step};
+ case"revive":return {fraction:(40+rank*5+step)/100,synergyFraction:(55+rank*5+step)/100};
+ case"summon":return {hp:174+rank*30+step*8+(trainer===3?20:0),attack:11+rank*6+step+([3,15].includes(trainer)?7:0),armor:1+rank*2+step,synergyHp:18};
+ case"multicast":return {amount:q*percent(100)/100,targets:2};
+ case"train":return {amount:growthInfo(c).amount};
+ case"shock":return {amount:whole((14+4*rank+step)*spell),duration:duration(5),targets:area(3)};
+ default:{const p=percent(240,8);return {amount:q*p/100,percent:p}}
+ }
+}
 function abilityValues(c,power,trainer=-1,boost=0,permanentPower=0){
-  const bonus=Math.min(maxPower,Math.max(0,permanentPower||0))/100;
-  const v=coreValues(c,power,trainer,boost+bonus);
-  const baseAttack=Math.round(roleStats[c.role][0]*(1+c.baseRank*.03));
-  const invested=1+Math.min(3,Math.max(0,power-baseAttack)*.025),stageFactor=[1,1.4,1.8,2.5][c.stage-1];
-  if(["burn","spread","poison","regen","reflect","shock","curse"].includes(c.ability))v.amount=whole(Math.min(c.ability==="curse"?90:1000,v.amount*invested*stageFactor));
-  if(c.ability==="slow")v.amount=Math.min(12,whole(v.amount*(1+Math.min(.75,(invested-1)+bonus))));
-  if(["freeze","silence"].includes(c.ability))v.duration=Math.round(v.duration*(1+Math.min(.5,(invested-1)*.2+bonus*.25))*100)/100;
-  if(c.ability==="summon"){v.hp=whole((v.hp+[0,30,75,135][c.stage-1])*(1+bonus));v.attack=whole((v.attack+[0,3,8,15][c.stage-1])*(1+bonus)*invested);v.armor+=Math.round(bonus*3);}
-  if(c.ability==="grow")v.amount=whole(v.amount*stageFactor);
-  if(c.ability==="haste")v.advance=Math.round(v.advance*(1+Math.min(.5,bonus*.25))*100)/100;
-  if(c.ability==="revive"){v.fraction=Math.min(.95,v.fraction*(1+bonus*.2));v.synergyFraction=Math.min(.95,v.synergyFraction*(1+bonus*.2));}
-  if(c.castCount){
-    v.targets=c.castCount;
-    if(["poison","slow","shield","heal","reflect","spread","chain"].includes(c.ability)){const factor=c.castCount>=6?.55:.8;v.amount=Math.max(1,whole(v.amount*factor));if(v.percent!==undefined)v.percent=whole(v.percent*factor);}
-    if(["freeze","silence"].includes(c.ability))v.duration=Math.round(v.duration*.75*100)/100;
-  }
-  return v;
+ const bonus=Math.min(maxPower,Math.max(0,permanentPower||0))/100;
+ const v=coreValues(c,power,trainer,boost+bonus);
+ // Intrinsic attack is already priced into rarity; only actual investment amplifies statuses again.
+ const invested=1+Math.min(3,Math.max(0,power-c.attack)*.025);
+ if(["burn","spread","poison","regen","reflect","shock","curse"].includes(c.ability))v.amount=whole(Math.min(c.ability==="curse"?90:1000,v.amount*invested));
+ if(c.ability==="slow")v.amount=Math.min(12,whole(v.amount*(1+Math.min(.75,(invested-1)+bonus))));
+ if(["freeze","silence"].includes(c.ability))v.duration=Math.round(v.duration*(1+Math.min(.5,(invested-1)*.2+bonus*.25))*100)/100;
+ if(c.ability==="summon"){v.hp=whole(v.hp*(1+bonus));v.attack=whole(v.attack*(1+bonus)*invested);v.armor+=Math.round(bonus*3)}
+ if(c.ability==="haste")v.advance=Math.round(v.advance*(1+Math.min(.5,bonus*.25))*100)/100;
+ if(c.ability==="revive"){v.fraction=Math.min(.95,v.fraction*(1+bonus*.2));v.synergyFraction=Math.min(.95,v.synergyFraction*(1+bonus*.2))}
+ return v;
 }
 // Compact ability readout: intrinsic cast output before target-specific and
 // conditional synergy modifiers. Uses current effective attack, not base attack.
