@@ -777,3 +777,16 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 .milestone-icon{display:grid;place-items:center;flex:0 0 43px;height:43px;border:1px solid #b99a62;border-radius:50%;color:#f3d39b;background:#171c29}.milestone-icon svg{width:25px;height:25px}.milestone-bonus b{color:var(--gold)}
 @media(min-width:600px){.milestone-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.milestone-card{flex-direction:column;align-items:flex-start;min-height:145px}}
 @media(max-height:500px) and (orientation:landscape){.milestone-card{min-height:100px;padding:7px;gap:5px}.milestone-icon{height:30px;flex-basis:30px}}
+
+/* Wandering merchant and targeted awakening */
+.special-shop-link{width:100%;min-height:30px;padding:3px 8px;font-size:.78rem;color:#f3d39b;border-color:#ae8b50;background:linear-gradient(100deg,#493620,#262938)}
+.special-stock,.stone-targets{display:grid;gap:7px}
+.special-offer{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#192433}
+.special-offer.stone-offer{border-color:#ad8c50;background:linear-gradient(110deg,#49392455,#192433)}
+.special-art,.stone-art{display:grid;place-items:center;width:100%;aspect-ratio:1}
+.special-art svg,.stone-art svg{display:block;width:100%;height:100%}
+.special-info,.stone-target>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.special-info b,.stone-target b{color:#f3d39b;font-size:.86rem}.special-info small,.stone-target small{font-size:.72rem;color:var(--muted);line-height:1.25}
+.special-offer button{max-width:125px;white-space:normal;font-size:.72rem;padding:5px 7px}
+.stone-target{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;text-align:left;gap:8px;padding:7px;border-color:#ad8c50}
+@media(max-width:360px){.special-offer{grid-template-columns:32px minmax(0,1fr) 88px;gap:5px;padding:5px}.special-offer button{font-size:.65rem}.stone-target{grid-template-columns:42px minmax(0,1fr) 42px}}
