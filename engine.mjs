@@ -110,7 +110,7 @@ function growthInfo(c){
   if(c?.ability!=="train"||!growthSpecs[c.family])return null;
   const [stat,target,trigger,base]=growthSpecs[c.family];
   const rank=rarity.indexOf(c.rarity),step=c.stage-1;
-  const amount=({attack:3+3*rank+step,defense:2+2*rank+step,hp:12+8*rank+2*step,power:8+4*rank+step,tempo:1+rank+Math.floor(step/2)})[stat];
+  const amount=({attack:3+3*rank+step,defense:2+2*rank+Math.min(step,1),hp:12+8*rank+2*step,power:8+4*rank+step,tempo:1+rank+Math.floor(step/2)})[stat];
   return {stat,target,trigger,amount};
 }
 function growthDescription(c){
@@ -395,7 +395,7 @@ function strategicFormation(units,trainer=0,effort=2){
   return out;
 }
 function recruitmentAdvice(s,id){const c=creatures[id],p=purchasePreview(s,id);if(!c||!p)return null;const mentors=[],targets=[];for(const u of s.team.slice(0,6)){if(!u)continue;const a=creatures[u.id];if(growthInfo(a)?.target==="element"&&elementTrainingTarget(a,c))mentors.push(a.name);if(growthInfo(c)?.target==="element"&&elementTrainingTarget(c,a))targets.push(a.name)}const next=creatures[p.id];return {mentors,targets,merges:p.merges,stage:p.stage,delta:{attack:next.attack-c.attack,defense:next.defense-c.defense,hp:next.hp-c.hp}}}
-function strategicUnitValue(u){const c=creatures[u.id],g=growthInfo(c);return c.stage*24+c.attack+(u.attack||0)*1.5+(u.defense||0)*2+(u.hp||0)*.13+(u.power||0)*.5+(u.tempo||0)*2+(g&&g.target!=="self"?7:0)}
+function strategicUnitValue(u){const c=creatures[u.id],g=growthInfo(c);return rarityRank(c)*8+c.stage*4+c.attack+(u.attack||0)*1.5+(u.defense||0)*2+(u.hp||0)*.13+(u.power||0)*.5+(u.tempo||0)*2+(g&&g.target!=="self"?7:0)}
 function ai(seed,day,region,mode,packIds){let r=rng(seed),budget=opponentBudget(day),s=start(seed,trainerIds[Math.floor(r()*trainerIds.length)],region,"Classic",packIds??regionalEnemyPacks(region));s.day=day;s.gold=budget.gold+(mode==="Boss Rush"?16:0);refresh(s,true);let choices=regionFocus[region]||regionFocus[0],focus=choices[Math.floor(r()*choices.length)];if(s.trainer===3)focus="summon";if(s.trainer===11)focus="heal";let limit=Math.min(6,2+Math.floor(day/2));for(let i=0;i<Math.min(50,8+day*3);i++){let offers=s.shop.map((o,i)=>({o,i})).filter(({o})=>o&&o.kind==="unit"&&canBuy(s,i));let score=({o})=>{let c=creatures[o.id],p=purchasePreview(s,o.id),roles=s.team.filter(Boolean).map(u=>creatures[u.id].role),copy=s.team.filter(u=>u?.id===c.id).length;const growth=growthInfo(c),supportCount=s.team.filter(u=>u&&creatures[u.id].ability==="train"&&growthInfo(creatures[u.id]).target!=="self").length;const mentorFit=s.team.filter(u=>u&&(growth?.target==="element"&&elementTrainingTarget(c,creatures[u.id])||growthInfo(creatures[u.id])?.target==="element"&&elementTrainingTarget(creatures[u.id],c))).length;return(c.ability===focus?8:0)+Math.min(12,mentorFit*4)+(growth&&growth.target!=="self"&&supportCount<2&&day>=3?5:0)+copy*5+(p?.merges||0)*12+(c.role==="tank"&&roles.filter(x=>x==="tank").length<2?7:0)+(["healer","support"].includes(c.role)&&!roles.some(x=>["healer","support"].includes(x))?5:0)+c.attack/10+3*synergyIds({trainer:s.trainer,team:arrangeTeam([...s.team.filter(Boolean),{id:c.id,equip:-1}].slice(0,6))}).length};offers.sort((a,b)=>score(b)-score(a));if(offers.length&&canBuy(s,offers[0].i)){buy(s,offers[0].i)}else if(!reroll(s))break;if(s.team.filter(Boolean).length>=limit&&i>=day)break}// Every region receives the same separate round-based investment budget.
 if(budget.attempts){s.gold+=budget.upgrades;const attempts=budget.attempts;for(let j=0;j<attempts;j++){let options=s.shop.flatMap((o,i)=>o&&canBuy(s,i)&&(o.kind==="equip"||o.kind==="item"&&statKeys.includes(items[o.id][1]))?[{o,i}]:[]);let rank=({o})=>{const d=(o.kind==="equip"?equipment:items)[o.id],scope=itemScope(o.kind,o.id),matches=s.team.filter(u=>u&&applies(creatures[u.id],scope)).length;return matches===0?0:matches*(o.kind==="equip"?2:1)+(["attack","armor","defense","hp","teamattack","teamdefense","teamhp","burn","poison","heal","shield"].includes(d[1])?4:0)};options.sort((a,b)=>rank(b)-rank(a)||a.o.price-b.o.price||a.i-b.i);if(options.length&&rank(options[0])>0){if(!buy(s,options[0].i))break}else if(!reroll(s))break}}
 let chosen=s.team.filter(Boolean).sort((a,b)=>strategicUnitValue(b)-strategicUnitValue(a)).slice(0,limit);chosen=strategicFormation(chosen,s.trainer,budget.formationEffort);for(let u of chosen.filter(Boolean)){u.attack+=Math.min(300,Math.floor(day*.5));u.hp+=Math.min(800,day*2);if(day>4&&s.gold>=10&&r()<.65){let role=creatures[u.id].role,keys=role==="tank"?["armor","hp","shield","reflect","taunt","fortify"]:role==="healer"||role==="support"?["heal","cd","haste","ward","overcharge"]:["attack","crit","speed","burn","bleed","poison","multicast"];let pool=equipment.map((x,id)=>({x,id})).filter(({x})=>keys.includes(x[1]));u.equip=pool[Math.floor(r()*pool.length)].id;s.gold-=10}}// Approximate a limited number of prior rounds for generated AI teams.
@@ -475,7 +475,7 @@ function coreValues(c,power,trainer=-1,boost=0){
  const area=(base)=>Math.max(base,c.castCount||0);
  switch(c.ability){
  case"burn":return {amount:whole((8+4*rank+step)*spell),duration:duration(6),targets:1};
- case"spread":return {amount:whole((7+3*rank+step)*spell),duration:duration(6),targets:area(rank>=6?6:rank>=5?4:rank>=2?3:2)};
+ case"spread":return {amount:whole((7+3*rank+step)*spell),duration:duration(6),targets:area(rank>=5?4:rank>=2?3:2)};
  case"poison":return {amount:whole((6+3*rank+step)*shadow*spell),duration:duration(7),targets:area(rank>=6?3:1)};
  case"curse":return {amount:whole((25+5*rank+step)*shadow*spell),duration:duration(6)};
  case"shield":return {amount:q*percent(150)/100,targets:area(rank>=6?2:rank>=5?2:1)};
@@ -486,7 +486,7 @@ function coreValues(c,power,trainer=-1,boost=0){
  case"freeze":return {amount:1,duration:duration(1.25,.16),targets:area(1)};
  case"slow":return {amount:Math.min(12,5+rank+Math.floor(step/2)),duration:duration(5),targets:area(1)};
  case"silence":return {amount:1,duration:duration(2.5,.25),targets:area(1)};
- case"cleanse":return {targets:Math.min(6,2+Math.floor(rank/2)+Math.floor(step/2))};
+ case"cleanse":return {targets:Math.min(6,2+Math.floor((rank+1)/2))};
  case"chain":{const p=percent(85,6);return {amount:q*p/100,targets:area(rank>=5?4:3),percent:p}}
  case"crit":{const p=percent(200,8);return {amount:q*p/100,percent:p}}
  case"drain":return {amount:q*percent(140)/100,fraction:(55+rank*4+step)/100};
