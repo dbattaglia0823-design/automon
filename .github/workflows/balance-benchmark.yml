@@ -1,0 +1,29 @@
+name: Expedition balance benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/balance.mjs'
+      - '.github/workflows/balance-benchmark.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mythbound-balance
+  cancel-in-progress: true
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Run 2,400 deterministic expeditions
+        run: node scripts/balance.mjs 10 30 > balance-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expedition-balance-results
+          path: balance-results.json
