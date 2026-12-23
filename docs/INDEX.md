@@ -1,6 +1,6 @@
-# v0.15.0 — Guardian counterplay and monster contributions
+# v0.15.0 — Build variety, guardian counterplay and monster contributions
 
-[Guardian counterplay](guardian-counterplay.md) — locked targets, region-specific defenses and telegraphed signature attacks. [Contribution report](CONTRIBUTIONS.md) — actual per-creature damage, healing, mitigation, meaningful effects and recorded training, with accurate incomplete-history labels and no synthetic MVP metric. Four element packs, the curated roster, Rally, shop locks, evolution previews, investments and the 20-win Expedition remain unchanged.
+[Archetype benchmark and focused shield fix](ARCHETYPE_BALANCE.md) — equal-investment builds remain competitive; poison and rapid attackers benefit from compatible training; full-shield targets no longer waste casts. [Guardian counterplay](guardian-counterplay.md) — locked targets, region-specific defenses and telegraphed signature attacks. [Contribution report](CONTRIBUTIONS.md) — actual per-creature damage, healing, mitigation, meaningful effects and recorded training, with accurate incomplete-history labels and no synthetic MVP metric. Four element packs, the curated roster, Rally, shop locks, evolution previews, investments and the 20-win Expedition remain unchanged.
 
 # v0.14.1 — Rally replaces combat summoning
 

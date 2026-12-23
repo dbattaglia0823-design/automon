@@ -8,7 +8,7 @@ New battles have contributionVersion: 1 and a contribution dictionary keyed by c
 - Healing is actual HP restored (overhealing excluded); regeneration goes to its applying source, not the recipient. Revivals are separate counts and actual revived HP.
 - Shield given is granted capacity, not claimed as absorbed damage. Shield absorbed is actual damage expended from that creature's shield, including rear-ally guard interception. HP lost counts actual health removed, including attrition and damage subsequently healed.
 - Buff and control counts are actual successful applications or meaningful refreshes. Cleanse counts affected, active statuses removed. Cast advance records actual seconds removed from deadlines; training shows the source's specific permanent stat awards on settlement. The battle report marks these as pending until Next round.
-- Run summaries aggregate each recruited UID across evolution/formation moves, retaining sold or replaced units. Legacy records without new telemetry show their original recorded metrics and coverage note; unrecorded data is not filled with zero or inferred. When older summaries stored just one known unit, only that unit's recorded metrics can be displayed.
+- Run summaries aggregate each recruited UID across evolution/formation moves, retaining sold or replaced units. Older summaries lacking UID can only group by known creature ID. Legacy records without new telemetry show their original recorded metrics and coverage note; unrecorded data is not filled with zero or inferred. When older summaries stored just one known unit, only that unit's recorded metrics can be displayed.
 
 ## Validation
 

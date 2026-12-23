@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/engine.test.mjs tests/playback.test.mjs tests/party.test.mjs tests/enemy-roster.test.mjs tests/boss-curve.test.mjs tests/expedition-pressure.test.mjs",
-    "check": "node --check engine.mjs && node --check art.mjs && node --check game.mjs && node --check sw.js && node --check scripts/balance.mjs && node --check playback.mjs && node --check scripts/party-sample.mjs && node --check scripts/enemy-study.mjs && node --check scripts/enemy-audit.mjs",
+    "test": "node --test tests/engine.test.mjs tests/playback.test.mjs tests/party.test.mjs tests/enemy-roster.test.mjs tests/boss-curve.test.mjs tests/expedition-pressure.test.mjs tests/archetype.test.mjs",
+    "check": "node --check engine.mjs && node --check art.mjs && node --check game.mjs && node --check sw.js && node --check scripts/balance.mjs && node --check playback.mjs && node --check scripts/party-sample.mjs && node --check scripts/enemy-study.mjs && node --check scripts/enemy-audit.mjs && node --check scripts/archetype-sample.mjs && node --check scripts/archetype-policy.mjs",
     "build": "node scripts/build.mjs",
     "smoke": "node tests/browser.mjs",
     "balance": "node scripts/balance.mjs"

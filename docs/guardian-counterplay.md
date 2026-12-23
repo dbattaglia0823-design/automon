@@ -18,3 +18,6 @@ If the guardian is frozen, stunned or silenced at impact, its signature is modes
 - Existing guardian schedule, opening-budget, deterministic warning, Eclipse and cancellation fixtures pass.
 - Added target-set/impact-receipt verification and shield mitigation fixture.
 - 96 matched synthetic boss encounters (16 per region, days 10 and 20) with the same player and normalized enemy: baseline versus updated wins 22 vs 21, one outcome changed, five regions unchanged. Corresponding 96 ordinary encounter results are byte-for-byte identical. These are bounded engineering fixtures, not a proof of human difficulty parity.
+
+
+Combined v0.15.0 integration check (including capped-shield targeting and new report telemetry): 216 same-player, normalized standard boss/ordinary pairs across all six biomes, days 10/15/20 and 12 seeds. Ordinary wins were 140/216 in both versions (all match outcomes preserved); guardian wins 75/216 → 76/216 (one changed Abyssal outcome). All 216 sampled late normal squads retained six monsters. This validates preservation of the existing difficulty direction, not equal championship probabilities.
