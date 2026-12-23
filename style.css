@@ -845,3 +845,19 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 .boss-banner [hidden]{display:none!important}
 .boss-banner.telegraph-active{background:#62331c;border-color:#ffd68d;color:#ffedcc;box-shadow:inset 0 0 0 1px #ffd68d;font-weight:800}
 .boss-banner #boss-telegraph{letter-spacing:.02em}
+
+
+/* Monster contribution report — one compact row per unit; no aggregate score. */
+.contribution-summary{font-weight:650;color:#e6d5b8;margin:0 0 8px;font-size:.9rem}
+.contribution-note{font-size:.78rem;line-height:1.4;margin:0 0 8px}
+.contribution-list{display:grid;gap:7px;min-width:0}
+.contribution-row{min-width:0;border:1px solid #485369;background:#152238b3;border-radius:9px;padding:8px 10px;display:grid;gap:6px;margin:0}
+.contribution-identity{display:flex;gap:9px;align-items:center;min-width:0}
+.report-creature{width:40px;height:40px;flex:none}.report-creature svg{width:100%;height:100%}
+.contribution-identity h3{margin:0;font-size:.94rem;color:#f1e4cf;overflow-wrap:anywhere;line-height:1.2}.contribution-identity h3 small{color:#abbac5;font-size:.72rem;font-weight:400}
+.contribution-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+.contribution-values>div{background:#222f43;padding:5px 6px;border-radius:5px;display:grid;gap:2px;min-width:0}
+.contribution-values b{font-size:.9rem;line-height:1.15;color:#f0d494;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.contribution-values span{font-size:.68rem;line-height:1.2;color:#b8c9dc;overflow-wrap:anywhere}
+.contribution-effects{display:flex;flex-wrap:wrap;gap:4px 7px;font-size:.73rem;line-height:1.2;color:#c0d2df}.contribution-effects span{background:#253b45;border-radius:4px;padding:4px 5px;max-width:100%;overflow-wrap:anywhere}.contribution-effects b{color:#aaf0cc}
+@media(min-width:650px){.contribution-values{grid-template-columns:repeat(5,minmax(0,1fr))}}

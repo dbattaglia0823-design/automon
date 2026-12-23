@@ -856,3 +856,39 @@ test("Rally plus Revival retains the earned challenge and older summon records",
  }
  profile.records=[{...base,rally:true}];assert.ok(!E.profileProgress(profile).rewards.find(r=>r.id==="challenge-undying").unlocked);
 });
+
+test("per-monster contribution accounting splits stacked status ticks and conserves actual damage",()=>{
+ const unit=(id,hp=1000,attack=20)=>makeUnit(id,-1,hp,attack),owner={trainer:4,team:[unit(0),unit(0)]},enemy={trainer:4,team:[unit(3,4000)]},r=E.battle(owner,enemy,"two-burners"),c=r.contributions;
+ assert.equal(r.contributionVersion,1);
+ assert.ok(c["0:0"].statusDamage>0&&c["0:1"].statusDamage>0);
+ assert.equal(c["0:0"].damage+c["0:1"].damage,r.stats["0:0"].damage+r.stats["0:1"].damage);
+ assert.equal(c["0:0"].statusDamage+c["0:1"].statusDamage,r.stats["0:0"].dotDamage+r.stats["0:1"].dotDamage);
+ assert.ok(Math.abs(c["0:0"].statusDamage-c["0:1"].statusDamage)<200);
+ assert.equal(c["1:0"].hpLost,r.initial["1:0"].health+c["1:0"].healing+c["1:0"].reviveHP-r.final["1:0"].stats.health);
+ for(const v of Object.values(c))assert.ok(Object.values(v).every(n=>Number.isFinite(n)&&n>=0));
+});
+test("healing source receives actual regeneration credit, and tanks account for real absorbed shields",()=>{
+ const regen=E.catalog.find(c=>c.ability==="regen"&&c.stage===1),shield=E.catalog.find(c=>c.ability==="shield"&&c.stage===1),unit=(id,hp=2000,atk=0)=>makeUnit(id,-1,hp,atk);
+ const owner={trainer:4,team:[unit(3),null,unit(regen.id),unit(shield.id)]},enemy={trainer:4,team:[unit(3,3000,55)]},r=E.battle(owner,enemy,"report-regen"),c=r.contributions;
+ assert.ok(c["0:2"].healing>0);assert.equal(c["0:0"].healing,0);
+ assert.ok(c["0:3"].shieldGranted>0);assert.ok(c["0:0"].shieldAbsorbed>0);
+ assert.equal(Object.entries(c).filter(([key])=>key.startsWith("0:")).reduce((n,[,v])=>n+v.healing,0),r.log.filter(e=>e.type==="heal"&&e.to?.startsWith("0:")).reduce((n,e)=>n+e.n,0));
+ assert.equal(c["0:0"].hpLost,r.initial["0:0"].health+r.log.filter(e=>["heal","revive"].includes(e.type)&&e.to==="0:0").reduce((n,e)=>n+e.n,0)-r.final["0:0"].stats.health);
+});
+test("contribution reports preserve stable unit identity, full-log independence and missing legacy measurements",()=>{
+ const s=E.start("report-identities",4),mentor=E.catalog.find(c=>c.stage===1&&E.growthInfo(c)?.target==="self"),rally=E.activeCreatures.find(c=>c.ability==="rally");
+ s.team[0]=E.unit(s,rally.id);s.team[0].hp=10000;s.team[1]=E.unit(s,mentor.id);s.team[1].hp=10000;
+ const enemy={trainer:4,team:[makeUnit(3,-1,10000)],focus:"proof"},b=E.battle(s,enemy,"contribution");
+ const before=E.battleUnitContributions(s,b),withoutLog=E.battleUnitContributions(s,{...b,log:[]});assert.deepEqual(before,withoutLog);
+ assert.ok(before[0].contribution.buffs>0);
+ if(b.growth.length)assert.equal(before[1].contribution.trainAttack+before[1].contribution.trainDefense+before[1].contribution.trainHP,b.growth.filter(g=>g.source===1).reduce((n,g)=>n+g.amount,0));
+ s.phase="result";s.pending={enemy,result:b};assert.ok(E.settle(s));
+ const tracked=s.history.at(-1),old={win:true,battleSummary:{units:[{uid:999,id:3,damage:77,heal:0,shield:0},{uid:before[0].uid,id:rally.id,damage:13,heal:0,shield:0}]}};
+ const report=E.expeditionSummary([old,tracked,{win:false}]);
+ assert.equal(report.trackedBattles,2);assert.equal(report.contributionBattles,1);
+ const row=report.units.find(u=>u.uid===before[0].uid);
+ assert.equal(row.battles,2);assert.equal(row.contributionBattles,1);assert.deepEqual(row.contribution,before[0].contribution);
+ assert.equal(report.units.find(u=>u.uid===999).contribution,undefined);
+ const newId=rally.id+1;const evolved=JSON.parse(JSON.stringify(tracked));evolved.battleSummary.units[0].id=newId;
+ const multi=E.expeditionSummary([tracked,evolved]);assert.equal(multi.units.find(u=>u.uid===before[0].uid).id,newId);assert.equal(multi.units.find(u=>u.uid===before[0].uid).contribution.damage,before[0].contribution.damage*2);
+});
