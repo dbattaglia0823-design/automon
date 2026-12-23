@@ -273,7 +273,26 @@ function scaleOpponent(enemy,region,endlessPercent=100){let combined=endlessPerc
 const regions=[["Emerald Wilds",["Nature","Wind","Venom"],"#234d3b"],["Ashen Peaks",["Fire","Earth","Dragon"],"#743b32"],["Frozen Expanse",["Ice","Light","Spirit"],"#34566d"],["Abyssal Depths",["Water","Shadow","Psychic"],"#194a60"],["Clockwork Dominion",["Metal","Electric","Earth"],"#5c5041"],["Celestial Rift",["Cosmic","Dragon","Light"],"#503a73"]];
 const regionFocus=Object.freeze([["train","poison","haste"],["burn","burst","crit"],["freeze","shield","revive"],["heal","curse","silence"],["shield","chain","shock"],["multicast","burst","shield"]]);
 function regionalEnemyPacks(region){return (regions[region]||regions[0])[1].map(element=>"element-"+element.toLowerCase()).sort()}
-function expeditionPressure(s){const d=Math.min(30,Math.max(1,s.day));return s.mode==="Sandbox"?100:Math.round(100+Math.max(0,d-3)*3+Math.max(0,d-8)**2*.62)}
+// Standard expeditions use a shared battle-opening budget, not region tiers and not
+// rubber-banding against the player. Special modes retain their own pressure rules.
+const isStandardExpedition=s=>s.mode==="Classic"&&s.challenge!=="guardian";
+function expeditionBudget(day){const t=Math.max(0,Math.min(29,day-1));return 108+51*t+1.95*t*t+8*Math.max(0,t-6)**1.6}
+function expeditionPressure(s){const d=Math.min(30,Math.max(1,s.day));return isStandardExpedition(s)?Math.round(100*expeditionBudget(d)/expeditionBudget(1)):s.mode==="Sandbox"?100:Math.round(100+Math.max(0,d-3)*3+Math.max(0,d-8)**2*.62)}
+function openingBudgetIndex(enemy){
+ const q=synergyIds(enemy);return enemy.team.slice(0,6).reduce((sum,u,i)=>{if(!u)return sum;const z=openingStats(enemy,u,i,q);
+ return sum+z.attack*1.5+z.armor*.65+(z.health+z.shield*.5)*.12},0);
+}
+function expeditionOpponent(raw,s){
+ if(!isStandardExpedition(s))return scaleOpponent(enhanceGauntlet(raw,s),s.region,expeditionPressure(s));
+ const budget=expeditionBudget(s.day),step=expeditionBudget(s.day)-expeditionBudget(Math.max(1,s.day-1));
+ // Preserve a little composition variance. Adjacent ordinary bands never overlap.
+ const band=Math.min(budget*.035,Math.max(5,step*.3));
+ const measured=openingBudgetIndex(raw);if(!(measured>0))return raw;
+ const goal=budget+(Math.tanh((measured-budget)/budget))*band;
+ const guardian=!!raw.boss,desired=goal*(guardian?1.15:1);
+ // New opponents only. Don't scale proc chances, control durations, cooldowns, or player investments.
+ return {...raw,enemyPace:{v:1,scale:Math.min(8,Math.max(.12,desired/measured)),target:Math.round(desired),guardian}};
+}
 function opponentBudget(day){return {gold:24+day*12+Math.max(0,day-5)*9,upgrades:day>=3?Math.min(420,day*8+Math.max(0,day-5)*12):0,attempts:day>=3?Math.min(30,Math.floor((day-1)/2)+4+Math.floor(Math.max(0,day-6)*.8)):0,formationEffort:day>=12?3:2}}
 const equipment=[["Iron Aegis","armor",5],["Moon Fang","attack",7],["Heartstone","hp",30],["Quickglass","speed",.5],["Ember Sigil","burn",3],["Viper Fang","poison",3],["Saint's Bell","heal",8],["Mirror Shard","reflect",4],["Lucky Coin","gold",1],["Star Lens","crit",.18],["Blood Chalice","drain",.25],["Dawn Ward","shield",20],["Hourglass","cd",.18],["Titan Plate","armor",9],["Comet Spear","attack",12],["Vital Orb","hp",45]];
 const items=[["Might draught","attack",3],["Bark tonic","defense",2],["Heart fruit","hp",15],["Evolution stone","evolve",1],["Gold pouch","gold",5],["Refresh ticket","reroll",1],["Titan elixir","hp",30],["War scroll","attack",6],["Steel fruit","defense",4],["Royal purse","gold",8]];
@@ -508,11 +527,134 @@ function strategicFormation(units,trainer=0,effort=2){
 function recruitmentAdvice(s,id){const c=creatures[id],p=purchasePreview(s,id);if(!c||!p)return null;const mentors=[],targets=[],adjacentMentors=[],adjacentTargets=[];for(const u of s.team.slice(0,6)){if(!u)continue;const a=creatures[u.id];if(growthInfo(a)?.target==="element"){adjacentMentors.push(a.name);if(elementTrainingTarget(a,c))mentors.push(a.name)}if(growthInfo(c)?.target==="element"){adjacentTargets.push(a.name);if(elementTrainingTarget(c,a))targets.push(a.name)}}const next=creatures[p.id];return {mentors,targets,adjacentMentors,adjacentTargets,merges:p.merges,stage:p.stage,delta:{attack:next.attack-c.attack,defense:next.defense-c.defense,hp:next.hp-c.hp}}}
 function strategicRoster(units,limit,trainer,focus,day){const pool=units.filter(Boolean),chosen=[];while(pool.length&&chosen.length<limit){let best=-1,value=-Infinity;for(let i=0;i<pool.length;i++){const u=pool[i],c=creatures[u.id],g=growthInfo(c),roles=chosen.map(x=>creatures[x.id].role),mentorTargets=g?.target==="element"?Math.min(3,chosen.length)+Math.max(0,chosen.filter(z=>elementTrainingTarget(c,creatures[z.id])).length-3)*.5:chosen.filter(z=>g?.target!=="self").length;const score=strategicUnitValue(u)+(roles.filter(r=>r==="tank").length<2&&c.role==="tank"?24:0)+(!roles.includes("healer")&&c.role==="healer"?20:0)+(c.ability===focus?18:0)+(day>=5&&g&&g.target!=="self"&&chosen.filter(z=>growthInfo(creatures[z.id])?.target!=="self"&&growthInfo(creatures[z.id])).length<2?15+mentorTargets*4:0)+(chosen.some(z=>growthInfo(creatures[z.id])?.target==="element")?12:0)+(chosen.some(z=>growthInfo(creatures[z.id])?.target==="element"&&elementTrainingTarget(creatures[z.id],c))?3:0);if(score>value){best=i;value=score}}chosen.push(pool.splice(best,1)[0])}return strategicFormation(chosen,trainer,day>=12?3:2)}
 function strategicUnitValue(u){const c=creatures[u.id],g=growthInfo(c);return rarityRank(c)*8+c.stage*4+c.attack+(u.attack||0)*1.5+(u.defense||0)*2+(u.hp||0)*.13+(u.power||0)*.5+(u.tempo||0)*2+(g&&g.target!=="self"?7:0)}
-function ai(seed,day,region,mode,packIds){let r=rng(seed),budget=opponentBudget(day),s=start(seed,trainerIds[Math.floor(r()*trainerIds.length)],region,"Classic",packIds??regionalEnemyPacks(region));s.day=day;s.trainerLevel=day>=24?3:day>=12?2:1;s.gold=budget.gold+(mode==="Boss Rush"?16:0);refresh(s,true);let choices=regionFocus[region]||regionFocus[0],focus=choices[Math.floor(r()*choices.length)];if(s.trainer===3)focus="summon";if(s.trainer===11)focus="heal";let limit=Math.min(6,2+Math.floor(day/2));for(let i=0;i<Math.min(90,8+day*4);i++){let offers=s.shop.map((o,i)=>({o,i})).filter(({o})=>o&&o.kind==="unit"&&canBuy(s,i));let score=({o})=>{let c=creatures[o.id],p=purchasePreview(s,o.id),roles=s.team.filter(Boolean).map(u=>creatures[u.id].role),copy=s.team.filter(u=>u?.id===c.id).length;const growth=growthInfo(c),supportCount=s.team.filter(u=>u&&creatures[u.id].ability==="train"&&growthInfo(creatures[u.id]).target!=="self").length;const mentorFit=s.team.filter(u=>u&&(growth?.target==="element"||growthInfo(creatures[u.id])?.target==="element")).length;return(c.ability===focus?8:0)+Math.min(12,mentorFit*4)+(growth&&growth.target!=="self"&&supportCount<2&&day>=3?5:0)+copy*5+(p?.merges||0)*12+(c.role==="tank"&&roles.filter(x=>x==="tank").length<2?7:0)+(["healer","support"].includes(c.role)&&!roles.some(x=>["healer","support"].includes(x))?5:0)+c.attack/10+3*synergyIds({trainer:s.trainer,team:arrangeTeam([...s.team.filter(Boolean),{id:c.id,equip:-1}].slice(0,6))}).length};offers.sort((a,b)=>score(b)-score(a));if(offers.length&&canBuy(s,offers[0].i)){buy(s,offers[0].i)}else if(!reroll(s))break;if(s.team.filter(Boolean).length>=limit&&i>=day+Math.max(0,day-7)*2)break}// Every region receives the same separate round-based investment budget.
-if(budget.attempts){s.gold+=budget.upgrades;const attempts=budget.attempts;for(let j=0;j<attempts;j++){let options=s.shop.flatMap((o,i)=>o&&canBuy(s,i)&&(o.kind==="equip"||o.kind==="item"&&statKeys.includes(items[o.id][1]))?[{o,i}]:[]);let rank=({o})=>{const d=(o.kind==="equip"?equipment:items)[o.id],scope=itemScope(o.kind,o.id),matches=s.team.filter(u=>u&&applies(creatures[u.id],scope)).length;return matches===0?0:matches*(o.kind==="equip"?2:1)+(["attack","armor","defense","hp","teamattack","teamdefense","teamhp","burn","poison","heal","shield"].includes(d[1])?4:0)};options.sort((a,b)=>rank(b)-rank(a)||a.o.price-b.o.price||a.i-b.i);if(options.length&&rank(options[0])>0){if(!buy(s,options[0].i))break}else if(!reroll(s))break}}
-let chosen=strategicRoster(s.team,limit,s.trainer,focus,day);for(let u of chosen.filter(Boolean)){u.attack+=Math.min(300,Math.floor(day*.5));u.hp+=Math.min(800,day*2);if(day>4&&s.gold>=10&&r()<.65){let role=creatures[u.id].role,keys=role==="tank"?["armor","hp","shield","reflect","taunt","fortify"]:role==="healer"||role==="support"?["heal","cd","haste","ward","overcharge"]:["attack","crit","speed","burn","bleed","poison","multicast"];let pool=equipment.map((x,id)=>({x,id})).filter(({x,id})=>keys.includes(x[1])&&applies(creatures[u.id],itemScope("equip",id)));if(pool.length)u.equip=pool[Math.floor(r()*pool.length)].id;s.gold-=10}}// Approximate a limited number of prior rounds for generated AI teams.
-const trained={team:chosen,blessings:s.blessings};for(let round=0;round<Math.min(16,Math.floor((day-1)*.65));round++)applyGrowth(trained,growthPlan(trained,round%3!==0));
-return{team:chosen,trainer:s.trainer,trainerLevel:s.trainerLevel,blessings:s.blessings,region,packIds:[...s.packIds],focus,name:["Ash","Rune","Vale","Nyx","Sol","Mire","Kite","Thorn","Echo","Onyx"][Math.floor(r()*10)]+" • "+focus+" AI"}}
+// Regional doctrine is complementary effects, not six copies of a single skill.
+// Each slot is a preference list; small early pools can fall back to useful roles.
+const enemyDoctrines=Object.freeze([
+ {name:"Toxic Growth",slots:[["regen"],["drain","regen"],["curse"],["poison","train"],["haste"],["chain","crit","poison"]]},
+ {name:"Ember Bastion",slots:[["shield"],["reflect"],["burn","spread"],["spread","burn"],["burst","crit"],["summon","grow","train"]]},
+ {name:"Frozen Sanctuary",slots:[["shield","reflect"],["burst","reflect"],["heal"],["freeze","slow"],["cleanse"],["revive","burst","freeze"]]},
+ {name:"Arcane Tide",slots:[["shield","reflect"],["heal","regen","drain"],["haste"],["multicast","chain"],["curse","silence"],["revive","summon","drain"]]},
+ {name:"Relay Engine",slots:[["shield"],["reflect","shield","train"],["chain"],["haste"],["shock","crit","burst"],["summon","burst"]]},
+ {name:"Astral Guard",slots:[["shield"],["reflect"],["heal","cleanse"],["haste"],["chain","multicast"],["multicast","burst","crit"]]}
+]);
+const enemyDirectAbility=new Set(["burst","crit","chain","multicast","burn","spread","poison","drain","summon","grow"]);
+// Roster construction reserves affordable bodies before evolving any of them.
+function enemyRecruits(s,limit,doctrine,random){
+ const max=tierWeights[shopTier(s)].length-1,base=runCreatures(s).filter(c=>c.stage===1&&rarityRank(c)<=max);
+ if(!base.length)return [];
+ const chosen=[],weight=new Map(base.map(c=>[c.id,random()]));
+ const flexible=doctrine.slots.map((p,i)=>[p,i]).filter(([p,i])=>i>=2&&p.length>1&&p.filter(ability=>base.some(c=>c.ability===ability)).length>1);
+ const flex=flexible.length?flexible[Math.floor(random()*flexible.length)][1]:-1;
+ const shift=1+Math.floor(random()*2);
+ const cheap=Math.min(...base.map(c=>creaturePrice(c.id,s.mode)));
+ for(let slot=0;slot<limit;slot++){
+  const remaining=limit-1-slot;let eligible=base.filter(c=>creaturePrice(c.id,s.mode)+remaining*cheap<=s.gold);
+  if(!eligible.length)break;
+  const original=doctrine.slots[slot]||[],offset=slot===flex?shift%original.length:0;
+  const prefs=offset?[...original.slice(offset),...original.slice(0,offset)]:original,current=chosen.map(u=>creatures[u.id]),families=new Set(current.map(c=>c.family));
+  const tanks=current.filter(c=>c.role==="tank").length,direct=current.filter(c=>enemyDirectAbility.has(c.ability)&&!(limit===6&&c.ability==="summon")).length;
+  const supports=current.filter(c=>c.ability==="train").length;const priorSynergies=synergyIds({trainer:s.trainer,team:chosen}).length;
+  if(original[0]==="heal"&&!current.some(c=>c.ability==="heal")){const healers=eligible.filter(c=>c.ability==="heal");if(healers.length)eligible=healers;}
+  const offenseFloor=limit===6?(doctrine.name==="Frozen Sanctuary"?1:2):1;
+  if(remaining<offenseFloor-direct){const offense=eligible.filter(c=>enemyDirectAbility.has(c.ability)&&!(limit===6&&c.ability==="summon"));if(offense.length)eligible=offense;}
+  // Preserve each actual synergy, but do not deliberately assemble three
+  // simultaneous tempo/echo enablers if another suitable regional recruit fits.
+  // This is an enemy drafting rule only, not a combat modifier or region scalar.
+  const tempoLinks=new Set(["quickcast","dragon","astral","rapidrelay"]);
+  const wouldStack=c=>synergyIds({trainer:s.trainer,team:[...chosen,{id:c.id,equip:-1}]}).filter(id=>tempoLinks.has(id)).length>=3;
+  if(limit>=4&&eligible.some(wouldStack)){
+   const alternative=eligible.filter(c=>!wouldStack(c)&&!families.has(c.family)&&
+     (original[0]!=="heal"||current.some(x=>x.ability==="heal")||c.ability==="heal")&&
+     (remaining>=offenseFloor-direct||enemyDirectAbility.has(c.ability)&&!(limit===6&&c.ability==="summon")));
+   if(alternative.length)eligible=alternative;
+  }
+  const select=c=>{
+   const role=c.role,ability=c.ability,priority=prefs.indexOf(ability);
+   let n=priority<0?0:25-priority*(slot===flex?9:slot===0?9:4);
+   if(slot===0&&role==="tank")n+=45;if(limit===2&&slot===1&&!direct&&enemyDirectAbility.has(ability))n+=30;
+   if(slot===1&&limit>=4&&role==="tank"&&tanks<2&&prefs.some(x=>["shield","reflect","regen"].includes(x)))n+=24;
+   if(slot>=2&&tanks>=2&&role==="tank")n-=24;
+   if(slot>=limit-2&&direct<Math.min(2,limit-1)&&enemyDirectAbility.has(ability)&&!(limit===6&&ability==="summon"))n+=limit<=3?35:direct===0?55:8;
+   if(slot>=2&&role==="healer"&&!current.some(x=>x.role==="healer"))n+=10;
+   if(ability==="train")n-=supports>=1?42:slot<2?22:5;if(limit===6&&ability==="summon")n-=35;
+   if(current.some(x=>x.ability===ability))n-=9;
+   if(families.has(c.family))n-=40;
+   if(current.length&&!current.some(x=>x.element===c.element))n+=3;
+   // Price/rarity preference is intentionally modest next to role coverage.
+   n+=rarityRank(c)*3+c.attack*.09+c.hp*.01+weight.get(c.id)*10;
+   const trial={trainer:s.trainer,team:[...chosen,{id:c.id,equip:-1}]};
+   n+=2*Math.max(0,synergyIds(trial).length-priorSynergies);
+   return n;
+  };
+  const ranked=eligible.map(c=>({c,score:select(c)})).sort((a,b)=>b.score-a.score||a.c.id-b.c.id);
+  const c=ranked[0].c,price=creaturePrice(c.id,s.mode);s.gold-=price;chosen.push(unit(s,c.id,price));
+ }
+ return chosen;
+}
+function enemyFormation(units,trainer,effort=2){
+ const pool=units.filter(Boolean),out=Array(6).fill(null);
+ if(!pool.length)return out;
+ const bulk=u=>{const c=creatures[u.id];return (c.role==="tank"?300:0)+(["heal","cleanse","haste","revive","train"].includes(c.ability)&&c.role!=="tank"?-180:0)+(c.hp+(u.hp||0))*.17+(c.defense+(u.defense||0))*2+(c.ability==="reflect"||c.ability==="shield"?20:0)};
+ pool.sort((a,b)=>bulk(b)-bulk(a)||a.uid-b.uid);
+ out[0]=pool.shift();if(pool.length>=2)out[1]=pool.shift();
+ const roleOrder={controller:4,support:5,healer:5,summoner:2,damage:1,assassin:0,tank:3};
+ pool.sort((a,b)=>(roleOrder[creatures[b.id].role]??0)-(roleOrder[creatures[a.id].role]??0)||a.uid-b.uid);
+ for(let i=2;i<6&&pool.length;i++)out[i]=pool.shift();
+ const score=team=>{
+  let v=0;const owner={team,trainer};
+  for(let i=2;i<6;i++){const u=team[i];if(!u)continue;const c=creatures[u.id],d=depth(i);
+   if(c.role==="assassin")v+=d*8;
+   if(c.role==="damage"||c.role==="summoner")v+=d*4;
+   if(["healer","controller","support"].includes(c.role)&&creatures[team[i-2]?.id]?.role==="tank")v+=12;
+   if(c.role==="healer")v+=d*2;
+  }
+  for(const g of growthPlan(owner,true))v+=g.amount*(g.stat==="hp"?.05:g.stat==="defense"?.5:.7);
+  return v+synergyIds(owner).length*3;
+ };
+ let best=score(out);
+ for(let pass=0;pass<Math.min(effort,3);pass++){
+  let move=null,value=best;for(let a=2;a<6;a++)for(let b=a+1;b<6;b++){if(!out[a]&&!out[b])continue;
+   [out[a],out[b]]=[out[b],out[a]];const n=score(out);if(n>value+1e-8){move=[a,b];value=n};[out[a],out[b]]=[out[b],out[a]]}
+  if(!move)break;const [a,b]=move;[out[a],out[b]]=[out[b],out[a]];best=value;
+ }
+ return out;
+}
+function ai(seed,day,region,mode,packIds){
+ let r=rng(seed),budget=opponentBudget(day),s=start(seed,trainerIds[Math.floor(r()*trainerIds.length)],region,"Classic",packIds??regionalEnemyPacks(region));
+ s.day=day;s.trainerLevel=day>=24?3:day>=12?2:1;s.gold=budget.gold+(mode==="Boss Rush"?16:0);refresh(s,true);
+ const doctrine=enemyDoctrines[region]||enemyDoctrines[0],choice=regionFocus[region]||regionFocus[0];let focus=choice[Math.floor(r()*choice.length)];
+ if(s.trainer===3)focus="summon";if(s.trainer===11)focus="heal";
+ const limit=Math.min(6,2+Math.floor(day/2)),chosen=enemyRecruits(s,limit,doctrine,r);
+ // Buy only earned evolutions with remaining recruitment budget. Every active
+ // slot survives the purchase; no survivor is removed to make a stronger carry.
+ const carryOrder=chosen.slice().sort((a,b)=>{
+  const score=u=>{const c=creatures[u.id];return (enemyDirectAbility.has(c.ability)?20:0)+(c.role==="tank"?15:0)+(c.ability===focus?8:0)+c.attack*.5};
+  return score(b)-score(a)||a.uid-b.uid;
+ });
+ if(day>=4)for(let pass=0;pass<(day>=16?2:1);pass++)for(const u of carryOrder){
+  const c=creatures[u.id],base=catalog.find(k=>k.family===c.family&&k.stage===1);
+  if(!base||c.stage!==pass+1||c.stage>=3)continue;
+  const need=mergeNeed(s,u.id)-1,cost=creaturePrice(base.id,s.mode)*need*(pass===0?1:mergeNeed(s,base.id));
+  if(s.gold<cost)continue;s.gold-=cost;u.id++;u.spent+=cost;
+ }
+ s.team=[...chosen,...Array(Math.max(0,12-chosen.length)).fill(null)];refresh(s,true);
+ // Same separate round-based upgrade budget as ordinary enemy teams.
+ if(budget.attempts){s.gold+=budget.upgrades;for(let j=0;j<budget.attempts;j++){
+  let options=s.shop.flatMap((o,i)=>o&&canBuy(s,i)&&(o.kind==="equip"||o.kind==="item"&&statKeys.includes(items[o.id][1]))?[{o,i}]:[]);
+  let rank=({o})=>{const d=(o.kind==="equip"?equipment:items)[o.id],scope=itemScope(o.kind,o.id),matches=s.team.filter(u=>u&&applies(creatures[u.id],scope)).length;return matches===0?0:matches*(o.kind==="equip"?2:1)+(["attack","armor","defense","hp","teamattack","teamdefense","teamhp","burn","poison","heal","shield"].includes(d[1])?4:0)};
+  options.sort((a,b)=>rank(b)-rank(a)||a.o.price-b.o.price||a.i-b.i);if(options.length&&rank(options[0])>0){const {o,i}=options[0];if(!grant(s,o.kind,o.id))break;s.gold-=o.price;s.shop[i]=null}else if(!reroll(s))break;
+ }}
+ let formation=enemyFormation(s.team,s.trainer,budget.formationEffort);
+ for(let u of formation.filter(Boolean)){u.attack+=Math.min(300,Math.floor(day*.5));u.hp+=Math.min(800,day*2);
+  if(day>4&&s.gold>=10&&r()<.65){let role=creatures[u.id].role,keys=role==="tank"?["armor","hp","shield","reflect","taunt","fortify"]:role==="healer"||role==="support"?["heal","cd","haste","ward","overcharge"]:["attack","crit","speed","burn","bleed","poison","multicast"];
+   let pool=equipment.map((x,id)=>({x,id})).filter(({x,id})=>keys.includes(x[1])&&applies(creatures[u.id],itemScope("equip",id)));
+   if(pool.length){u.equip=pool[Math.floor(r()*pool.length)].id;s.gold-=10;}
+  }
+ }
+ const trained={team:formation,trainer:s.trainer,blessings:s.blessings};for(let round=0;round<Math.min(16,Math.floor((day-1)*.65));round++)applyGrowth(trained,growthPlan(trained,round%3!==0));
+ return {team:formation,trainer:s.trainer,trainerLevel:s.trainerLevel,blessings:s.blessings,region,packIds:[...s.packIds],focus,
+  name:["Ash","Rune","Vale","Nyx","Sol","Mire","Kite","Thorn","Echo","Onyx"][Math.floor(r()*10)]+" • "+doctrine.name+" AI",doctrine:doctrine.name}
+}
 // Qualification is separate from activation: only fired hooks become discoveries.
 const synergies=[
 ["wildfire","Wildfire Circuit","Burn or spread + chain","Burn spreads a smaller burn to another foe."],
@@ -562,7 +704,27 @@ const bosses=[
 ].map(([id,name,creature,trainer,title,mechanic,description,adds],region)=>({id,name,creature,trainer,title,mechanic,description,adds,region}));
 function expeditionBossMode(s){return s.mode==="Classic"&&s.challenge==="guardian"?"Boss Rush":s.mode}
 function bossFor(day,region,mode){return mode==="Boss Rush"?bosses[(region+Math.max(0,day-1))%6]:day%5===0&&mode!=="Sandbox"?bosses[region]:null}
-function bossTeam(seed,day,region,mode){let b=bossFor(day,region,mode);if(!b)return null;let s=start(seed,b.trainer,b.region),early=mode==="Boss Rush"&&day<4,c=creatures[b.creature],id=early?catalog.find(x=>x.family===c.family&&x.stage===1).id:b.creature;let main=unit(s,id);main.hp=Math.min(900,Math.round((early?15:55)+day*5));main.attack=Math.min(180,Math.floor(day*.6));main.defense=Math.min(65,Math.floor(day/5));let team=[null,main,null,null,null,null];for(let i=0;i<Math.min(3,Math.floor(day/3));i++){let a=unit(s,b.adds[i]);a.hp=Math.min(250,day*2);a.attack=Math.min(80,Math.floor(day/2));team[[0,2,4][i]]=a}return{team,trainer:b.trainer,focus:b.mechanic,name:b.name+" · Boss AI",boss:b.id,region:b.region}}
+const guardianCurveVersion="guardian-curve-v2";
+function standardGuardian(seed,day,b){
+  // The matching ordinary regional roster supplies identical day investments and
+  // formation depth. Replace an existing front combatant rather than spawning an
+  // unrelated weak fixed escort squad. Aggregate budget normalization is owned
+  // by expeditionOpponent; this helper only adds a modest guardian HP bias.
+  const ordinary=ai(seed,day,b.region,"Classic"),team=Array.from({length:6},(_,i)=>ordinary.team[i]?{...ordinary.team[i]}:null);
+  const occupied=team.flatMap((u,i)=>u?[i]:[]),front=occupied.filter(frontSlot);
+  const pool=front.length?front:occupied;
+  const strength=i=>{const z=creatureStats(ordinary,team[i],i);return z.attack*4+z.maxHealth+z.armor*2};
+  const slot=pool.sort((a,b)=>strength(b)-strength(a)||a-b)[0];
+  const previous=team[slot],old=creatures[previous.id],family=creatures[b.creature].family;
+  const stage=catalog.filter(c=>c.family===family&&c.stage<=3).sort((a,z)=>Math.abs(rarityRank(a)-rarityRank(old))-Math.abs(rarityRank(z)-rarityRank(old))||a.stage-z.stage)[0];
+  const main={...previous,id:stage.id,attack:Math.max(0,Math.min(100000,previous.attack+old.attack-stage.attack)),
+    defense:Math.max(0,Math.min(100000,previous.defense+old.defense-stage.defense)),
+    hp:Math.max(0,Math.min(100000,Math.round((old.hp+previous.hp)*1.12)-stage.hp))};
+  if(main.equip>=0&&!applies(stage,itemScope("equip",main.equip)))main.equip=-1;
+  team[slot]=team[1];team[1]=main;
+  return {...ordinary,team,focus:b.mechanic,name:b.name+" · Guardian",boss:b.id,region:b.region,bossCurveVersion:guardianCurveVersion};
+}
+function bossTeam(seed,day,region,mode){let b=bossFor(day,region,mode);if(!b)return null;if(mode==="Classic"||mode==="Expedition")return standardGuardian(seed,day,b);let s=start(seed,b.trainer,b.region),early=mode==="Boss Rush"&&day<4,c=creatures[b.creature],id=early?catalog.find(x=>x.family===c.family&&x.stage===1).id:b.creature;let main=unit(s,id);main.hp=Math.min(900,Math.round((early?15:55)+day*5));main.attack=Math.min(180,Math.floor(day*.6));main.defense=Math.min(65,Math.floor(day/5));let team=[null,main,null,null,null,null];for(let i=0;i<Math.min(3,Math.floor(day/3));i++){let a=unit(s,b.adds[i]);a.hp=Math.min(250,day*2);a.attack=Math.min(80,Math.floor(day/2));team[[0,2,4][i]]=a}return{team,trainer:b.trainer,focus:b.mechanic,name:b.name+" · Boss AI",boss:b.id,region:b.region}}
 // Shared numeric ability rules, consumed by combat and the creature inspector.
 // Core combat stats have one resolver and integer point values. Timing remains exact.
 const whole=n=>Math.round(Number.isFinite(n)?n:0);
@@ -570,7 +732,8 @@ const statLabels={attack:"ATK",armor:"DEF",health:"HP",maxHealth:"HP",shield:"SH
 function openingStats(o,u,slot=-1,qualified=null,activate=null){let c=creatures[u.id],q=qualified||((slot>=0&&slot<6&&o.team)?synergyIds(o):[]),syn=id=>{if(!q.includes(id))return false;activate?.(id);return true},effect=k=>effectValue(o,u,k),active=slot>=0&&slot<6,front=active&&frontSlot(slot),attack=c.attack+(u.attack||0)+effect("attack"),armor=c.defense+(u.defense||0)+effect("armor")+(front?2:0),hp=c.hp+(u.hp||0)+effect("hp"),perks=trainerPerks(effectiveTrainer(o),trainerLevel(o)),shield=effect("shield")+perks.openingShield,cd=Math.max(.8,c.cd*perks.cooldown*(effectiveTrainer(o)===5&&c.element==="Metal"?.7:1)*(c.ability==="summon"?perks.summonCooldown:1)*(1-effect("cd"))*(1-Math.min(maxTempo,u.tempo||0)/100));
 hp*=perks.health;if(effect("bloodPact"))hp*=.9;if(front)armor+=perks.frontDefense;
 if(active){let mods=o.modifiers||[];if(front&&mods.includes("Vanguard"))shield+=hp*.2;if(mods.includes("Elite"))cd*=.85;if(mods.includes("Fortified"))armor+=10;if(mods.includes("Frenzied"))cd*=.85;if(front&&c.role==="tank"&&syn("ironline"))armor+=4;if(depth(slot)>0&&c.role==="healer"&&creatures[o.team[lane(slot)]?.id]?.role==="tank"&&syn("rearward"))shield+=16;if(effect("reflect")+effect("thorns")>0&&syn("mirror"))shield+=20;if(c.ability==="grow"&&effect("hp")>0&&syn("colossus"))attack+=8;if(syn("quickcast"))cd*=.88;if(c.element==="Dragon"&&syn("dragon"))cd*=.85;if(c.element==="Metal"&&effect("cd")&&syn("machina"))cd*=.8;if(syn("warden"))shield+=10;if(c.rarity==="Common"&&syn("common"))attack+=3;if(c.stage===4&&syn("apex"))hp+=25;if(c.ability==="shield"&&syn("sanctuary"))shield+=12;if(c.ability==="grow"&&syn("growthguard"))shield+=20;if(c.ability==="chain"&&syn("rapidrelay"))cd*=.9;if(depth(slot)>0&&["controller","healer","support"].includes(c.role)&&creatures[o.team[slot-2]?.id]?.role==="tank"&&syn("escort"))shield+=12}
-return {attack:whole(attack),armor:whole(armor),health:whole(hp),shield:Math.min(whole(hp),whole(shield)),cd}}
+const pace=!o.v&&o.enemyPace?.v===1?o.enemyPace.scale:1;
+return {attack:whole(attack*pace),armor:whole(armor*pace),health:whole(hp*pace),shield:Math.min(whole(hp*pace),whole(shield*pace)),cd}}
 function attackPower(x,t,has,laststand=false){let power=Math.min(100000,x.atk)*(1+(has(x,"strength",t)-has(x,"weakness",t))/100)*(x.health<x.max/2?trainerPerks(x.trainer,trainerLevel(x)).lowHPAttack:1)*((x.trainer===14&&x.element==="Dragon")||(x.trainer===18&&x.element==="Cosmic")?1.3:1);if(laststand&&x.health<x.max*.5)power*=1.18;return Math.max(0,whole(power))}
 function normalAttackInterval(x,t,has){return Math.max(.4,1.6-(x.effect?.("speed")||0)-(x.drumSpeed||0)+has(x,"slow",t)*.1-has(x,"haste",t)*.1)}
 function statSnapshot(x,t,has,laststand=false){return {attack:attackPower(x,t,has,laststand),armor:whole(x.armor+has(x,"armor",t)),health:whole(x.health),maxHealth:whole(x.max),shield:whole(x.shield),attackInterval:whole(normalAttackInterval(x,t,has)*1000),cooldown:whole(Math.max(.5,x.cd*(1-has(x,"overcharge",t)/100))*1000)}}
@@ -712,7 +875,40 @@ const snapshot=(x,t)=>statSnapshot(x,t,has,qualified[x.side].includes("laststand
 for(let x of team.flat().filter(Boolean))for(let [k,v] of Object.entries(x.st))rec(0,x,x,v.v,k,{statusUntil:v.end,stacks:v.v});
 // Cooldown schedules are independent of the capped combat log; exact engine deadlines, not inferred animations.
 let charges={};function recordCharge(x,t){if(x.ability==="train")return;let list=charges[x.key]??=[],last=list.at(-1),entry={t,start:x.chargeStart,ready:x.at};if(!last||last.start!==entry.start||last.ready!==entry.ready)list.push(entry)}for(let x of team.flat().filter(Boolean))recordCharge(x,0);
-let phase2=false,bossRevival=false,bossPulse=0;let duration=0;for(let tick=1;tick<=240;tick++){let t=tick/4;duration=t;const hasteQueue=[];if(!alive(0).length||!alive(1).length)break;for(const x of team.flat().filter(z=>z&&z.health>0)){if(x.st.doom&&x.st.doom.end<=t){let d=x.st.doom,src=team.flat().find(z=>z?.key===d.source);delete x.st.doom;rec(t,src,x,0,"doom expired",{clear:"doom"});hit(src,x,d.v,t,"doom",false)}}if(boss){let x=team[1][1];if(x?.health>0){if(boss.id==="star"&&!phase2&&x.health<=x.max*.5){phase2=true;status(x,x,"invulnerability",1,2,t);alive(0).forEach(y=>status(x,y,"silence",1,2,t));rec(t,x,x,0,"boss: Eclipse")}if(tick%(boss.id==="clock"&&bossPulse>=2?12:e.modifiers?.includes("Empowered")?12:20)===0){bossPulse++;let foes=alive(0).sort((a,b)=>a.health/a.max-b.health/b.max);rec(t,x,x,0,"boss: "+boss.mechanic);switch(boss.id){case"root":heal(x,alive(1).sort((a,b)=>a.health/a.max-b.health/b.max)[0],x.atk*.6,t);status(x,x,"reflect",5,4,t);if(!bossRevival){const fallen=team[1].find(z=>z&&z!==x&&z.health<=0&&!z.revived);if(fallen){bossRevival=true;fallen.revived=true;fallen.health=whole(fallen.max*.4);fallen.st={};rec(t,x,fallen,fallen.health,"revive",{clearAll:true})}}break;case"pyre":foes.forEach(y=>status(x,y,"burn",4,4,t));break;case"frost":status(x,foes[0],"freeze",1,1.5,t);let before=x.shield;x.shield=Math.min(x.max,x.shield+14);rec(t,x,x,x.shield-before,"shield");x.armor+=3;break;case"abyss":foes.slice(0,2).forEach(y=>{status(x,y,"poison",4,5,t);status(x,y,"curse",15,4,t)});status(x,[...foes].sort((a,b)=>b.atk-a.atk)[0],"silence",1,1.5,t);break;case"clock":alive(1).forEach(y=>{status(x,y,"haste",3,4,t);y.at=Math.max(t+.25,y.at-.5)});foes.slice(0,3).forEach(y=>hit(x,y,x.atk*.4,t,"chain"));break;case"star":foes.forEach(y=>hit(x,y,x.atk*.4,t,"starfall"));break}}}}if(e.modifiers?.includes("Relentless")&&tick%40===0)for(let x of alive(1))status(x,x,"strength",20,5,t);let order=tick%2?[0,1]:[1,0];for(let side of order)for(let x of [...alive(side)]){if(x.health<=0)continue;if(tick%4===0){for(let k of ["burn","poison","bleed"])if(has(x,k,t)){let src=team.flat().find(z=>z?.key===x.st[k].source);hit(src,x,has(x,k,t),t,k,false)}if(has(x,"regen",t))heal(x,x,x.st.regen.end===battleStatusEnd?Math.min(has(x,"regen",t),Math.max(1,whole(x.max*.08)))*(x.health<x.max&&useSyn(x.side,"renewal")?1.3:1):has(x,"regen",t)*(x.health<x.max&&useSyn(x.side,"renewal")?1.3:1),t);if(t>35)hit(null,x,(t-35)*2,t,"sudden",false)}if(x.health<=0||has(x,"freeze",t)||has(x,"stun",t))continue;let y=target(x,t);if(!y)continue;let power=attackPower(x,t,has,x.health<x.max*.5&&useSyn(side,"laststand"));if(t>=x.next){let crit=r()<(.08+x.effect("crit"));if(r()<has(x,"blind",t)/100)rec(t,x,y,0,"miss");else if(hit(x,y,power*(crit?1.75:1),t,crit?"crit":"hit")){for(let [k,d] of Object.entries({burn:4,poison:5,bleed:5,shock:4,stun:1,blind:4,weakness:4,doom:4,freeze:1,silence:2,slow:4,curse:4,vulnerability:4})){let v=x.effect(k);if(v)status(x,y,k,v,d,t)}if(x.effect("drain"))heal(x,x,power*x.effect("drain"),t);}x.next=t+normalAttackInterval(x,t,has)}if(x.ability==="train"||x.health<=0||t<x.at||has(x,"silence",t))continue;x.chargeStart=t;x.at=t+Math.max(.5,x.cd*(1-has(x,"overcharge",t)/100));recordCharge(x,t);stats[x.key].casts++;let allies=alive(side),weak=allies.sort((a,b)=>a.health/a.max-b.health/b.max)[0],foes=alive(1-side),q=power*trainerPerks(x.trainer,trainerLevel(x)).ability;y=target(x,t);rec(t,x,y,0,"cast");if(has(x,"multicast",t))hit(x,y,q*.65,t,"echo");if(x.element==="Cosmic"&&y?.health>0&&useSyn(side,"astral"))hit(x,y,q*.45,t,"echo");let v=abilityValues(x,power,x.trainer,x.effect("abilityAmp"),x.trainingPower,trainerLevel(x)),multiple=[y,...foes.filter(z=>z!==y)].filter(Boolean).slice(0,v.targets||1),weakest=allies.slice(0,v.targets||1);switch(x.ability){
+let phase2=false,bossRevival=false,bossPulse=0;
+const enhancedBoss=!!boss&&e.bossCurveVersion===guardianCurveVersion,bossTelegraphs=[];
+let nextBossPulse=5,pulseWarning=null,eclipseWarning=null,bossArmorGained=0;
+const warn=(mechanic,start,impact)=>{const event={mechanic,start,impact};bossTelegraphs.push(event);return event};
+const cancelWarning=(warning,t)=>{if(warning&&!warning.resolved&&warning.cancelledAt===undefined)warning.cancelledAt=t};
+let duration=0;for(let tick=1;tick<=240;tick++){let t=tick/4;duration=t;const hasteQueue=[];if(!alive(0).length||!alive(1).length)break;for(const x of team.flat().filter(z=>z&&z.health>0)){if(x.st.doom&&x.st.doom.end<=t){let d=x.st.doom,src=team.flat().find(z=>z?.key===d.source);delete x.st.doom;rec(t,src,x,0,"doom expired",{clear:"doom"});hit(src,x,d.v,t,"doom",false)}}if(boss){
+  const x=team[1][1];
+  if(x?.health>0){
+    if(boss.id==="star"&&!phase2&&(x.health<=x.max*.5||enhancedBoss&&eclipseWarning)){
+      if(enhancedBoss){
+        eclipseWarning??=warn("Eclipse",t,t+1.5);
+        if(t>=eclipseWarning.impact){phase2=true;eclipseWarning.resolved=true;status(x,x,"invulnerability",1,2,t);alive(0).forEach(y=>status(x,y,"silence",1,2,t));rec(t,x,x,0,"boss: Eclipse")}
+      }else{phase2=true;status(x,x,"invulnerability",1,2,t);alive(0).forEach(y=>status(x,y,"silence",1,2,t));rec(t,x,x,0,"boss: Eclipse")}
+    }
+    if(enhancedBoss&&t>=nextBossPulse-1.5&&!pulseWarning)pulseWarning=warn(boss.mechanic,t,nextBossPulse);
+    const pulseDue=enhancedBoss?t>=nextBossPulse:tick%(boss.id==="clock"&&bossPulse>=2?12:e.modifiers?.includes("Empowered")?12:20)===0;
+    if(pulseDue){
+      bossPulse++;
+      if(enhancedBoss){if(pulseWarning)pulseWarning.resolved=true;pulseWarning=null;nextBossPulse=t+(boss.id==="clock"&&bossPulse>=2?4:5)}
+      const foes=alive(0).sort((a,b)=>a.health/a.max-b.health/b.max),weak=alive(1).sort((a,b)=>a.health/a.max-b.health/b.max)[0];
+      const boundedDot=(y,limit)=>Math.min(limit,Math.max(1,whole(y.max*.02)),Math.max(4,whole(x.atk*.10)));
+      rec(t,x,x,0,"boss: "+boss.mechanic);
+      switch(boss.id){
+      case"root":heal(x,weak,enhancedBoss?Math.min(weak.max*.10,x.atk*.6):x.atk*.6,t);status(x,x,"reflect",enhancedBoss?Math.min(10,Math.max(5,whole(x.atk*.06))):5,4,t);if(!bossRevival){const fallen=team[1].find(z=>z&&z!==x&&z.health<=0&&!z.revived);if(fallen){bossRevival=true;fallen.revived=true;fallen.health=whole(fallen.max*(enhancedBoss?.30:.4));fallen.st={};rec(t,x,fallen,fallen.health,"revive",{clearAll:true})}}break;
+      case"pyre":foes.forEach(y=>status(x,y,"burn",enhancedBoss?boundedDot(y,18):4,4,t));break;
+      case"frost":status(x,foes[0],"freeze",1,1.5,t);{let before=x.shield;x.shield=Math.min(x.max,x.shield+(enhancedBoss?Math.max(1,Math.min(whole(x.max*.08),whole(x.atk*.3))):14));rec(t,x,x,x.shield-before,"shield");const armor=enhancedBoss?Math.min(3,12-bossArmorGained):3;x.armor+=armor;bossArmorGained+=armor}break;
+      case"abyss":foes.slice(0,2).forEach(y=>{status(x,y,"poison",enhancedBoss?boundedDot(y,14):4,5,t);status(x,y,"curse",15,4,t)});status(x,[...foes].sort((a,b)=>b.atk-a.atk)[0],"silence",1,1.5,t);break;
+      case"clock":alive(1).forEach(y=>{status(x,y,"haste",3,4,t);y.at=Math.max(t+.25,y.at-.5);if(enhancedBoss)recordCharge(y,t)});foes.slice(0,3).forEach(y=>hit(x,y,enhancedBoss?Math.min(x.atk*.4,y.max*.08):x.atk*.4,t,"chain"));break;
+      case"star":foes.forEach(y=>hit(x,y,enhancedBoss?Math.min(x.atk*.4,y.max*.07):x.atk*.4,t,"starfall"));break
+      }
+    }
+  }else if(enhancedBoss){cancelWarning(pulseWarning,t);cancelWarning(eclipseWarning,t)}
+}
+if(e.modifiers?.includes("Relentless")&&tick%40===0)for(let x of alive(1))status(x,x,"strength",20,5,t);let order=tick%2?[0,1]:[1,0];for(let side of order)for(let x of [...alive(side)]){if(x.health<=0)continue;if(tick%4===0){for(let k of ["burn","poison","bleed"])if(has(x,k,t)){let src=team.flat().find(z=>z?.key===x.st[k].source);hit(src,x,has(x,k,t),t,k,false)}if(has(x,"regen",t))heal(x,x,x.st.regen.end===battleStatusEnd?Math.min(has(x,"regen",t),Math.max(1,whole(x.max*.08)))*(x.health<x.max&&useSyn(x.side,"renewal")?1.3:1):has(x,"regen",t)*(x.health<x.max&&useSyn(x.side,"renewal")?1.3:1),t);if(t>35)hit(null,x,(t-35)*2,t,"sudden",false)}if(x.health<=0||has(x,"freeze",t)||has(x,"stun",t))continue;let y=target(x,t);if(!y)continue;let power=attackPower(x,t,has,x.health<x.max*.5&&useSyn(side,"laststand"));if(t>=x.next){let crit=r()<(.08+x.effect("crit"));if(r()<has(x,"blind",t)/100)rec(t,x,y,0,"miss");else if(hit(x,y,power*(crit?1.75:1),t,crit?"crit":"hit")){for(let [k,d] of Object.entries({burn:4,poison:5,bleed:5,shock:4,stun:1,blind:4,weakness:4,doom:4,freeze:1,silence:2,slow:4,curse:4,vulnerability:4})){let v=x.effect(k);if(v)status(x,y,k,v,d,t)}if(x.effect("drain"))heal(x,x,power*x.effect("drain"),t);}x.next=t+normalAttackInterval(x,t,has)}if(x.ability==="train"||x.health<=0||t<x.at||has(x,"silence",t))continue;x.chargeStart=t;x.at=t+Math.max(.5,x.cd*(1-has(x,"overcharge",t)/100));recordCharge(x,t);stats[x.key].casts++;let allies=alive(side),weak=allies.sort((a,b)=>a.health/a.max-b.health/b.max)[0],foes=alive(1-side),q=power*trainerPerks(x.trainer,trainerLevel(x)).ability;y=target(x,t);rec(t,x,y,0,"cast");if(has(x,"multicast",t))hit(x,y,q*.65,t,"echo");if(x.element==="Cosmic"&&y?.health>0&&useSyn(side,"astral"))hit(x,y,q*.45,t,"echo");let v=abilityValues(x,power,x.trainer,x.effect("abilityAmp"),x.trainingPower,trainerLevel(x)),multiple=[y,...foes.filter(z=>z!==y)].filter(Boolean).slice(0,v.targets||1),weakest=allies.slice(0,v.targets||1);switch(x.ability){
 case"burn":multiple.forEach(z=>status(x,z,"burn",v.amount,v.duration,t));break;case"spread":foes.slice(0,v.targets).forEach(z=>status(x,z,"burn",v.amount,v.duration,t));break;case"poison":multiple.forEach(z=>status(x,z,"poison",v.amount,v.duration,t));break;case"curse":status(x,y,"curse",v.amount,v.duration,t);break;case"shield":for(const z of weakest){let n=Math.min(z.max-z.shield,whole(v.amount));z.shield+=n;stats[x.key].shield+=n;rec(t,x,z,n,"shield")}break;case"heal":weakest.forEach(z=>heal(x,z,v.amount,t));break;case"regen":(v.targets>1?weakest:[weak]).forEach(z=>status(x,z,"regen",v.amount,v.duration,t));break;case"reflect":(v.targets>1?allies.filter(z=>frontSlot(z.slot)).slice(0,v.targets):[x]).forEach(z=>status(x,z,"reflect",v.amount,v.duration,t));break;case"haste":for(const z of allies)if(z.ability!=="train"&&distance(z.slot,x.slot)<=v.radius)hasteQueue.push({source:x,target:z,amount:v.advance});break;case"freeze":multiple.forEach(z=>status(x,z,"freeze",v.amount,v.duration,t));break;case"slow":multiple.forEach(z=>status(x,z,"slow",v.amount,v.duration,t));break;case"silence":multiple.forEach(z=>status(x,z,"silence",v.amount,v.duration,t));break;case"shock":multiple.forEach(z=>status(x,z,"shock",v.amount,v.duration,t));break;case"cleanse":allies.filter(z=>[...hostile].some(k=>has(z,k,t))).slice(0,v.targets).forEach(z=>{for(let k of hostile)if(z.st[k]){delete z.st[k];rec(t,x,z,0,"cleanse",{clear:k})}});break;case"chain":foes.slice(0,v.targets).forEach(z=>hit(x,z,v.amount,t,"chain"));break;case"crit":hit(x,y,v.amount,t,"crit");break;case"drain":{if(y){let before=y.health;hit(x,y,v.amount,t);if(x.health>0&&before>y.health)heal(x,x,(before-y.health)*v.fraction,t)}break}case"grow":x.atk+=v.amount;if(v.shield){const n=Math.min(x.max-x.shield,v.shield);x.shield+=n;stats[x.key].shield+=n;rec(t,x,x,n,"shield")}break;case"revive":{let z=team[side].find(z=>z&&z.health<=0&&!z.revived);if(z){z.revived=true;z.health=whole(z.max*(useSyn(side,"afterlife")?v.synergyFraction:v.fraction));z.st={};rec(t,x,z,z.health,"revive",{clearAll:true})}break}case"summon":{let slot=team[side].findIndex(z=>!z);if(slot>=0){if(x.side===0&&x.soulStacks>0&&x.buildRelic?.(56))relicProc(56);let inherit=x.element==="Metal"&&x.buildRelic?.(27),max=whole((v.hp+(useSyn(side,"gravepact")?v.synergyHp:0)+(inherit?whole(x.investedHP*.2):0))*(1+.1*(x.soulStacks||0))),z={...x,key:side+":"+slot,slot,name:"Wisp minion",summoned:true,drumSpeed:0,soulStacks:0,secondWindUsed:false,trainingPower:0,investedAttack:0,investedHP:0,buildRelic:()=>false,ability:"burst",castCount:undefined,health:max,max,atk:whole((v.attack+(inherit?whole(x.investedAttack*.2):0))*(1+.1*(x.soulStacks||0))),armor:v.armor,shield:0,next:t+.5,at:t+5,cd:6,chargeStart:t,st:{},effect:()=>0};team[side][slot]=z;recordCharge(z,t);stats[z.key]={name:z.name,summonerKey:x.key,damage:0,dotDamage:0,directDamage:0,heal:0,shield:0,casts:0,kills:0,crit:0,summons:0};stats[x.key].summons++;rec(t,x,z,max,"summon",{id:x.id,max,name:"Wisp minion",stats:snapshot(z,t)})}break}case"multicast":for(let bolt=0;bolt<v.targets;bolt++)hit(x,target(x,t),v.amount,t,"bolt");break;default:hit(x,y,v.amount,t,"burst")}
 
 }
@@ -720,10 +916,10 @@ case"burn":multiple.forEach(z=>status(x,z,"burn",v.amount,v.duration,t));break;c
 for(const {source,target:z,amount} of hasteQueue){if(z.health<=0||z.at<=t)continue;const before=z.at;z.at=Math.max(t,before-amount);const seconds=Math.round((before-z.at)*1000)/1000;if(seconds>0)rec(t,source,z,seconds,"cast advance",{seconds,requested:amount,readyBefore:before,readyAfter:z.at})}
 for(let x of team.flat().filter(Boolean)){recordCharge(x,t);let now=snapshot(x,t),old=lastStats[x.key];if(old){let changes=statChanges(old,now);if(changes.length)rec(t,x,x,0,"stat",{stats:now,changes})}lastStats[x.key]=now;peakAttack[x.key]=Math.max(peakAttack[x.key]||0,now.attack)}
 }
-let hp=team.map((_,i)=>Math.round(alive(i).reduce((n,x)=>n+x.health,0)));let win=hp[0]>hp[1];if(win&&useSyn(0,"dusk"))rec(duration,null,null,4,"synergy: Dusk Economy");const final=Object.fromEntries(team.flat().filter(Boolean).map(x=>[x.key,{stats:snapshot(x,duration),statuses:Object.fromEntries(Object.entries(x.st).filter(([,v])=>v.end>duration).map(([key,v])=>[key,{until:v.end,stacks:v.v}])),...(x.summoned?{summon:{id:x.id,equip:-1,hp:0,maxHealth:x.max,displayAttack:attackPower(x,duration,has,qualified[x.side].includes("laststand")),displayName:x.name,displayAbility:"burst"}}:{})}]));return{win,hp,duration,log,stats,largestHit,peakAttack,relicActivity,initial,final,charges,growth:growthPlan(p,win),synergies:triggered.map(x=>[...x]),qualified,boss:boss?.id||null}}
+let hp=team.map((_,i)=>Math.round(alive(i).reduce((n,x)=>n+x.health,0)));let win=hp[0]>hp[1];if(win&&useSyn(0,"dusk"))rec(duration,null,null,4,"synergy: Dusk Economy");const final=Object.fromEntries(team.flat().filter(Boolean).map(x=>[x.key,{stats:snapshot(x,duration),statuses:Object.fromEntries(Object.entries(x.st).filter(([,v])=>v.end>duration).map(([key,v])=>[key,{until:v.end,stacks:v.v}])),...(x.summoned?{summon:{id:x.id,equip:-1,hp:0,maxHealth:x.max,displayAttack:attackPower(x,duration,has,qualified[x.side].includes("laststand")),displayName:x.name,displayAbility:"burst"}}:{})}]));if(enhancedBoss)for(const warning of bossTelegraphs)cancelWarning(warning,duration);return{win,hp,duration,log,stats,largestHit,peakAttack,relicActivity,initial,final,charges,growth:growthPlan(p,win),synergies:triggered.map(x=>[...x]),qualified,boss:boss?.id||null,...(enhancedBoss?{bossTelegraphs}:{})}}
 // Opt-in Gauntlet only: guardian escorts arrive sooner, evolve, and scale by day, never region.
 function enhanceGauntlet(enemy,s){if(s.mode!=="Classic"||s.challenge!=="guardian"||!enemy.boss)return enemy;const boss=bosses.find(b=>b.id===enemy.boss),team=enemy.team.map(u=>u?{...u}:null),day=s.day,percent=Math.min(280,100+Math.max(0,day-1)*3);for(let i=0;i<Math.min(3,Math.floor((day+1)/2));i++){const slot=[0,2,4][i];if(!team[slot])team[slot]={id:boss.adds[i],attack:Math.floor(day/2),defense:0,hp:day*2,equip:-1,spent:0};if(day>=5&&creatures[team[slot].id].stage<2)team[slot].id++;if(day>=9&&creatures[team[slot].id].stage<3)team[slot].id++}const scaled=scaleOpponent({...enemy,team},s.region,percent);return {...scaled,gauntletScale:percent}}
-function fight(s){if(s.phase!=="prep"||!s.team.slice(0,6).some(Boolean))return null;const raw=bossTeam(s.seed+":enemy:"+s.day,s.day,s.region,expeditionBossMode(s))||ai(s.seed+":enemy:"+s.day,s.day,s.region,s.mode);let base=scaleOpponent(enhanceGauntlet(raw,s),s.region,expeditionPressure(s));let enemy=scaleOpponent(enhanceEndless(base,s),s.region,endlessDifficulty(s));enemy.expeditionPressure=expeditionPressure(s);let result=battle(s,enemy,s.seed+":battle:"+s.day);s.pending={enemy,result};s.phase="result";return s.pending}
+function fight(s){if(s.phase!=="prep"||!s.team.slice(0,6).some(Boolean))return null;const raw=bossTeam(s.seed+":enemy:"+s.day,s.day,s.region,expeditionBossMode(s))||ai(s.seed+":enemy:"+s.day,s.day,s.region,s.mode);let base=expeditionOpponent(raw,s);let enemy=scaleOpponent(enhanceEndless(base,s),s.region,endlessDifficulty(s));enemy.expeditionPressure=expeditionPressure(s);let result=battle(s,enemy,s.seed+":battle:"+s.day);s.pending={enemy,result};s.phase="result";return s.pending}
 // Apply the recorded, bounded awards without retroactive catalog changes.
 function recordedGrowth(s,result){
   const used=new Map(),out=[];
@@ -863,5 +1059,5 @@ function recordExpedition(profile,s,abandoned=false){
  return true
 }
 
-return{secretRecipes,secretRelicSets,secretAwakening,unlockSecretAwakening,guardianSigil,discoveryProgress,expeditionSummary,hallOfFame,awakeningSpecialty,strategicRoster,battleStatusEnd,statusRemaining,skillTiming,normalAttackInterval,packRelicEligible,resolveEmptyGuardianReward,expeditionPressure,guardianRewardChoices,chooseGuardianReward,maxTrainerLevel,trainerXPPerLevel,trainerProgress,trainerLevel,trainerPerks,trainerDescription,migrateTrainer,effectiveTrainer,specialMerchantAvailable,specialMerchantDay,specialMerchantStock,specialStoneTargets,canBuySpecial,buySpecial,markSpecialSeen,dismissEncounter,winTarget,isChampionship,milestoneEntries,milestoneChoices,chooseMilestone,profileLevel,profileProgress,trainerUnlocked,trainerUnlockLevels,cosmeticFor,selectCosmetic,validProfileProgress,syncProfile,recordExpedition,expeditionBossMode,growthInfo,growthPlan,growthCaps,maxPower,maxTempo,recruitmentAdvice,elementTrainingTarget,strategicFormation,strategicUnitValue,elementThemes,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,trainerIds,selectableTrainer,regionalEnemyPacks,opponentBudget,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,codexCreatures,legacyCodexCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
+return{secretRecipes,secretRelicSets,secretAwakening,unlockSecretAwakening,guardianSigil,discoveryProgress,expeditionSummary,hallOfFame,awakeningSpecialty,strategicRoster,battleStatusEnd,statusRemaining,skillTiming,normalAttackInterval,packRelicEligible,resolveEmptyGuardianReward,expeditionPressure,expeditionBudget,expeditionOpponent,openingBudgetIndex,guardianRewardChoices,chooseGuardianReward,maxTrainerLevel,trainerXPPerLevel,trainerProgress,trainerLevel,trainerPerks,trainerDescription,migrateTrainer,effectiveTrainer,specialMerchantAvailable,specialMerchantDay,specialMerchantStock,specialStoneTargets,canBuySpecial,buySpecial,markSpecialSeen,dismissEncounter,winTarget,isChampionship,milestoneEntries,milestoneChoices,chooseMilestone,profileLevel,profileProgress,trainerUnlocked,trainerUnlockLevels,cosmeticFor,selectCosmetic,validProfileProgress,syncProfile,recordExpedition,expeditionBossMode,growthInfo,growthPlan,growthCaps,maxPower,maxTempo,recruitmentAdvice,elementTrainingTarget,strategicFormation,strategicUnitValue,elementThemes,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,trainerIds,selectableTrainer,regionalEnemyPacks,opponentBudget,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,codexCreatures,legacyCodexCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
 })();

@@ -396,7 +396,7 @@ test("reduced flat health applies once to all forms, summons and boss base stats
  for(const c of E.catalog){assert.ok(c.hp>=201);if(c.ability==="summon")for(const trainer of [3,4])assert.equal(E.abilityValues(c,c.attack,trainer).hp,174+42*E.rarity.indexOf(c.rarity)+12*(c.stage-1)+(trainer===3?40:0));}
  const s=E.start("health-upgrade",4);s.team[0]=E.unit(s,0);s.team[0].hp=150;assert.equal(E.openingStats(s,s.team[0],0).health,351);
  const reloaded=JSON.parse(JSON.stringify(s));assert.ok(E.valid(reloaded));assert.equal(reloaded.team[0].hp,150);assert.equal(E.openingStats(reloaded,reloaded.team[0],0).health,351);
- for(let region=0;region<6;region++){const b=E.bossTeam("hp-boss-"+region,5,region,"Classic");assert.ok(b);for(const u of b.team.filter(Boolean))assert.equal(E.openingStats({...b,trainer:4},u).health,E.creatures[u.id].hp+u.hp);}
+ for(let region=0;region<6;region++){const b=E.bossTeam("hp-boss-"+region,5,region,"Classic");assert.ok(b);for(const u of b.team.filter(Boolean)){const owner={...b,trainer:4};assert.equal(E.openingStats(owner,u).health,E.whole(E.creatures[u.id].hp+u.hp+E.effectValue(owner,u,"hp")));}}
 });
 
 test("mentorship gives permanent flat attack to adjacent allies and survives merge",()=>{

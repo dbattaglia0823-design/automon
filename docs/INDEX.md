@@ -1,3 +1,7 @@
+# v0.14.0 — Expedition opponents and guardian milestones
+
+[Rules, matched battle results, per-biome outcomes and per-day audit](ENEMY_BALANCE.md).
+
 # v0.13.1 — Preserve menu taps while the offline cache verifies
 
 Service-worker status refreshes update only the status label and update control; they no longer rebuild home or install controls under a pointer. Balance and save behavior are unchanged.
