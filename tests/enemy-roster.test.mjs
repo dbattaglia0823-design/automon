@@ -4,7 +4,7 @@ import {E} from "../engine.mjs";
 
 const doctrineNames=["Toxic Growth","Ember Bastion","Frozen Sanctuary","Arcane Tide","Relay Engine","Astral Guard"];
 const pairedEffects=[["toxichex","rapidrelay"],["thornwall","growthguard"],["bulwark","purity","thornwall"],["bulwark","quickcast","rapidrelay"],["rapidrelay","ironline"],["bulwark","quickcast"]];
-const direct=new Set(["burst","crit","chain","multicast","burn","spread","poison","drain","summon","grow"]);
+const direct=new Set(["burst","crit","chain","multicast","burn","spread","poison","drain","grow"]);
 test("regional enemies fill all 6 slots at day 10+, retain curated elements and meaningful role pairings",()=>{
  let count=0;
  for(let region=0;region<6;region++)for(let day of [10,15,20,30])for(let i=0;i<12;i++){
@@ -12,7 +12,7 @@ test("regional enemies fill all 6 slots at day 10+, retain curated elements and 
   assert.equal(a.team.length,6);assert.equal(units.length,6);
   assert.equal(a.doctrine,doctrineNames[region]);
   assert.ok(forms.every(c=>E.regions[region][1].includes(c.element)&&E.activeCreature(c.id)));
-  assert.ok(forms.filter(c=>direct.has(c.ability)&&c.ability!=="summon").length>=(region===2?1:2),region+" offensive coverage");
+  assert.ok(forms.filter(c=>direct.has(c.ability)).length>=(region===2?1:2),region+" offensive coverage");
   assert.ok(forms.filter(c=>c.ability==="train").length<=1,region+" no all-trainer squad");
   assert.equal(new Set(units.map(u=>u.uid)).size,6);
   assert.ok(E.creatures[a.team[0].id].role==="tank");

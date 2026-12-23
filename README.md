@@ -2,7 +2,7 @@
 
 A mobile-first, offline creature-collecting auto-battler built in the selected AutoMon repository.
 
-**Version:** 0.14.0 (Regional enemy teams and guardian milestones).
+**Version:** 0.14.1 (Rally replaces summons).
 
 - [Implementation, architecture, testing and limitations](docs/INDEX.md)
 - [GitHub Actions](../../actions)

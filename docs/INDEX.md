@@ -1,3 +1,7 @@
+# v0.14.1 — Rally replaces combat summoning
+
+All 16 historical summoning families (six in the curated roster) retain their creature IDs, art, rarity and investments. Rally grants battle-long ATK (12 + 3 per rarity step + evolution step, before modifiers; applies to the strongest other living ally, or two at Epic+, self if alone). Recasts and multiple casters cannot stack Strength; only a stronger cast replaces a weaker effect. Conditional bonuses and raw skill scaling are bounded (45% intrinsic with modifiers, 55% including conditional synergy/relic boosts). No new combatant is ever created in a new battle, on either team. Beastmaster, Charged Core, Soul Collector, Grave Pact, pack themes, legacy pool descriptions, AI and Undying Army now support Rally. Historical Wisp replay and earned challenge evidence are retained; new records track actual Rally effects. All 678 form identities and intrinsic stats remain unchanged, with 294 active forms. A 72-battle Day 15 seeded full-board fixture (six active Rally families across every region against matched rosters) yielded 155,890 total player damage versus 148,368 previously (+5.1%) and 27 versus 25 victories; the old summon casts never produced a minion on a full board. This is a targeted synthetic check, not player telemetry or broad proof of balance. 167 engine, compatibility and replay tests pass.
+
 # v0.14.0 — Expedition opponents and guardian milestones
 
 [Rules, matched battle results, per-biome outcomes and per-day audit](ENEMY_BALANCE.md).

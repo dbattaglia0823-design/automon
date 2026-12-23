@@ -49,7 +49,7 @@ test("two selectable modes; legacy saves remain valid; Endless is a Classic vict
 test("ten selectable trainers, stable legacy IDs, and meaningful trainer mechanics",()=>{assert.deepEqual(E.trainerIds,[0,7,17,8,9,2,3,11,10,16]);assert.equal(new Set(E.trainerIds).size,10);for(let i=0;i<20;i++){assert.ok(E.valid(E.start("legacy",i)));assert.equal(E.selectableTrainer(i),E.trainerIds.includes(i))}for(let i=0;i<60;i++)assert.ok(E.selectableTrainer(E.ai("trainer"+i,4,i%6).trainer));let merchant=E.start("merchant",0),gold=merchant.gold;assert.equal(merchant.free,1);assert.ok(E.reroll(merchant));assert.equal(merchant.gold,gold);assert.equal(merchant.free,0);assert.equal(E.incomeBreakdown(merchant).trainer,3);assert.equal(legacyDraft("draft").free,0);merchant.phase="result";merchant.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1}};assert.ok(E.settle(merchant));assert.equal(merchant.free,1);
 let evo=E.start("evo",7);evo.team[0]=E.unit(evo,0);assert.equal(E.purchasePreview(evo,0).stage,1);evo.team[6]=E.unit(evo,0);assert.equal(E.purchasePreview(evo,0).stage,2);
 let base=E.start("stats",4),u=E.unit(base,0);base.team[0]=u;let normal=E.creatureStats(base,u,0);let guardian=E.creatureStats({...base,trainer:8},u,0);assert.equal(guardian.armor,normal.armor+5);assert.equal(guardian.shield,24);let druid=E.creatureStats({...base,trainer:11},u,0);assert.equal(druid.maxHealth,Math.round(normal.maxHealth*1.1));let time=E.creatureStats({...base,trainer:16},u,0);assert.equal(time.cooldown,Math.round(normal.cooldown*.88));let smith=E.start("smith",17);smith.team[0]=E.unit(smith,0);E.grant(smith,"equip",1);let ordinary={...smith,trainer:4};assert.ok(E.creatureStats(smith,smith.team[0],0).attack>E.creatureStats(ordinary,smith.team[0],0).attack);
-let summoner=E.catalog.find(c=>c.ability==="summon"),v=E.abilityValues(summoner,summoner.attack,3),plain=E.abilityValues(summoner,summoner.attack,4);assert.equal(v.hp,plain.hp+40);assert.equal(v.attack,plain.attack+10);let beast={trainer:3,team:[makeUnit(summoner.id)]},neutral={...beast,trainer:4};assert.ok(E.creatureStats(beast,beast.team[0],0).cooldown<E.creatureStats(neutral,neutral.team[0],0).cooldown);
+let summoner=E.catalog.find(c=>c.ability==="rally"),v=E.abilityValues(summoner,summoner.attack,3),plain=E.abilityValues(summoner,summoner.attack,4);assert.equal(v.amount,plain.amount+6);let beast={trainer:3,team:[makeUnit(summoner.id)]},neutral={...beast,trainer:4};assert.ok(E.creatureStats(beast,beast.team[0],0).cooldown<E.creatureStats(neutral,neutral.team[0],0).cooldown);
 assert.equal(E.abilityValues(E.creatures[0],10,10).amount,9);assert.equal(E.abilityValues(E.creatures[0],10,4).amount,8);
 let nec={trainer:2,team:[makeUnit(0),makeUnit(3,-1,2000)]},enemy={trainer:4,team:[makeUnit(6,-1,4000,100)]};let battle=E.battle(nec,enemy,"sacrifice");assert.ok(battle.log.some(x=>x.type==="stat"&&x.to==="0:1"&&x.changes.some(c=>c.key==="attack"&&c.delta===7)));
 let rage={trainer:9,team:[makeUnit(0,-1,1000)]};let rageBattle=E.battle(rage,enemy,"rage");assert.ok(rageBattle.log.some(x=>x.type==="stat"&&x.to==="0:0"&&x.changes.some(c=>c.key==="attack"&&c.delta>0)));});
@@ -84,7 +84,7 @@ test("evolution retains a single status or cleanse effect",()=>{
  assert.ok(fight.log.some(e=>e.type==="cleanse"&&e.from==="0:0"));assert.ok(!fight.log.some(e=>e.type==="ward"&&e.from==="0:0"));
 });
 
-test("damage and minion description follow the same resolver",()=>{for(let ability of ["chain","crit","burst"]){let c=E.catalog.find(c=>c.ability===ability&&c.stage===3),v=E.abilityValues(c,c.attack,4);assert.match(E.describeAbility(c.id),new RegExp("Deal "+E.whole(v.amount)+" (?:critical )?damage"))}let c=E.catalog.find(c=>c.ability==="summon"&&c.stage===3),v=E.abilityValues({...c,ability:"burst"},20,4);assert.match(E.describeAbility(c.id,{id:c.id,equip:-1,displayAttack:20,displayAbility:"burst"},{trainer:4}),new RegExp(Math.round(v.amount)+" damage"));});
+test("damage and minion description follow the same resolver",()=>{for(let ability of ["chain","crit","burst"]){let c=E.catalog.find(c=>c.ability===ability&&c.stage===3),v=E.abilityValues(c,c.attack,4);assert.match(E.describeAbility(c.id),new RegExp("Deal "+E.whole(v.amount)+" (?:critical )?damage"))}let c=E.catalog.find(c=>c.ability==="rally"&&c.stage===3),v=E.abilityValues({...c,ability:"burst"},20,4);assert.match(E.describeAbility(c.id,{id:c.id,equip:-1,displayAttack:20,displayAbility:"burst"},{trainer:4}),new RegExp(Math.round(v.amount)+" damage"));});
 
 test("three formation columns mirror consistently, protect front and target nearest column",()=>{assert.deepEqual(E.formationOrder(0),[4,2,0,5,3,1]);assert.deepEqual(E.formationOrder(1),[0,2,4,1,3,5]);assert.deepEqual([0,1,2,3,4,5].map(E.positionName),["Front","Front","Middle","Middle","Rear","Rear"]);assert.equal(E.distance(0,1),1);assert.equal(E.distance(0,2),1);assert.equal(E.distance(0,3),2);let p={team:[makeUnit(3)],trainer:8};assert.equal(E.creatureStats(p,p.team[0],0).armor-E.creatureStats(p,p.team[0],2).armor,7);let q={team:[makeUnit(3,-1,500),null,makeUnit(6,-1,500),null,makeUnit(9,-1,500)],trainer:4};let a={team:[makeUnit(9,-1,500)],trainer:4},b=E.battle(a,q,"columns");assert.equal(b.log.find(x=>x.from==="0:0"&&["hit","crit"].includes(x.type)).to,"1:0");a.team[0]=makeUnit(0,-1,500);b=E.battle(a,q,"columns");assert.equal(b.log.find(x=>x.from==="0:0"&&["hit","crit"].includes(x.type)).to,"1:4");let arranged=E.arrangeTeam([makeUnit(12),makeUnit(0),makeUnit(3),makeUnit(9),makeUnit(18),makeUnit(21)]);assert.ok(arranged.slice(0,2).every(u=>E.creatures[u.id].role==="tank"));});
 test("relic rarity prices, set activation and legendary effects",()=>{let s=E.start("relic-tiers");for(let day of [1,4,7,10,30]){s.day=day;for(let i=0;i<200;i++){E.refresh(s,true);let o=s.shop[5];if(o.kind==="equip"){assert.ok(E.relicRarity(o.id)<=Math.min(4,E.shopTier(s)+1));assert.equal(o.price,E.relicPrice(o.id))}}}let u=E.unit(s,3);s.team[0]=u;let before=E.effectValue(s,u,"armor");for(let id of [0,13])assert.ok(E.grant(s,"equip",id));let partial=E.effectValue(s,u,"armor");assert.ok(partial>before);assert.equal(E.activeRelicSets(s).length,0);assert.ok(E.grant(s,"equip",11));assert.equal(E.effectValue(s,u,"armor"),partial+5);assert.equal(E.activeRelicSets(s)[0].name,"Iron Covenant");let c=E.creatureStats(s,u,0);assert.ok(E.grant(s,"equip",50));assert.equal(E.creatureStats(s,u,0).maxHealth,Math.round(c.maxHealth*.9));assert.equal(E.grant(s,"equip",50),false);assert.ok(E.grant(s,"equip",49));assert.equal(E.effectValue(s,u,"abilityAmp"),.15);assert.ok(E.valid(s));});
@@ -187,7 +187,7 @@ test("compact ability preview covers every ability and displays its real baselin
  for(const c of E.catalog){let u={id:c.id,equip:-1},o={trainer:4},p=E.abilityPreview(o,u,c.attack),v=E.abilityValues(c,c.attack,4);
   seen.add(p.ability);assert.equal(p.ability,c.ability);assert.ok(p.short.length>=3&&p.short.length<=4);assert.ok(!/NaN|undefined|Infinity/.test(p.value+" "+p.detail));assert.ok(p.detail.length>=12&&p.detail.length<=120);
   if(["burn","spread","poison","shield","reflect","chain","crit","drain","grow","multicast","burst"].includes(c.ability))assert.equal(p.value,String(E.whole(v.amount)));
-  if(c.ability==="summon")assert.equal(p.value,String(v.hp));
+  if(c.ability==="rally")assert.equal(p.value,String(v.amount)+"%");
   if(c.ability==="revive")assert.equal(p.value,String(E.whole(v.fraction*100))+"%");
   if(["freeze","silence"].includes(c.ability))assert.equal(p.value,E.formatDuration(v.duration));
   if(["heal","regen"].includes(c.ability))assert.equal(p.value,String(E.whole(v.amount)));
@@ -201,7 +201,7 @@ test("compact ability preview covers every ability and displays its real baselin
  let p=E.abilityPreview(s,s.team[0],undefined,0),power=E.creatureStats(s,s.team[0],0).attack;
  assert.equal(p.value,String(E.whole(E.abilityValues(burst,power,10,E.effectValue(s,s.team[0],"abilityAmp")).amount)));
  assert.ok(Number(E.abilityPreview(s,s.team[0],power+5).value)>Number(p.value));
- const summon=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),minion={id:summon.id,equip:-1,displayAbility:"burst",displayAttack:20};
+ const summon=E.catalog.find(c=>c.ability==="rally"&&c.stage===1),minion={id:summon.id,equip:-1,displayAbility:"burst",displayAttack:20};
  assert.equal(E.abilityPreview(s,minion,20).ability,"burst");
  assert.equal(E.abilityPreview(s,minion,20).value,String(E.whole(E.abilityValues({...summon,ability:"burst"},20,10,0).amount)));
  const healer=E.catalog.find(c=>c.ability==="heal"&&c.stage===1),h={id:healer.id,equip:-1},owner={trainer:11};
@@ -213,9 +213,9 @@ test("economy v2 preserves old purchasing power and exact combined investment on
  for(let i=0;i<150;i++){E.refresh(s,true);const o=s.shop[5];if(o?.kind==="item"){assert.equal(o.price,E.itemPrice(o.id));assert.ok(E.items[o.id][1]!=="gold")}}
  assert.equal(E.rerollCost,6);assert.equal(E.start("fresh",2).gold,24);assert.equal(E.start("fresh",0).economyVersion,2);
 });
-test("flat health includes summons, and relic opening durations and Doom are observable in battle",()=>{
+test("flat health and relic opening durations and Doom are observable in battle",()=>{
  assert.equal(E.flatHealthBonus,140);
- let c=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),v=E.abilityValues(c,c.attack,4);assert.equal(v.hp,174+42*E.rarity.indexOf(c.rarity));
+ let c=E.catalog.find(c=>c.ability==="rally"&&c.stage===1),v=E.abilityValues(c,c.attack,4);assert.equal(v.amount,12+3*E.rarity.indexOf(c.rarity));
  const tank=E.catalog.find(c=>c.role==="tank"&&c.stage===1),shadow=E.catalog.find(c=>c.element==="Shadow"&&c.stage===1);
  const p=E.start("relic-proof",4);p.team[0]=E.unit(p,tank.id);p.team[0].hp=5000;p.team[1]=E.unit(p,shadow.id);p.team[1].hp=5000;for(const id of [25,28,22])assert.ok(E.grant(p,"equip",id));
  const q={team:[makeUnit(3,-1,5000)],trainer:4},result=E.battle(p,q,"relic-proof");
@@ -308,16 +308,16 @@ test("large flat health is intrinsic at every stage and does not multiply stored
    const owner={trainer:4,team:[makeUnit(c.id,-1,17)]};
    assert.equal(E.creatureStats(owner,owner.team[0],0).maxHealth,c.hp+17);
  }
- const summoner=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),owner={trainer:4,team:[makeUnit(summoner.id,-1,2000)]};
+ const summoner=E.catalog.find(c=>c.ability==="rally"&&c.stage===1),owner={trainer:4,team:[makeUnit(summoner.id,-1,2000)]};
  const result=E.battle(owner,{trainer:4,team:[makeUnit(3,-1,2000)]},"flat-hp-summon");
- const summon=result.log.find(x=>x.type==="summon");
- assert.ok(summon);assert.equal(summon.max,E.abilityValues(summoner,summoner.attack,4).hp);
+ const rally=result.log.find(x=>x.ability==="rally");
+ assert.ok(rally);assert.equal(rally.to,"0:0");assert.equal(rally.stacks,E.abilityValues(summoner,summoner.attack,4).amount);assert.deepEqual(Object.keys(result.final).sort(),["0:0","1:0"]);
 });
-test("authoritative final snapshots match both health totals and summon identity",()=>{
+test("authoritative final snapshots match health totals without extra combatants",()=>{
  for(let i=0;i<80;i++){
    const p=E.ai("snapshot-p"+i,1+i%20,i%6),q=E.ai("snapshot-q"+i,1+i%20,i%6),r=E.battle(p,q,i);
    for(let side=0;side<2;side++)assert.equal(Object.entries(r.final).filter(([key])=>key.startsWith(side+":")).reduce((n,[,v])=>n+v.stats.health,0),r.hp[side]);
-   for(const [key,v] of Object.entries(r.final)){assert.ok(v.stats.health>=0);if(v.summon){assert.equal(v.summon.displayAbility,"burst");assert.ok(v.summon.maxHealth>=174)}}
+   for(const [key,v] of Object.entries(r.final)){assert.ok(v.stats.health>=0);assert.equal(v.summon,undefined)}
    assert.deepEqual(r.final,E.battle(p,q,i).final);
  }
 });
@@ -391,9 +391,9 @@ test("equipment and item artwork has stable IDs and shared emblem aliases",()=>{
  for(const [kind,folder,defs,ids] of [["equip","equipment",E.equipment,illustratedEquipmentIds],["item","items",E.items,illustratedItemIds]])for(let i=0;i<defs.length;i++){const svg=emblem(i,kind);assert.equal(svg,emblem(i,folder));assert.match(svg,/<svg/);assert.equal(svg.includes('data-illustrated-'+folder+'="'+i+'"'),ids.includes(i));if(ids.includes(i))assert.ok(svg.includes('href="./assets/'+folder+'/'+String(i).padStart(3,"0")+'.webp"'))}
 });
 
-test("reduced flat health applies once to all forms, summons and boss base stats",()=>{
+test("reduced flat health applies once to all forms and boss base stats",()=>{
  assert.equal(E.creatures[0].hp,201);assert.equal(E.creatures[1].hp,250);assert.equal(E.creatures[2].hp,299);
- for(const c of E.catalog){assert.ok(c.hp>=201);if(c.ability==="summon")for(const trainer of [3,4])assert.equal(E.abilityValues(c,c.attack,trainer).hp,174+42*E.rarity.indexOf(c.rarity)+12*(c.stage-1)+(trainer===3?40:0));}
+ for(const c of E.catalog){assert.ok(c.hp>=201);}
  const s=E.start("health-upgrade",4);s.team[0]=E.unit(s,0);s.team[0].hp=150;assert.equal(E.openingStats(s,s.team[0],0).health,351);
  const reloaded=JSON.parse(JSON.stringify(s));assert.ok(E.valid(reloaded));assert.equal(reloaded.team[0].hp,150);assert.equal(E.openingStats(reloaded,reloaded.team[0],0).health,351);
  for(let region=0;region<6;region++){const b=E.bossTeam("hp-boss-"+region,5,region,"Classic");assert.ok(b);for(const u of b.team.filter(Boolean)){const owner={...b,trainer:4};assert.equal(E.openingStats(owner,u).health,E.whole(E.creatures[u.id].hp+u.hp+E.effectValue(owner,u,"hp")));}}
@@ -448,11 +448,11 @@ test("wind mentorship grants flat defense and retains legacy cooldown investment
  s.phase="result";s.pending={enemy:{team:[],focus:"tempo"},result:{win:false,hp:[0,1],duration:1,log:[],growth}};assert.ok(E.settle(s));assert.equal(s.team[0].defense,9);
  assert.equal(E.creatureStats(s,s.team[0],0).cooldown,before);s.phase="prep";s.team[6]=E.unit(s,target.id);s.team[6].tempo=28;s.team[7]=E.unit(s,target.id);s.team[7].tempo=4;assert.ok(E.merge(s,0));assert.equal(s.team[0].tempo,30);assert.equal(s.team[0].defense,9);assert.ok(E.valid(JSON.parse(JSON.stringify(s))));s.team[0].tempo=31;assert.equal(E.valid(s),false);
 });
-test("build relics reward a carry, improve summons and protect rear allies",()=>{
+test("build relics reward a carry, improve Rally and protect rear allies",()=>{
  const c=f=>E.activeCreatures.find(c=>c.family===f&&c.stage===1);
  let s=E.start("comet-training",4);s.team[0]=E.unit(s,c(0).id);s.team[2]=E.unit(s,c(41).id);s.team[0].attack=20;
  const a=E.growthPlan(s,true).find(x=>x.stat==="attack");assert.equal(a.amount,6);assert.ok(E.grant(s,"equip",14));assert.equal(E.growthPlan(s,true).find(x=>x.stat==="attack").amount,8);
- const summoner=c(127),p={trainer:4,team:[{...makeUnit(summoner.id,-1,1000,100)}]},q={trainer:4,team:[makeUnit(3,-1,10000)]},base=E.battle(p,q,"inherit").log.find(x=>x.type==="summon"),enhanced=E.battle({...p,blessings:{"equip:27":1}},q,"inherit").log.find(x=>x.type==="summon");assert.ok(base&&enhanced);assert.equal(enhanced.max-base.max,200);assert.equal(enhanced.stats.attack-base.stats.attack,20);
+ const summoner=c(127),p={trainer:4,team:[{...makeUnit(summoner.id,-1,1000,100)}]},q={trainer:4,team:[makeUnit(3,-1,10000)]},base=E.battle(p,q,"inherit").log.find(x=>x.ability==="rally"),enhanced=E.battle({...p,blessings:{"equip:27":1}},q,"inherit").log.find(x=>x.ability==="rally");assert.ok(base&&enhanced);assert.equal(enhanced.stacks-base.stacks,4);
  const attacker={trainer:4,team:[makeUnit(0,-1,1000,50)]},defender={trainer:4,team:[makeUnit(3,-1,1000),null,null,null,makeUnit(12,-1,1000)],blessings:{"equip:44":1}};
  const guard=E.battle(attacker,defender,"guard").log.find(x=>x.type==="guard bond");assert.ok(guard&&guard.from==="1:0"&&guard.to==="1:4");
 });
@@ -678,7 +678,7 @@ test("every trainer's single ability improves at level five and matches engine p
  const druid={...o,trainer:11,trainerLevel:5};assert.equal(E.creatureStats(druid,u,0).maxHealth,Math.round(E.creatures[0].hp*1.18));
  const smith={...o,trainer:17,trainerLevel:5,blessings:{"equip:1":1}};assert.ok(E.effectValue(smith,u,"attack")>E.effectValue({...smith,trainerLevel:1},u,"attack"));
  const time={...o,trainer:16,trainerLevel:5};assert.ok(E.openingStats(time,u,0).cd<E.openingStats({...time,trainerLevel:1},u,0).cd);
- const summon=E.catalog.find(c=>c.ability==="summon"),a=E.abilityValues(summon,summon.attack,3,0,0,1),b=E.abilityValues(summon,summon.attack,3,0,0,5);assert.equal(b.hp-a.hp,60);assert.equal(b.attack-a.attack,8);
+ const summon=E.catalog.find(c=>c.ability==="rally"),a=E.abilityValues(summon,summon.attack,3,0,0,1),b=E.abilityValues(summon,summon.attack,3,0,0,5);assert.equal(b.amount-a.amount,4);
  const scholar={trainer:10,trainerLevel:5},c=E.creatures[0];const v=E.abilityValues(c,c.attack,10,0,0,5);assert.ok(v.amount>E.abilityValues(c,c.attack,10).amount);assert.equal(E.abilityPreview(scholar,{id:c.id,equip:-1},c.attack).value,String(v.amount));
  const evo=E.start("level-evo",7);evo.trainerLevel=5;for(let i=0;i<3;i++)evo.team[i]=E.unit(evo,0);let gold=evo.gold;assert.ok(E.merge(evo,0));assert.equal(evo.gold,gold+10);
  for(const id of E.trainerIds)assert.notEqual(E.trainerDescription(id,1),E.trainerDescription(id,5));
@@ -705,7 +705,7 @@ test("Celestial rarity is exclusive to final forms; all standard merges increase
 });
 
 test("pack-matched relics cover available elements and roles, not just owned units",()=>{
- for(const p of E.creaturePacks){const s=E.start("scope-"+p.id,0,0,"Classic",[p.id]),forms=E.runCreatures(s);assert.ok(s.team.every(u=>!u));for(let id=0;id<E.equipment.length;id++){const scope=E.itemScope("equip",id);const required={51:["burn","spread"],52:["poison"],53:["train"],56:["summon"]}[id];assert.equal(E.packRelicEligible(s,id),required?forms.some(c=>required.includes(c.ability)):scope==="All creatures"||forms.some(c=>c.element===scope||c.role===scope));}
+ for(const p of E.creaturePacks){const s=E.start("scope-"+p.id,0,0,"Classic",[p.id]),forms=E.runCreatures(s);assert.ok(s.team.every(u=>!u));for(let id=0;id<E.equipment.length;id++){const scope=E.itemScope("equip",id);const required={51:["burn","spread"],52:["poison"],53:["train"],56:["rally"]}[id];assert.equal(E.packRelicEligible(s,id),required?forms.some(c=>required.includes(c.ability)):scope==="All creatures"||forms.some(c=>c.element===scope||c.role===scope));}
  for(const day of [1,7,13,20]){s.day=day;for(let i=0;i<30;i++){E.refresh(s,true);assert.ok(s.shop.filter(o=>o?.kind==="equip").every(o=>E.packRelicEligible(s,o.id)))}assert.ok(E.specialMerchantStock(s).filter(o=>o.kind==="equip").every(o=>E.packRelicEligible(s,o.id)))}
  }
  const s=E.start("water-only",0,0,"Classic",["element-water"]);assert.equal(E.packRelicEligible(s,4),false);assert.equal(E.packRelicEligible(s,5),false);assert.equal(E.packRelicEligible(s,9),false);assert.ok(E.packRelicEligible(s,1));assert.ok(E.packRelicEligible(s,6));s.gold=100;s.shop[5]={kind:"equip",id:4,price:5,locked:true};assert.equal(E.canBuy(s,5),false);assert.ok(E.reconcileShop(s));assert.ok(s.shop[5].kind!=="equip"||E.packRelicEligible(s,s.shop[5].id));
@@ -745,7 +745,7 @@ test("six build-defining relics have distinct, bounded mechanics and preserve pa
  const mentor=E.catalog.find(c=>c.stage===1&&E.growthInfo(c)?.target==="self"),s=E.start("mentor");s.team[0]=E.unit(s,mentor.id);const g=E.growthPlan(s,true)[0];assert.ok(g);assert.ok(E.grant(s,"equip",53));assert.equal(E.growthPlan(s,true)[0].amount,Math.min(E.growthCaps[g.stat],Math.round(g.amount*1.15)));
  const wind=E.battle({trainer:4,team:[u(0,500)],blessings:{"equip:54":1}},{trainer:4,team:[u(3,5000,15)]},"second-wind");assert.equal(wind.log.filter(x=>x.relic===54).length,1);
  const drum=E.battle({trainer:4,team:[u(0,0),u(3,8000)],blessings:{"equip:55":1}},{trainer:4,team:[u(3,8000,120)]},"war-drum");assert.ok(drum.log.some(x=>x.to==="0:1"&&x.stats?.attackInterval<1600));
- const summoner=E.catalog.find(c=>c.ability==="summon"&&c.stage===1),summonTeam={trainer:4,team:[u(0,0),null,u(summoner.id,8000)]},strongFoe={trainer:4,team:[u(3,8000,120)]};const plain=E.battle(summonTeam,strongFoe,"soul-collector"),souls=E.battle({...summonTeam,blessings:{"equip:56":1}},strongFoe,"soul-collector");assert.equal(souls.log.find(x=>x.type==="summon").max,Math.round(plain.log.find(x=>x.type==="summon").max*1.1));
+ const summoner=E.catalog.find(c=>c.ability==="rally"&&c.stage===1),summonTeam={trainer:4,team:[u(0,0),null,u(summoner.id,8000)]},strongFoe={trainer:4,team:[u(3,8000,120)]};const plain=E.battle(summonTeam,strongFoe,"soul-collector"),souls=E.battle({...summonTeam,blessings:{"equip:56":1}},strongFoe,"soul-collector");assert.equal(souls.log.find(x=>x.ability==="rally").stacks,plain.log.find(x=>x.ability==="rally").stacks+3);assert.ok(souls.relicActivity[56]>0);
  for(let id=51;id<=56;id++){assert.ok(E.describeItem("equip",id).length>25);assert.equal(E.auraLimit("equip",id),1)}
 });
 test("Sun and Moon awakenings retain identity and specialize their actual effects",()=>{
@@ -818,4 +818,41 @@ test("permanent investment makes a low-rarity carry exceed an uninvested higher-
  s.team[0].attack=24;s.team[0].defense=16;s.team[0].hp=120;
  for(const key of ["attack","armor","maxHealth"])assert.ok(E.creatureStats(s,s.team[0],0)[key]>E.creatureStats(s,s.team[1],1)[key],key);
  assert.ok(E.valid(s));
+});
+
+test("every former summoning form is a support with useful non-stacking Rally on full boards",()=>{
+ const rallyForms=E.catalog.filter(c=>c.ability==="rally"),active=E.activeCreatures.filter(c=>c.ability==="rally");
+ assert.equal(rallyForms.length,48);assert.equal(active.length,18);
+ assert.ok(E.catalog.every(c=>c.role!=="summoner"&&c.ability!=="summon"));
+ const u=(id,atk=0)=>makeUnit(id,-1,10000,atk);
+ for(const c of rallyForms){
+   const owner={trainer:4,team:[u(3,200),u(0,150),u(3,12),u(0,8),u(3,4),u(c.id)]};
+   const enemy={trainer:4,team:[u(3),u(3),u(3),u(3),u(3),u(3)]};
+   const frozen=JSON.stringify(owner),r=E.battle(owner,enemy,"rally-full-"+c.id),v=E.abilityValues(c,c.attack,4);
+   const events=r.log.filter(x=>x.ability==="rally");
+   assert.ok(events.length>=1,c.name);
+   assert.deepEqual(events.map(x=>x.to).sort(),v.targets===1?["0:0"]:["0:0","0:1"]);
+   assert.ok(events.every(x=>x.stacks===v.amount&&x.statusUntil===E.battleStatusEnd));
+   assert.equal(Object.keys(r.final).length,12);assert.ok(r.log.every(x=>x.type!=="summon"));
+   assert.ok(r.peakAttack["0:0"]>=Math.round(r.initial["0:0"].attack*(1+v.amount/100)));
+   assert.equal(JSON.stringify(owner),frozen);
+ }
+});
+test("Rally supports enemy squads and solo survivors without filling empty or defeated slots",()=>{
+ const c=E.activeCreatures.find(c=>c.ability==="rally"&&E.rarity.indexOf(c.rarity)>=3);
+ const u=(id,hp=8000,atk=0)=>makeUnit(id,-1,hp,atk);
+ const p={trainer:4,team:[u(3,8000),u(3,8000)]},q={trainer:4,team:[u(0,8000,100),null,u(c.id)]};
+ const r=E.battle(p,q,"enemy-rally"),casts=r.log.filter(x=>x.ability==="rally");
+ assert.ok(casts.some(x=>x.from==="1:2"&&x.to==="1:0"));
+ assert.deepEqual(Object.keys(r.final).sort(),["0:0","0:1","1:0","1:2"]);assert.ok(!r.log.some(e=>e.type==="summon"));
+ const solo=E.battle({trainer:4,team:[u(c.id)]},p,"solo-rally");
+ assert.ok(solo.log.some(e=>e.ability==="rally"&&e.from==="0:0"&&e.to==="0:0"));
+});
+test("Rally plus Revival retains the earned challenge and older summon records",()=>{
+ const profile=profileFixture(),base={mode:"Classic",wins:20,winTarget:20,trainer:"Beastmaster",region:E.regions[0][0],tracked:true};
+ for (const proof of [{summon:true,revive:true},{rally:true,revive:true}]){
+  profile.records=[{...base,...proof}];
+  assert.ok(E.profileProgress(profile).rewards.find(r=>r.id==="challenge-undying").unlocked);
+ }
+ profile.records=[{...base,rally:true}];assert.ok(!E.profileProgress(profile).rewards.find(r=>r.id==="challenge-undying").unlocked);
 });
