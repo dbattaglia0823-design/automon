@@ -17,7 +17,7 @@ test("status metadata, ward, doom and no infinite reflection",()=>{let run=(a,b,
 
 const makeUnit=(id,equip=-1,hp=0,attack=0)=>({id,equip,hp,attack,defense:0});
 test("all regional boss pulses, schedule, deterministic replay and one-time rewards",()=>{assert.equal(E.bosses.length,6);assert.equal(E.bossFor(1,0,"Classic"),null);assert.equal(E.bossFor(5,0,"Classic").id,"root");assert.equal(E.bossFor(1,0,"Boss Rush").id,"root");assert.equal(E.bossFor(6,0,"Boss Rush").id,"star");assert.equal(E.bossFor(5,0,"Sandbox"),null);for(let i=0;i<6;i++){let e=E.bossTeam("boss",10,i,"Classic");e.team[1].hp+=1000;let p={team:[makeUnit(6,-1,2500),makeUnit(21,-1,2500),makeUnit(24,-1,2500)],trainer:8};let b=E.battle(p,e,"boss"+i);assert.equal(b.boss,E.bosses[i].id);assert.ok(b.log.some(x=>x.type==="boss: "+E.bosses[i].mechanic));assert.deepEqual(b,E.battle(p,e,"boss"+i));assert.ok(b.initial["1:1"].hp>1000)}let s=E.start("boss reward");s.day=5;s.team[0]=E.unit(s,2);s.team[0].attack=2000;s.team[0].hp=5000;let p=E.fight(s);assert.ok(p.result.win);assert.equal(p.result.boss,"root");let n=E.auraEntries(s).length;assert.ok(E.settle(s));assert.equal(s.phase,"guardianReward");assert.equal(E.auraEntries(s).length,n);assert.ok(E.chooseGuardianReward(s,E.guardianRewardChoices(s)[0]));assert.equal(E.auraEntries(s).length,n+1);assert.equal(s.inventory.length,0);assert.equal(E.settle(s),false);assert.equal(s.history[0].boss,"root")});
-test("each synergy rule qualifies and activates in a real deterministic battle",()=>{let u=makeUnit;const cases={wildfire:[0,[0,15]],toxichex:[0,[27,90]],bloodhunt:[0,[0,93]],bulwark:[0,[18,12]],thornwall:[0,[3,18]],renewal:[0,[24,12]],stormnet:[0,[15,21]],quickcast:[0,[42,117]],gravepact:[0,[33,96]],afterlife:[2,[96,0]],ironline:[0,[3,18]],rearward:[0,[18,null,12]],flank:[0,[18,null,null,null,0,36]],furnace:[0,[u(0,4)]],venom:[0,[u(27,5)]],sundering:[0,[u(36,16)]],shockwave:[0,[u(15,17)]],purity:[0,[60,12]],rime:[0,[54,81]],mirror:[0,[u(18,7)]],colossus:[0,[u(108,2)]],laststand:[9,[18,0]],dragon:[0,[108,42]],astral:[0,[117,15]],machina:[5,[u(72,12)]],warden:[8,[12]],hunter:[0,[90,0]],dusk:[0,[u(0,8)]],common:[0,[0,3,6]],apex:[0,[120,121]],sanctuary:[0,[60,18]],growthguard:[0,[108,18]],rapidrelay:[0,[42,15]]};assert.equal(E.synergies.length,33);assert.equal(Object.keys(cases).length,33);assert.equal(E.synergyIds({team:[],trainer:0}).length,0);for(let [id,[trainer,ids]] of Object.entries(cases)){let team=ids.map(x=>x==null?null:typeof x==="number"?u(x,-1,80):{...x,hp:80}),p={team,trainer},q={team:[u(3,-1,150),u(0,-1,150),null,null,u(12,-1,150),u(36,-1,150)],trainer:0};if(id==="bloodhunt"){p.team[0].hp=1000;p.team[1].hp=1000;p.team[0].equip=9;q.team[0].attack=25;q.team[1].attack=25;}if(id==="afterlife"){p.team[0].hp=400;p.team[1].hp=0;q.team=[u(3,-1,150),u(0,-1,150,50)]}if(id==="dusk"){q.team=[u(0)];p.team[0].attack=80}if(id==="toxichex"){q.team=[u(3,-1,600)];p.team.forEach(x=>x.hp=100)}assert.ok(E.synergyIds(p).includes(id),id+" eligibility");let b=E.battle(p,q,id+"0");assert.ok(b.synergies[0].includes(id),id+" activation");assert.deepEqual(b,E.battle(p,q,id+"0"))}});
+test("each synergy rule qualifies and activates in a real deterministic battle",()=>{let u=makeUnit;const cases={wildfire:[0,[0,15]],toxichex:[0,[27,90]],bloodhunt:[0,[0,93]],bulwark:[0,[18,12]],thornwall:[0,[3,18]],renewal:[0,[24,12]],stormnet:[0,[15,21]],quickcast:[0,[42,117]],gravepact:[0,[33,96]],afterlife:[2,[96,0]],ironline:[0,[3,18]],rearward:[0,[18,null,12]],flank:[0,[18,null,null,null,0,36]],furnace:[0,[u(0,4)]],venom:[0,[u(27,5)]],sundering:[0,[u(36,16)]],shockwave:[0,[u(15,17)]],purity:[0,[60,12]],rime:[0,[54,81]],mirror:[0,[u(18,7)]],colossus:[0,[u(108,2)]],laststand:[9,[18,0]],dragon:[0,[108,42]],astral:[0,[117,15]],machina:[5,[u(72,12)]],warden:[8,[12]],hunter:[0,[90,0]],dusk:[0,[u(0,8)]],common:[0,[0,3,6]],apex:[0,[120,121]],sanctuary:[0,[60,18]],growthguard:[0,[108,18]],rapidrelay:[0,[42,15]],escort:[0,[3,null,12]]};assert.equal(E.synergies.length,34);assert.equal(Object.keys(cases).length,34);assert.equal(E.synergyIds({team:[],trainer:0}).length,0);for(let [id,[trainer,ids]] of Object.entries(cases)){let team=ids.map(x=>x==null?null:typeof x==="number"?u(x,-1,80):{...x,hp:80}),p={team,trainer},q={team:[u(3,-1,150),u(0,-1,150),null,null,u(12,-1,150),u(36,-1,150)],trainer:0};if(id==="bloodhunt"){p.team[0].hp=1000;p.team[1].hp=1000;p.team[0].equip=9;q.team[0].attack=25;q.team[1].attack=25;}if(id==="afterlife"){p.team[0].hp=400;p.team[1].hp=0;q.team=[u(3,-1,150),u(0,-1,150,50)]}if(id==="dusk"){q.team=[u(0)];p.team[0].attack=80}if(id==="toxichex"){q.team=[u(3,-1,600)];p.team.forEach(x=>x.hp=100)}assert.ok(E.synergyIds(p).includes(id),id+" eligibility");let b=E.battle(p,q,id+"0");assert.ok(b.synergies[0].includes(id),id+" activation");assert.deepEqual(b,E.battle(p,q,id+"0"))}});
 test("all artwork outputs distinct; regional and boss assets available",()=>{assert.equal(new Set(E.catalog.map(x=>art(x))).size,E.catalog.length);assert.equal(new Set(E.bosses.map(x=>bossArt(x.id))).size,6);assert.equal(new Set(E.regions.map((_,i)=>regionArt(i))).size,6);for(let i=0;i<6;i++)assert.match(regionArt(i),/<svg/);for(let b of E.bosses)assert.ok(bossArt(b.id).includes('data-illustrated-boss="'+b.id+'"'))});
 test("mixed opponents and synergy combat remain bounded",()=>{for(let i=0;i<1000;i++){let p=E.ai("p"+i,1+i%20,i%6),q=i%5===0?E.bossTeam("q"+i,5+i%20,i%6,"Boss Rush"):E.ai("q"+i,1+i%20,i%6),b=E.battle(p,q,i);assert.ok(Number.isFinite(b.hp[0]+b.hp[1])&&b.duration<=60&&b.log.length<=2500);if(i<50)assert.deepEqual(b,E.battle(p,q,i));for(let side of [0,1])assert.ok(b.synergies[side].every(id=>b.qualified[side].includes(id)))}});
 
@@ -95,12 +95,12 @@ test("reviewed illustrated creature assets use stable IDs, SVG-compatible markup
 
 test("every element has at least one active recruitable family per rarity",()=>{for(const element of E.types)for(const rarity of E.rarity.slice(0,5)){let base=E.activeCreatures.filter(c=>c.stage===1&&c.element===element&&c.rarity===rarity);assert.ok(new Set(base.map(c=>c.family)).size>=1,element+" "+rarity);for(const c of base){assert.equal(E.creatures[c.id+1].family,c.family);assert.equal(E.creatures[c.id+1].ability,c.ability);assert.equal(E.creatures[c.id+2].stage,3)}}let s=E.start("catalog");for(const [day,max] of [[1,1],[3,2],[5,3],[7,4],[9,4],[11,4],[13,4],[15,4]]){s.day=day;assert.equal(E.shopOdds(s).at(-1).rank,max);for(let i=0;i<100;i++){E.refresh(s,true);assert.ok(s.shop.slice(0,5).every(o=>E.activeCreature(o.id)&&E.rarity.indexOf(E.creatures[o.id].rarity)<=max))}}});
 
-test("curated roster has 396 forms, preserves every remaining original family and all ability hooks",()=>{
-  assert.equal(E.activeCreatures.length,396);assert.equal(E.activeFamilyIds.length,128);
+test("curated roster has 294 active forms, keeps every original known form and all ability hooks",()=>{
+  assert.equal(E.activeCreatures.length,294);assert.equal(E.activeFamilyIds.length,94);
   assert.equal(new Set(E.activeCreatures.map(c=>c.ability)).size,Object.keys(E.ability).length);
-  for(let id=0;id<132;id++)assert.ok(E.activeCreature(id));
-  for(let id of illustratedIds)assert.ok(E.activeCreature(id));
-  assert.equal(E.activeCollectionCount(E.catalog.map(c=>c.id)),396);
+  for(let id=0;id<132;id++)assert.ok(E.creatures[id]);
+  for(let id of illustratedIds)assert.ok(E.creatures[id]);
+  assert.equal(E.activeCollectionCount(E.catalog.map(c=>c.id)),294);
   assert.equal(E.activeCollectionCount([0,0,1]),2);
   for(const c of E.activeCreatures.filter(x=>x.stage===1)){assert.ok(E.activeCreature(c.id+1));assert.ok(E.activeCreature(c.id+2))}
 });
@@ -142,8 +142,8 @@ test("fifteen elemental packs partition every active form exactly once",()=>{
  assert.ok(E.packCreature({packIds:["element-shadow"]},121));
  assert.equal(E.packCreature({packIds:["element-fire"]},121),false);
 });
-test("legacy mixed pack membership remains exactly unchanged",()=>{
- for(const [key,ids] of [["wildfire",[0,1,2,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,39,40,41,105,106,107,120,121,141,142,143,150,151,152,162,163,164,168,169,170,246,247,248,252,253,254,276,277,278]],["storm",[12,13,14,18,19,20,21,22,23,42,43,44,54,55,56,69,70,71,81,82,83,124,125,171,172,173,183,184,185,204,205,206,246,247,248,324,325,326,330,331,332,345,346,347,357,358,359,360,361,362,375,376,377,381,382,383,420,421,422,579,580,581,600,601,602]],["venom",[12,13,14,18,19,20,27,28,29,36,37,38,63,64,65,90,91,92,93,94,95,111,112,113,210,211,212,228,229,230,258,259,260,456,457,458,462,463,464,567,568,569,573,574,575,585,586,587,594,595,596,600,601,602]],["bulwark",[3,4,5,12,13,14,18,19,20,45,46,47,57,58,59,60,61,62,75,76,77,87,88,89,99,100,101,126,127,135,136,137,156,157,158,177,178,179,198,199,200,279,280,281,288,289,290,309,310,311,315,316,317,336,337,338,387,388,389,399,400,401,417,418,419,429,430,431,447,448,449,504,505,506,507,508,509,522,523,524,534,535,536,558,559,560]],["renewal",[12,13,14,18,19,20,24,25,26,30,31,32,60,61,62,99,100,101,102,103,104,122,123,189,190,191,222,223,224,234,235,236,321,322,323,489,490,491,504,505,506,513,514,515,606,607,608,618,619,620,621,622,623,678,679,680]],["grave",[12,13,14,33,34,35,51,52,53,78,79,80,96,97,98,114,115,116,216,217,218,240,241,242,303,304,305,387,388,389,393,394,395,411,412,413,471,472,473,480,481,482,486,487,488,606,607,608,612,613,614,633,634,635,636,637,638]],["astral",[12,13,14,18,19,20,42,43,44,66,67,68,84,85,86,108,109,110,117,118,119,128,129,130,131,270,271,272,351,352,353,420,421,422,435,436,437,441,442,443,453,454,455,528,529,530,552,553,554,645,646,647,651,652,653,657,658,659,660,661,662,672,673,674,678,679,680]],["hunt",[12,13,14,18,19,20,36,37,38,48,49,50,63,64,65,72,73,74,90,91,92,93,94,95,105,106,107,168,169,170,258,259,260,261,262,263,276,277,278,297,298,299,366,367,368,402,403,404,498,499,500,528,529,530,540,541,542,543,544,545,552,553,554]]])assert.deepEqual(E.runCreatures({packIds:[key]}).map(c=>c.id),ids,key);
+test("legacy mixed pack membership keeps the historical mapping intersected with active recruits",()=>{
+ for(const [key,ids] of [["wildfire",[0,1,2,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,39,40,41,105,106,107,120,121,141,142,143,150,151,152,162,163,164,168,169,170,246,247,248,252,253,254,276,277,278]],["storm",[12,13,14,18,19,20,21,22,23,42,43,44,54,55,56,69,70,71,81,82,83,124,125,171,172,173,183,184,185,204,205,206,246,247,248,324,325,326,330,331,332,345,346,347,357,358,359,360,361,362,375,376,377,381,382,383,420,421,422,579,580,581,600,601,602]],["venom",[12,13,14,18,19,20,27,28,29,36,37,38,63,64,65,90,91,92,93,94,95,111,112,113,210,211,212,228,229,230,258,259,260,456,457,458,462,463,464,567,568,569,573,574,575,585,586,587,594,595,596,600,601,602]],["bulwark",[3,4,5,12,13,14,18,19,20,45,46,47,57,58,59,60,61,62,75,76,77,87,88,89,99,100,101,126,127,135,136,137,156,157,158,177,178,179,198,199,200,279,280,281,288,289,290,309,310,311,315,316,317,336,337,338,387,388,389,399,400,401,417,418,419,429,430,431,447,448,449,504,505,506,507,508,509,522,523,524,534,535,536,558,559,560]],["renewal",[12,13,14,18,19,20,24,25,26,30,31,32,60,61,62,99,100,101,102,103,104,122,123,189,190,191,222,223,224,234,235,236,321,322,323,489,490,491,504,505,506,513,514,515,606,607,608,618,619,620,621,622,623,678,679,680]],["grave",[12,13,14,33,34,35,51,52,53,78,79,80,96,97,98,114,115,116,216,217,218,240,241,242,303,304,305,387,388,389,393,394,395,411,412,413,471,472,473,480,481,482,486,487,488,606,607,608,612,613,614,633,634,635,636,637,638]],["astral",[12,13,14,18,19,20,42,43,44,66,67,68,84,85,86,108,109,110,117,118,119,128,129,130,131,270,271,272,351,352,353,420,421,422,435,436,437,441,442,443,453,454,455,528,529,530,552,553,554,645,646,647,651,652,653,657,658,659,660,661,662,672,673,674,678,679,680]],["hunt",[12,13,14,18,19,20,36,37,38,48,49,50,63,64,65,72,73,74,90,91,92,93,94,95,105,106,107,168,169,170,258,259,260,261,262,263,276,277,278,297,298,299,366,367,368,402,403,404,498,499,500,528,529,530,540,541,542,543,544,545,552,553,554]]])assert.deepEqual(E.runCreatures({packIds:[key]}).map(c=>c.id),ids.filter(E.activeCreature),key);
  assert.equal(E.validPackIds(["venom","element-venom"]),false);
  assert.equal(E.validPackIds(["wildfire","storm","grave"]),false);
  const old=E.start("legacy",0,0,"Classic",["venom","wildfire"]);
@@ -164,7 +164,7 @@ test("pack selection constrains shops, eggs, AI and purchases, with deterministi
      const reload=JSON.parse(JSON.stringify(s));assert.ok(E.valid(reload));assert.deepEqual(reload.packIds,s.packIds);reload.packIds=["bogus"];assert.equal(E.valid(reload),false);
    }
  }
- const legacy=E.start("legacy-pack");assert.equal(legacy.packIds,undefined);assert.equal(E.runCreatures(legacy).length,396);assert.ok(E.valid(legacy));
+ const legacy=E.start("legacy-pack");assert.equal(legacy.packIds,undefined);assert.equal(E.runCreatures(legacy).length,294);assert.ok(E.valid(legacy));
  const draft=legacyDraft("draft-pack",0,0,["grave"]);assert.ok(draft.shop.every(o=>o.price===0&&E.packCreature(draft,o.id)));
  const endless=E.start("endless-pack",0,0,"Classic",["wildfire"]);endless.phase="victory";endless.wins=10;assert.ok(E.endless(endless));assert.deepEqual(endless.packIds,["wildfire"]);assert.ok(endless.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(endless,o.id)));
  const real=E.start("pack-real-fight",0,0,"Classic",["storm"]);assert.ok(E.buy(real,0));let pending=E.fight(real);assert.ok(pending.enemy.team.filter(Boolean).every(u=>E.regions[0][1].includes(E.creatures[u.id].element)));assert.deepEqual(real.packIds,["storm"]);
@@ -176,7 +176,7 @@ test("seeded four-pack assignment is distinct, reproducible and covers all 1365 
  assert.equal(counts.size,1365);assert.ok([...counts.values()].every(n=>n>0&&n<55));
  const changed=E.drawPacks("mutable");changed.pop();assert.equal(E.drawPacks("mutable").length,4);
  for(const mode of E.modes){for(let i=0;i<20;i++){let seed="expedition:"+i,s=E.startExpedition(seed,0,i%6,mode);assert.deepEqual(s.packIds,E.drawPacks(seed));assert.deepEqual(s,{...E.start(seed,0,i%6,mode,E.drawPacks(seed)),encounterRevision:2,trainerLevel:1,...(mode==="Classic"?{winTarget:20,milestoneBlessings:[],xpCursor:0,recruitRanks:[],gearDiscoveries:[],itemDiscoveries:[]}:{})});assert.deepEqual(s.packIds,E.startExpedition(seed,7,(i+1)%6,mode).packIds);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.packCreature(s,o.id)));assert.ok(E.valid(JSON.parse(JSON.stringify(s))))}}
- let sandbox=E.startExpedition("sandbox",0,0,"Sandbox",true);assert.equal(sandbox.packIds,undefined);assert.equal(E.runCreatures(sandbox).length,396);
+ let sandbox=E.startExpedition("sandbox",0,0,"Sandbox",true);assert.equal(sandbox.packIds,undefined);assert.equal(E.runCreatures(sandbox).length,294);
  let rejected=false;try{E.startExpedition("invalid",0,0,"Classic",true)}catch{rejected=true}assert.ok(rejected);
  let old=E.start("legacy",0,0,"Classic",["wildfire"]);assert.ok(E.valid(old));assert.deepEqual(old.packIds,["wildfire"]);
  let s=E.startExpedition("continuation",0,0,"Classic");const ids=[...s.packIds];s.phase="victory";s.wins=20;s.milestoneBlessings=["warbanner","dawnbarrier","titanheart"];assert.ok(E.endless(s));assert.deepEqual(s.packIds,ids);
@@ -234,38 +234,38 @@ let b=E.start("pending-neutral");b.team[0]={id:132,attack:0,defense:0,hp:0,equip
 
 test("all active Fire creatures have illustrated sprites",()=>{const fire=E.activeCreatures.filter(c=>c.element==="Fire");assert.ok(fire.length>0);for(const c of fire)assert.ok(illustratedIds.includes(c.id),c.name)});
 
-test("all active Cosmic forms have reviewed illustrations",()=>{const cosmic=E.activeCreatures.filter(c=>c.element==="Cosmic");assert.equal(cosmic.length,23);for(const c of cosmic)assert.ok(illustratedIds.includes(c.id))});
+test("all active Cosmic forms have reviewed illustrations",()=>{const cosmic=E.activeCreatures.filter(c=>c.element==="Cosmic");assert.equal(cosmic.length,20);for(const c of cosmic)assert.ok(illustratedIds.includes(c.id))});
 
-test("all active Earth forms have reviewed illustrations",()=>{const earth=E.activeCreatures.filter(c=>c.element==="Earth");assert.equal(earth.length,24);for(const c of earth)assert.ok(illustratedIds.includes(c.id))});
+test("all active Earth forms have reviewed illustrations",()=>{const earth=E.activeCreatures.filter(c=>c.element==="Earth");assert.equal(earth.length,18);for(const c of earth)assert.ok(illustratedIds.includes(c.id))});
 
 test("all active Water creatures have illustrated sprites",()=>{const water=E.activeCreatures.filter(c=>c.element==="Water");assert.ok(water.length>0);for(const c of water)assert.ok(illustratedIds.includes(c.id),c.name)});
 
-test("all active Nature forms have reviewed illustrations",()=>{const nature=E.activeCreatures.filter(c=>c.element==="Nature");assert.equal(nature.length,31);for(const c of nature)assert.ok(illustratedIds.includes(c.id))});
+test("all active Nature forms have reviewed illustrations",()=>{const nature=E.activeCreatures.filter(c=>c.element==="Nature");assert.equal(nature.length,19);for(const c of nature)assert.ok(illustratedIds.includes(c.id))});
 
-test("all active Electric forms have reviewed illustrations",()=>{const electric=E.activeCreatures.filter(c=>c.element==="Electric");assert.equal(electric.length,27);for(const c of electric)assert.ok(illustratedIds.includes(c.id))});
+test("all active Electric forms have reviewed illustrations",()=>{const electric=E.activeCreatures.filter(c=>c.element==="Electric");assert.equal(electric.length,18);for(const c of electric)assert.ok(illustratedIds.includes(c.id))});
 
-test("all active Ice forms have reviewed illustrations",()=>{const ice=E.activeCreatures.filter(c=>c.element==="Ice");assert.equal(ice.length,28);for(const c of ice)assert.ok(illustratedIds.includes(c.id))});
+test("all active Ice forms have reviewed illustrations",()=>{const ice=E.activeCreatures.filter(c=>c.element==="Ice");assert.equal(ice.length,22);for(const c of ice)assert.ok(illustratedIds.includes(c.id))});
 
-test("all active Wind forms have reviewed illustrations",()=>{const wind=E.activeCreatures.filter(c=>c.element==="Wind");assert.equal(wind.length,27);for(const c of wind)assert.ok(illustratedIds.includes(c.id))});
+test("all active Wind forms have reviewed illustrations",()=>{const wind=E.activeCreatures.filter(c=>c.element==="Wind");assert.equal(wind.length,21);for(const c of wind)assert.ok(illustratedIds.includes(c.id))});
 
-test("all active Metal forms have reviewed illustrations",()=>{const metal=E.activeCreatures.filter(c=>c.element==="Metal");assert.equal(metal.length,28);for(const c of metal)assert.ok(illustratedIds.includes(c.id))});
+test("all active Metal forms have reviewed illustrations",()=>{const metal=E.activeCreatures.filter(c=>c.element==="Metal");assert.equal(metal.length,19);for(const c of metal)assert.ok(illustratedIds.includes(c.id))});
 
 test("EchoMoth and ReverieSpirit evolution families have reviewed illustrations",()=>{for(const id of [429,430,431,453,454,455]){assert.ok(E.activeCreatures.some(c=>c.id===id&&c.element==="Psychic"));assert.ok(illustratedIds.includes(id))}});
 
-test("all active Psychic forms have reviewed illustrations",()=>{const psychic=E.activeCreatures.filter(c=>c.element==="Psychic");assert.equal(psychic.length,28);for(const c of psychic)assert.ok(illustratedIds.includes(c.id))});
+test("all active Psychic forms have reviewed illustrations",()=>{const psychic=E.activeCreatures.filter(c=>c.element==="Psychic");assert.equal(psychic.length,19);for(const c of psychic)assert.ok(illustratedIds.includes(c.id))});
 
-test("all active Shadow forms have reviewed illustrations",()=>{const shadow=E.activeCreatures.filter(c=>c.element==="Shadow");assert.equal(shadow.length,26);for(const c of shadow)assert.ok(illustratedIds.includes(c.id))});
+test("all active Shadow forms have reviewed illustrations",()=>{const shadow=E.activeCreatures.filter(c=>c.element==="Shadow");assert.equal(shadow.length,20);for(const c of shadow)assert.ok(illustratedIds.includes(c.id))});
 
-test("all active Light forms have reviewed illustrations",()=>{const light=E.activeCreatures.filter(c=>c.element==="Light");assert.equal(light.length,28);for(const c of light)assert.ok(illustratedIds.includes(c.id))});
+test("all active Light forms have reviewed illustrations",()=>{const light=E.activeCreatures.filter(c=>c.element==="Light");assert.equal(light.length,22);for(const c of light)assert.ok(illustratedIds.includes(c.id))});
 
-test("all active Dragon forms have reviewed illustrations",()=>{const dragon=E.activeCreatures.filter(c=>c.element==="Dragon");assert.equal(dragon.length,22);for(const c of dragon)assert.ok(illustratedIds.includes(c.id))});
+test("all active Dragon forms have reviewed illustrations",()=>{const dragon=E.activeCreatures.filter(c=>c.element==="Dragon");assert.equal(dragon.length,19);for(const c of dragon)assert.ok(illustratedIds.includes(c.id))});
 
 
-test("all active creature forms have reviewed illustrations",()=>{const active=E.activeCreatures.map(c=>c.id).sort((a,b)=>a-b);assert.deepEqual([...illustratedIds].sort((a,b)=>a-b),active);assert.equal(E.activeCreatures.filter(c=>c.element==="Venom").length,21);for(const c of E.activeCreatures)assert.match(art(c),new RegExp("data-illustrated-creature=\\\""+c.id+"\\\""))});
+test("all active creature forms have reviewed illustrations",()=>{const active=E.activeCreatures.map(c=>c.id).sort((a,b)=>a-b);assert.ok(active.every(id=>illustratedIds.includes(id)));assert.equal(illustratedIds.length,396);assert.equal(E.activeCreatures.filter(c=>c.element==="Venom").length,18);for(const c of E.activeCreatures)assert.match(art(c),new RegExp("data-illustrated-creature=\\\""+c.id+"\\\""))});
 
 test("single abilities and permanent training across the full roster",()=>{
  const families=E.activeCreatures.filter(c=>c.stage===1);
- assert.equal(families.filter(c=>E.growthInfo(c)).length,34);
+ assert.equal(families.filter(c=>E.growthInfo(c)).length,28);
  assert.equal(E.passiveInfo,undefined);assert.equal(E.signatureInfo,undefined);
  for(const c of E.catalog){
    const text=E.describeAbility(c.id);assert.ok(!/Signature|Family passive|undefined|NaN/.test(text),c.name);
@@ -301,9 +301,9 @@ test("every four-element expedition offers a growth option and high-tier area ef
 });
 
 test("large flat health is intrinsic at every stage and does not multiply stored upgrades",()=>{
- const base={tank:128,damage:103,assassin:101,controller:103,healer:105,support:103,summoner:103};
+ const base={tank:123,damage:103,assassin:101,controller:103,healer:105,support:103,summoner:103};
  for(const c of E.catalog){
-   const previous=base[c.role]+85*E.rarity.indexOf(c.rarity)+15*(c.stage-1);
+   const previous=base[c.role]+44*E.rarity.indexOf(c.rarity)+5*(c.stage-1);
    assert.equal(c.hp,previous+100,c.name);
    const owner={trainer:4,team:[makeUnit(c.id,-1,17)]};
    assert.equal(E.creatureStats(owner,owner.team[0],0).maxHealth,c.hp+17);
@@ -344,7 +344,7 @@ test("every trainer definition has its own stable illustrated portrait",()=>{ass
  s.team[2]=E.unit(s,c(103).id);s.team[3]=E.unit(s,c(165).id);s.team[3].hp=999;
  s.team[4]=E.unit(s,c(89).id);s.team[6]=E.unit(s,c(15).id);s.team[6].hp=9999;
  const loss=E.growthPlan(s,false),win=E.growthPlan(s,true);
- assert.ok(loss.some(x=>x.source===2&&x.target===3&&x.stat==="hp"&&x.amount===30));
+ assert.ok(loss.some(x=>x.source===2&&x.target===3&&x.stat==="hp"&&x.amount===23));
  assert.ok(loss.some(x=>x.source===4&&x.target===4&&x.stat==="defense"));
  assert.ok(!loss.some(x=>x.source===3));assert.ok(win.some(x=>x.source===3&&x.target===1&&x.stat==="defense"));
  assert.match(E.describeAbility(c(103).id),/highest-HP/);
@@ -372,7 +372,7 @@ test("settlement uses recorded growth not retroactive catalog training",()=>{
 
 test("codex sorts actual elements, contiguous families, base rarity and evolution stages without changing roster",()=>{
  const sorted=E.codexCreatures,original=E.activeCreatures;
- assert.equal(sorted.length,396);assert.equal(new Set(sorted.map(c=>c.id)).size,396);
+ assert.equal(sorted.length,294);assert.equal(new Set(sorted.map(c=>c.id)).size,294);
  assert.deepEqual([...sorted].map(c=>c.id).sort((a,b)=>a-b),original.map(c=>c.id).sort((a,b)=>a-b));
  assert.deepEqual([...new Set(sorted.map(c=>c.element))],E.types);
  assert.deepEqual(sorted.slice(0,4).map(c=>c.id),[0,1,2,120]);
@@ -392,22 +392,22 @@ test("equipment and item artwork has stable IDs and shared emblem aliases",()=>{
 });
 
 test("reduced flat health applies once to all forms, summons and boss base stats",()=>{
- assert.equal(E.creatures[0].hp,201);assert.equal(E.creatures[1].hp,301);assert.equal(E.creatures[2].hp,401);
+ assert.equal(E.creatures[0].hp,201);assert.equal(E.creatures[1].hp,250);assert.equal(E.creatures[2].hp,299);
  for(const c of E.catalog){assert.ok(c.hp>=201);if(c.ability==="summon")for(const trainer of [3,4])assert.equal(E.abilityValues(c,c.attack,trainer).hp,174+42*E.rarity.indexOf(c.rarity)+12*(c.stage-1)+(trainer===3?40:0));}
  const s=E.start("health-upgrade",4);s.team[0]=E.unit(s,0);s.team[0].hp=150;assert.equal(E.openingStats(s,s.team[0],0).health,351);
  const reloaded=JSON.parse(JSON.stringify(s));assert.ok(E.valid(reloaded));assert.equal(reloaded.team[0].hp,150);assert.equal(E.openingStats(reloaded,reloaded.team[0],0).health,351);
  for(let region=0;region<6;region++){const b=E.bossTeam("hp-boss-"+region,5,region,"Classic");assert.ok(b);for(const u of b.team.filter(Boolean))assert.equal(E.openingStats({...b,trainer:4},u).health,E.creatures[u.id].hp+u.hp);}
 });
 
-test("elemental mentorship gives permanent flat attack to matching allies and survives merge",()=>{
+test("mentorship gives permanent flat attack to adjacent allies and survives merge",()=>{
  const base=f=>E.catalog.find(c=>c.family===f&&c.stage===1);
  const s=E.start("mentor",7);s.team=Array(12).fill(null);
  s.team[0]=E.unit(s,base(0).id);s.team[1]=E.unit(s,base(37).id);s.team[2]=E.unit(s,base(41).id);s.team[3]=E.unit(s,base(189).id);s.team[4]=E.unit(s,base(3).id);s.team[6]=E.unit(s,base(0).id);
- const plan=E.growthPlan(s,false);assert.deepEqual(plan.map(x=>[x.source,x.target,x.stat,x.amount]),[[2,0,"attack",9],[2,4,"attack",9],[3,1,"attack",14]]);
+ const plan=E.growthPlan(s,false);assert.deepEqual(plan.map(x=>[x.source,x.target,x.stat,x.amount]),[[2,0,"attack",6],[2,3,"attack",6],[2,4,"attack",6],[3,1,"attack",8],[3,2,"attack",8]]);
  const enemy={team:[makeUnit(3,-1,8000)],trainer:4};const before=E.describeAbility(s.team[0].id,s.team[0],s);
- const result=E.battle(s,enemy,"mentor");s.phase="result";s.pending={enemy,result};const saved=JSON.parse(JSON.stringify(s));assert.ok(E.valid(saved));assert.ok(E.settle(saved));assert.equal(saved.team[0].attack,9);assert.equal(saved.team[1].attack,14);assert.equal(saved.team[4].attack,9);assert.equal(saved.team[6].attack,0);
+ const result=E.battle(s,enemy,"mentor");s.phase="result";s.pending={enemy,result};const saved=JSON.parse(JSON.stringify(s));assert.ok(E.valid(saved));assert.ok(E.settle(saved));assert.equal(saved.team[0].attack,6);assert.equal(saved.team[1].attack,8);assert.equal(saved.team[4].attack,6);assert.equal(saved.team[6].attack,0);
  assert.ok(E.describeAbility(saved.team[0].id,saved.team[0],saved)!==before);assert.equal(E.settle(saved),false);
- saved.phase="prep";saved.team[6].power=20;saved.team[7]=E.unit(saved,saved.team[0].id);assert.ok(E.merge(saved,0));assert.equal(saved.team[0].attack,9);assert.equal(saved.team[0].power,20);assert.ok(E.valid(saved));saved.team[0].power=301;assert.equal(E.valid(saved),false);
+ saved.phase="prep";saved.team[6].power=20;saved.team[7]=E.unit(saved,saved.team[0].id);assert.ok(E.merge(saved,0));assert.equal(saved.team[0].attack,6);assert.equal(saved.team[0].power,20);assert.ok(E.valid(saved));saved.team[0].power=301;assert.equal(E.valid(saved),false);
 });
 test("ability power and invested attack strengthen real damage and status casts",()=>{
  const burn=E.creatures[0],owner={trainer:4,team:[makeUnit(0,-1,5000)]},enemy={trainer:4,team:[makeUnit(3,-1,5000)]};
@@ -415,7 +415,7 @@ test("ability power and invested attack strengthen real damage and status casts"
  const boosted={...owner,team:[{...owner.team[0],attack:30,power:50}]};const r=E.battle(boosted,enemy,"power");
  assert.ok(r.log.some(x=>x.from==="0:0"&&x.type==="burn"&&x.n===b.amount));assert.match(E.describeAbility(0,boosted.team[0],boosted),new RegExp(b.amount+"/s"));
  const damage=E.creatures[9];assert.ok(E.abilityValues(damage,damage.attack,4,0,50).amount>E.abilityValues(damage,damage.attack,4).amount);
- for(const c of E.activeCreatures.filter(c=>c.stage===1)){const next=E.catalog.find(x=>x.family===c.family&&x.stage===2);assert.ok(next.attack-c.attack>=2);assert.ok(next.hp-c.hp>=9);assert.ok(next.defense-c.defense>=1);if(c.rarity!==next.rarity){assert.ok(next.attack-c.attack>=13);assert.ok(next.hp-c.hp>=69);assert.ok(next.defense-c.defense>=10)}}
+ for(const c of E.activeCreatures.filter(c=>c.stage===1)){const next=E.catalog.find(x=>x.family===c.family&&x.stage===2);assert.ok(next.attack-c.attack>=2);assert.ok(next.hp-c.hp>=9);assert.ok(next.defense-c.defense>=1);if(c.rarity!==next.rarity){assert.ok(next.attack-c.attack>=9);assert.ok(next.hp-c.hp>=49);assert.ok(next.defense-c.defense>=7)}}
 });
 
 test("elemental training is capped per round and across the expedition, old saves remain valid",()=>{
@@ -444,15 +444,15 @@ test("every element has a specialized mentor with available compatible recruits"
 test("wind mentorship grants flat defense and retains legacy cooldown investments",()=>{
  const mentor=E.activeCreatures.find(c=>c.family===116&&c.stage===1),target=E.activeCreatures.find(c=>c.stage===1&&E.elementTrainingTarget(mentor,c));
  let s=E.start("tempo",7);s.team[0]=E.unit(s,target.id);s.team[2]=E.unit(s,mentor.id);const before=E.creatureStats(s,s.team[0],0).cooldown;
- const growth=E.growthPlan(s,false);assert.ok(growth.some(x=>x.stat==="defense"&&x.target===0&&x.amount===12));
- s.phase="result";s.pending={enemy:{team:[],focus:"tempo"},result:{win:false,hp:[0,1],duration:1,log:[],growth}};assert.ok(E.settle(s));assert.equal(s.team[0].defense,12);
- assert.equal(E.creatureStats(s,s.team[0],0).cooldown,before);s.phase="prep";s.team[6]=E.unit(s,target.id);s.team[6].tempo=28;s.team[7]=E.unit(s,target.id);s.team[7].tempo=4;assert.ok(E.merge(s,0));assert.equal(s.team[0].tempo,30);assert.equal(s.team[0].defense,12);assert.ok(E.valid(JSON.parse(JSON.stringify(s))));s.team[0].tempo=31;assert.equal(E.valid(s),false);
+ const growth=E.growthPlan(s,false);assert.ok(growth.some(x=>x.stat==="defense"&&x.target===0&&x.amount===9));
+ s.phase="result";s.pending={enemy:{team:[],focus:"tempo"},result:{win:false,hp:[0,1],duration:1,log:[],growth}};assert.ok(E.settle(s));assert.equal(s.team[0].defense,9);
+ assert.equal(E.creatureStats(s,s.team[0],0).cooldown,before);s.phase="prep";s.team[6]=E.unit(s,target.id);s.team[6].tempo=28;s.team[7]=E.unit(s,target.id);s.team[7].tempo=4;assert.ok(E.merge(s,0));assert.equal(s.team[0].tempo,30);assert.equal(s.team[0].defense,9);assert.ok(E.valid(JSON.parse(JSON.stringify(s))));s.team[0].tempo=31;assert.equal(E.valid(s),false);
 });
 test("build relics reward a carry, improve summons and protect rear allies",()=>{
  const c=f=>E.activeCreatures.find(c=>c.family===f&&c.stage===1);
  let s=E.start("comet-training",4);s.team[0]=E.unit(s,c(0).id);s.team[2]=E.unit(s,c(41).id);s.team[0].attack=20;
- const a=E.growthPlan(s,true).find(x=>x.stat==="attack");assert.equal(a.amount,9);assert.ok(E.grant(s,"equip",14));assert.equal(E.growthPlan(s,true).find(x=>x.stat==="attack").amount,11);
- const summoner=c(26),p={trainer:4,team:[{...makeUnit(summoner.id,-1,1000,100)}]},q={trainer:4,team:[makeUnit(3,-1,10000)]},base=E.battle(p,q,"inherit").log.find(x=>x.type==="summon"),enhanced=E.battle({...p,blessings:{"equip:27":1}},q,"inherit").log.find(x=>x.type==="summon");assert.ok(base&&enhanced);assert.equal(enhanced.max-base.max,200);assert.equal(enhanced.stats.attack-base.stats.attack,20);
+ const a=E.growthPlan(s,true).find(x=>x.stat==="attack");assert.equal(a.amount,6);assert.ok(E.grant(s,"equip",14));assert.equal(E.growthPlan(s,true).find(x=>x.stat==="attack").amount,8);
+ const summoner=c(127),p={trainer:4,team:[{...makeUnit(summoner.id,-1,1000,100)}]},q={trainer:4,team:[makeUnit(3,-1,10000)]},base=E.battle(p,q,"inherit").log.find(x=>x.type==="summon"),enhanced=E.battle({...p,blessings:{"equip:27":1}},q,"inherit").log.find(x=>x.type==="summon");assert.ok(base&&enhanced);assert.equal(enhanced.max-base.max,200);assert.equal(enhanced.stats.attack-base.stats.attack,20);
  const attacker={trainer:4,team:[makeUnit(0,-1,1000,50)]},defender={trainer:4,team:[makeUnit(3,-1,1000),null,null,null,makeUnit(12,-1,1000)],blessings:{"equip:44":1}};
  const guard=E.battle(attacker,defender,"guard").log.find(x=>x.type==="guard bond");assert.ok(guard&&guard.from==="1:0"&&guard.to==="1:4");
 });
@@ -619,9 +619,9 @@ test("twenty-win expeditions award one persistent milestone choice after each fi
  const tampered=JSON.parse(JSON.stringify(s));tampered.milestoneBlessings[0]="titanheart";assert.equal(E.valid(tampered),false);
  const sandbox=E.startExpedition("sandbox-milestone",0,0,"Sandbox");assert.deepEqual(E.milestoneChoices(sandbox),[]);assert.equal(E.chooseMilestone(sandbox,"warbanner"),false);
 });
-test("flat growth is increased without altering percentage growth or caps",()=>{
+test("flatter growth bands preserve all permanent training caps",()=>{
  for(const c of E.catalog){const v=E.growthInfo(c);if(!v)continue;const rank=E.rarity.indexOf(c.rarity),step=c.stage-1;
- const expected={attack:4+5*rank+step,defense:3+3*rank+Math.min(step,1),hp:16+14*rank+2*step,power:8+4*rank+step,tempo:1+rank+Math.floor(step/2)};assert.equal(v.amount,expected[v.stat]);}
+ const expected={attack:4+2*rank+Math.min(step,1),defense:3+2*rank+Math.min(step,1),hp:16+7*rank+2*Math.min(step,1)};assert.equal(v.amount,expected[v.stat]);}
  assert.deepEqual(E.growthCaps,{attack:30,defense:15,hp:100,power:40,tempo:8});
 });
 
@@ -699,7 +699,7 @@ test("expedition enemy pressure and resources increase across the twenty-win run
 
 test("Celestial rarity is exclusive to final forms; all standard merges increase rarity",()=>{
  for(const c of E.catalog){const rank=E.rarity.indexOf(c.rarity);if(c.stage===1)assert.ok(rank<=4);if(c.stage===2)assert.ok(rank<=5);if(rank===6)assert.ok(c.stage>=3);
- if(c.stage<3){const next=E.creatures[c.id+1];assert.equal(E.rarity.indexOf(next.rarity),rank+1);assert.ok(next.attack-c.attack>=18);assert.ok(next.defense-c.defense>=14);assert.ok(next.hp-c.hp>=100)}}
+ if(c.stage<3){const next=E.creatures[c.id+1];assert.equal(E.rarity.indexOf(next.rarity),rank+1);assert.ok(next.attack-c.attack>=9);assert.ok(next.defense-c.defense>=7);assert.ok(next.hp-c.hp>=49)}}
  for(let day of [1,7,13,15,30]){let s=E.start("recruit-cap");s.day=day;for(let i=0;i<40;i++){E.refresh(s,true);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.rarity.indexOf(E.creatures[o.id].rarity)<=4));assert.ok(E.shopOdds(s).every(o=>o.rank<=4))}}
  const s=E.start("legacy-price");const c=E.activeCreatures.find(c=>c.stage===1&&c.name==="SupernovaStag");s.day=15;s.shop[0]={kind:"unit",id:c.id,price:26,locked:true};s.team[0]=E.unit(s,c.id,26);assert.ok(E.migrate(s));assert.equal(s.shop[0].price,20);assert.ok(s.shop[0].locked);assert.equal(s.team[0].spent,26);assert.ok(E.valid(s));assert.equal(E.migrate(s),false);
 });
@@ -777,4 +777,45 @@ test("expedition reports aggregate stable unit IDs, peak attacks, true hit and r
 });
 test("discovery cosmetics, regional backdrops and secret badges are earned, selectable and cosmetic-only",()=>{
  const p=profileFixture();p.secretAwakeningCollection=[0];p.prismaticCollection=[0,1,2,3,4];p.guardianSigils=["root","pyre","frost"];p.secretSetCollection=["Eternal Flame","Last Stand"];assert.ok(E.validProfileProgress(p));assert.ok(E.selectCosmetic(p,"trainer","secret-trainer"));assert.ok(E.selectCosmetic(p,"palette","prism-palette"));assert.ok(E.selectCosmetic(p,"arena","sigil-arena"));assert.equal(E.selectCosmetic(p,"background","scenery-0"),false);p.records=[0,1].map(()=>({mode:"Classic",wins:20,winTarget:20,region:E.regions[0][0],trainer:"Merchant"}));assert.ok(E.selectCosmetic(p,"background","scenery-0"));assert.equal(E.cosmeticFor(p,"background").region,0);assert.equal(E.discoveryProgress(p).find(g=>g.id==="badges").entries.filter(x=>x.found).length,4);assert.ok(E.validProfileProgress(p));
+});
+
+
+test("adjacent mentors reward any element and distant matching elements still receive half",()=>{
+ const m=E.catalog.find(c=>c.family===41&&c.stage===1),other=E.activeCreatures.find(c=>c.stage===1&&c.element!==m.element&&c.ability!=="train"),same=E.activeCreatures.find(c=>c.stage===1&&c.element===m.element&&c.ability!=="train");
+ let s=E.start("cross-train",4);s.team=Array(12).fill(null);
+ s.team[0]=E.unit(s,m.id);s.team[1]=E.unit(s,other.id);s.team[2]=E.unit(s,same.id);s.team[3]=E.unit(s,other.id);s.team[4]=E.unit(s,same.id);s.team[6]=E.unit(s,same.id);
+ const amount=E.growthInfo(m).amount,rows=E.growthPlan(s,true);
+ assert.deepEqual(rows.map(g=>[g.target,g.amount]),[[1,amount],[2,amount],[4,Math.round(amount/2)]]);
+ assert.ok(E.recruitmentAdvice(s,m.id).adjacentTargets.includes(other.name));assert.match(E.describeAbility(m.id),/adjacent allies.*half/);
+ const carry=E.creatureStats(s,s.team[1],1).attack;s.phase="result";s.pending={enemy:{team:[],focus:"fixture"},result:{win:true,hp:[1,0],duration:1,log:[],growth:rows}};assert.ok(E.settle(s));assert.equal(E.creatureStats(s,s.team[1],1).attack,carry+amount);
+ assert.equal(s.team[6].attack,0);
+});
+
+
+test("retired pack-assigned owners may finish their line; archived discoveries are separate",()=>{
+ const c=E.catalog.find(c=>c.stage===1&&c.family===3),s=E.start("legacy-retired-pack",7,0,"Classic",["element-fire"]);
+ assert.ok(c&&!E.activeCreature(c.id));assert.equal(E.packCreature(s,c.id),false);assert.equal(E.recruitEligible(s,c.id),false);
+ s.gold=1000;s.team[0]=E.unit(s,c.id,7);s.team[7]=E.unit(s,c.id,8);s.team[0].attack=12;s.team[0].shiny=true;s.discovered=[c.id];
+ let resumed=JSON.parse(JSON.stringify(s));assert.ok(E.valid(resumed));assert.ok(E.recruitEligible(resumed,c.id));
+ resumed.shop[0]={kind:"unit",id:c.id,price:5,locked:true};assert.ok(E.buy(resumed,0));assert.equal(resumed.team[0].id,c.id+1);
+ assert.equal(resumed.team[0].attack,12);assert.equal(resumed.team[0].spent,20);assert.ok(resumed.team[0].shiny);
+ assert.deepEqual(E.legacyCodexCreatures([c.id,c.id,c.id+1,0,99999]).map(x=>x.id),[c.id,c.id+1]);
+ assert.equal(E.activeCollectionCount([c.id,0]),1);assert.ok(!E.codexCreatures.some(x=>x.id===c.id));assert.ok(E.sell(resumed,0));assert.equal(E.recruitEligible(resumed,c.id),false);
+ for(let i=0;i<20;i++){E.refresh(resumed,true);assert.ok(resumed.shop.filter(o=>o?.kind==="unit").every(o=>E.activeCreature(o.id)))}
+ const retired=E.catalog.find(x=>x.stage===1&&x.family===9),legacy=E.start("owned-retired-relic",0,0,"Classic",["element-nature"]);
+ // Retired Briarling remains damage-role; its incompatible role relic is allowed only while that creature is owned.
+ const relic=E.equipment.findIndex((_,id)=>E.itemScope("equip",id)==="damage");
+ assert.equal(E.packRelicEligible(legacy,relic),false);legacy.team[0]=E.unit(legacy,retired.id);
+ assert.ok(E.packRelicEligible(legacy,relic));legacy.team[0]=null;
+ const plain=E.start("no-retired-scope",0,0,"Classic",["element-nature"]);
+ assert.equal(E.packRelicEligible(legacy,relic),false);assert.equal(E.packRelicEligible(plain,relic),false);
+});
+
+test("permanent investment makes a low-rarity carry exceed an uninvested higher-rarity rival",()=>{
+ const a=E.activeCreatures.find(c=>c.stage===1&&c.rarity==="Common"&&c.role==="damage"),b=E.activeCreatures.find(c=>c.stage===1&&c.rarity==="Rare"&&c.role==="damage");
+ const s=E.start("invest-common",4);s.team=Array(12).fill(null);s.team[0]=E.unit(s,a.id);s.team[1]=E.unit(s,b.id);
+ assert.ok(E.creatureStats(s,s.team[0],0).attack<E.creatureStats(s,s.team[1],1).attack);
+ s.team[0].attack=24;s.team[0].defense=16;s.team[0].hp=120;
+ for(const key of ["attack","armor","maxHealth"])assert.ok(E.creatureStats(s,s.team[0],0)[key]>E.creatureStats(s,s.team[1],1)[key],key);
+ assert.ok(E.valid(s));
 });

@@ -2,8 +2,11 @@ import {E} from "../engine.mjs";
 // Deterministic full-expedition policies; synthetic behavior, not player telemetry.
 export function simulateRun(seed,trainer,region,policy="balanced",maxBattles=30,options={}){
   const s=E.startExpedition(seed,trainer,region,"Classic",false,options);let purchases=0,rerolls=0,firstUpgrade=null,champion=false,endlessWins=0,relicPurchases=0,awakenings=0;
+  // Test policies, not live rules: mono commits to the first opening offer; open
+  // keeps all four packs eligible and favors roles it has not yet fielded.
+  const openingElement=E.creatures[s.shop.find(o=>o?.kind==="unit").id].element,color=u=>E.creatures[u.id].element;
   const creaturesTraining=u=>E.creatures[u.id].ability==="train"&&E.growthInfo(E.creatures[u.id]).target!=="self";
-  const organize=()=>{let owned=s.team.filter(Boolean).sort((a,b)=>E.strategicUnitValue(b)-E.strategicUnitValue(a));s.team=[...E.strategicFormation(owned.slice(0,6),trainer,2),...owned.slice(6),...Array(6).fill(null)].slice(0,12)};
+  const organize=()=>{let owned=s.team.filter(Boolean).sort((a,b)=>E.strategicUnitValue(b)-E.strategicUnitValue(a));const field=owned.filter(u=>policy!=="mono"||color(u)===openingElement).slice(0,6);s.team=[...E.strategicFormation(field,trainer,2),...owned.filter(u=>!field.includes(u)),...Array(6).fill(null)].slice(0,12)};
   for(let guard=0;guard<maxBattles*4+20&&s.history.length<maxBattles;guard++){
     if(s.phase==="victory"){champion=true;if(!E.endless(s))break;continue}
     if(s.phase==="chance"){E.chance(s,true);continue}
@@ -15,7 +18,9 @@ export function simulateRun(seed,trainer,region,policy="balanced",maxBattles=30,
     let rolls=0;
     for(let n=0;n<25;n++){
       let owned=s.team.filter(Boolean).length,options=s.shop.flatMap((o,i)=>o&&E.canBuy(s,i)?[{o,i,p:o.kind==="unit"?E.purchasePreview(s,o.id):null}]:[]);
-      const score=({o,p})=>o.kind==="unit"?(owned<6?18:0)+(p?.merges?35:0)+(E.ownedFamily(s,o.id).owned?12:0)+(policy==="evolution"?8*(p?.merges||0):0)+E.rarity.indexOf(E.creatures[o.id].rarity)*2+(policy==="carry"&&E.growthInfo(E.creatures[o.id])&&E.growthInfo(E.creatures[o.id]).target!=="self"?18:0):owned>=2?(policy==="relic"?22:8):0;
+      if(policy==="mono")options=options.filter(x=>x.o.kind==="unit"?E.creatures[x.o.id].element===openingElement:!(x.o.kind==="item"&&E.items[x.o.id][1]==="egg"));
+      const newRole=c=>!s.team.some(u=>u&&E.creatures[u.id].role===c.role);
+      const score=({o,p})=>o.kind==="unit"?(owned<6?18:0)+(policy==="open"&&owned<6&&newRole(E.creatures[o.id])?6:0)+(p?.merges?35:0)+(E.ownedFamily(s,o.id).owned?12:0)+(policy==="evolution"?8*(p?.merges||0):0)+E.rarity.indexOf(E.creatures[o.id].rarity)*2+(policy==="carry"&&E.growthInfo(E.creatures[o.id])&&E.growthInfo(E.creatures[o.id]).target!=="self"?18:0):owned>=2?(policy==="relic"?22:8):0;
       options=options.filter(x=>score(x)>0&&(owned<6||x.p?.merges||x.o.kind!=="unit"||E.ownedFamily(s,x.o.id).owned||policy==="carry"&&E.growthInfo(E.creatures[x.o.id])&&s.team.filter(u=>u&&creaturesTraining(u)).length<2));
       options.sort((a,b)=>score(b)-score(a)||a.o.price-b.o.price||a.i-b.i);
       if(options.length){let x=options[0];if(!E.buy(s,x.i))break;purchases++;if(x.o.kind==="equip")relicPurchases++;if(x.p?.merges&&firstUpgrade===null)firstUpgrade=s.day;organize()}
@@ -30,7 +35,7 @@ export function simulateRun(seed,trainer,region,policy="balanced",maxBattles=30,
     if(!E.valid(s))throw Error("Invalid simulated run "+seed);
   }
   const growth={attack:0,defense:0,hp:0,power:0,tempo:0};for(const b of s.history)for(const g of b.growth||[])growth[g.stat]+=g.amount;
-  return {seed,growth,timeLimitBattles:s.history.filter(b=>b.duration>=60).length,meanBattleSeconds:s.history.reduce((sum,b)=>sum+b.duration,0)/Math.max(1,s.history.length),packIds:[...s.packIds],trainer:E.trainers[trainer][0],region:E.regions[region][0],policy,trainerLevel:s.trainerLevel??1,champion,battles:s.history.length,wins:s.wins,endlessWins,firstUpgrade,purchases,relicPurchases,awakenings,rerolls,gold:s.gold,lives:s.lives};
+  return {seed,growth,activeElements:new Set(s.team.slice(0,6).filter(Boolean).map(color)).size,timeLimitBattles:s.history.filter(b=>b.duration>=60).length,meanBattleSeconds:s.history.reduce((sum,b)=>sum+b.duration,0)/Math.max(1,s.history.length),packIds:[...s.packIds],trainer:E.trainers[trainer][0],region:E.regions[region][0],policy,trainerLevel:s.trainerLevel??1,champion,battles:s.history.length,wins:s.wins,endlessWins,firstUpgrade,purchases,relicPurchases,awakenings,rerolls,gold:s.gold,lives:s.lives};
 }
 export function summarize(rows){const groups={};for(const x of rows){for(const k of ["trainer: "+x.trainer,"trainer: "+x.trainer+" / "+x.policy,"trainer level: "+x.trainerLevel,"policy: "+x.policy,"region: "+x.region,...x.packIds.map(id=>"pack: "+id)]){const g=groups[k]??={runs:0,champions:0,battles:0,wins:0,endlessWins:0,timeLimitBattles:0,totalBattleSeconds:0,growth:{attack:0,defense:0,hp:0,power:0,tempo:0},purchases:0,relicPurchases:0,awakenings:0,rerolls:0};g.runs++;g.champions+=Number(x.champion);g.battles+=x.battles;g.wins+=x.wins;g.endlessWins+=x.endlessWins;g.timeLimitBattles+=x.timeLimitBattles;g.totalBattleSeconds+=x.meanBattleSeconds*x.battles;g.purchases+=x.purchases;g.relicPurchases+=x.relicPurchases;g.awakenings+=x.awakenings;g.rerolls+=x.rerolls;for(const stat of Object.keys(g.growth))g.growth[stat]+=x.growth[stat]}}return groups}
 if(typeof process!=="undefined"&&process.argv[1]?.endsWith("balance.mjs")){let reps=Math.min(10,Math.max(1,Number(process.argv[2])||1)),limit=Math.min(100,Math.max(10,Number(process.argv[3])||30)),rows=[];for(let i=0;i<reps;i++)for(let trainer of E.trainerIds)for(let region=0;region<6;region++)for(let policy of ["balanced","evolution","relic","carry"])rows.push(simulateRun("balance:"+i+":"+region,trainer,region,policy,limit));console.log(JSON.stringify({reps,limit,runs:rows.length,groups:summarize(rows),rows},null,2))}

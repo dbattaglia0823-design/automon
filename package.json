@@ -1,11 +1,11 @@
 {
   "name": "mythbound-arena",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/engine.test.mjs tests/playback.test.mjs",
-    "check": "node --check engine.mjs && node --check art.mjs && node --check game.mjs && node --check sw.js && node --check scripts/balance.mjs && node --check playback.mjs",
+    "test": "node --test tests/engine.test.mjs tests/playback.test.mjs tests/party.test.mjs",
+    "check": "node --check engine.mjs && node --check art.mjs && node --check game.mjs && node --check sw.js && node --check scripts/balance.mjs && node --check playback.mjs && node --check scripts/party-sample.mjs",
     "build": "node scripts/build.mjs",
     "smoke": "node tests/browser.mjs",
     "balance": "node scripts/balance.mjs"

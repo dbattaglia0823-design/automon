@@ -1,3 +1,7 @@
+# Mythbound: Arena v0.13.0 — Party synergies and curated recruitment
+
+[Playing guide, exact roster changes, replay methodology and before/after synthetic results](PARTY_BALANCE.md). Four-pack shops surface mixed-element choices without forcing them. Mentors train by position; comparable untrained rarities remain strictly ordered. Existing art and save identifiers remain valid.
+
 # Mythbound: Arena v0.12.0 — Discovery, personality and legacy
 
 Six hidden awakening recipes unlock an existing Sun/Moon form without a stone after five victories, Day 6, standard investment eligibility and a specific relic combination; once per family per expedition. Each awards the prismatic cosmetic variant. Prismatic recruits have a 0.3% chance (subset of existing shiny chance), use the existing single deterministic RNG draw, preserve appearance through merges and confer no combat advantage. Four hidden relic sets add modest run-only bonuses. Guardian trophies roll a deterministic 25% chance with a guaranteed drop on every fourth victory against that guardian within a run; cosmetic collectibles rather than extra currencies or combat relics. Discoveries, rare forms and five secret achievement badges are tracked in the profile outside Sandbox, with locked entries masked and hints visible. Cosmetic unlocks include trainer frames, prismatic palette, guardian aura, crests/titles and selectable regional arena backdrops earned through championships. Existing creature IDs and artwork preserved; no new species or individually hand-animated sprite sheets.
