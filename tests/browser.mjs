@@ -201,6 +201,10 @@ async function checkAccountReset(page){
  assert.deepEqual(state.active.cosmetics,{});assert.equal(state.active.settings.master,.35);assert.equal(state.active.settings.reduce,true);assert.equal(state.backup,null);assert.equal(state.fallback,null);
  await page.goto(url+"?reset-fixture=2",{waitUntil:"domcontentloaded"});await page.getByText("Level 1",{exact:true}).waitFor();
  assert.equal(await page.getByRole("button",{name:/Continue · Day/}).count(),0);
+ // Preserve the actual click target across a late offline verification callback.
+ await page.evaluate(()=>{window.cacheMenuTestNode=document.querySelector(".home-actions [data-act=settings]");document.querySelector(".home-version").textContent="verifying fixture";navigator.serviceWorker.dispatchEvent(new Event("controllerchange"))});
+ await page.waitForFunction(()=>/^Offline .+ · v/.test(document.querySelector(".home-version")?.textContent||""));
+ assert.ok(await page.evaluate(()=>window.cacheMenuTestNode===document.querySelector(".home-actions [data-act=settings]")&&window.cacheMenuTestNode.isConnected));
  await page.getByRole("button",{name:"Settings",exact:true}).click();await page.getByRole("button",{name:"Install and offline status"}).click();await page.getByRole("button",{name:"Check offline readiness"}).click();await page.getByText("Offline ready — all required assets cached").waitFor({timeout:20000});
 }
 

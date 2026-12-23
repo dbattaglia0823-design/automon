@@ -1,3 +1,7 @@
+# v0.13.1 — Preserve menu taps while the offline cache verifies
+
+Service-worker status refreshes update only the status label and update control; they no longer rebuild home or install controls under a pointer. Balance and save behavior are unchanged.
+
 # Mythbound: Arena v0.13.0 — Party synergies and curated recruitment
 
 [Playing guide, exact roster changes, replay methodology and before/after synthetic results](PARTY_BALANCE.md). Four-pack shops surface mixed-element choices without forcing them. Mentors train by position; comparable untrained rarities remain strictly ordered. Existing art and save identifiers remain valid.
