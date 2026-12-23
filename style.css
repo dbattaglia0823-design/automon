@@ -861,3 +861,5 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 .contribution-values span{font-size:.68rem;line-height:1.2;color:#b8c9dc;overflow-wrap:anywhere}
 .contribution-effects{display:flex;flex-wrap:wrap;gap:4px 7px;font-size:.73rem;line-height:1.2;color:#c0d2df}.contribution-effects span{background:#253b45;border-radius:4px;padding:4px 5px;max-width:100%;overflow-wrap:anywhere}.contribution-effects b{color:#aaf0cc}
 @media(min-width:650px){.contribution-values{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* Signature warning targets use an inset frame, never extra layout space. */
+.battleunit.guardian-mark{outline:2px dashed #ffd68d;outline-offset:-2px;box-shadow:inset 0 0 0 1px #7a401b}

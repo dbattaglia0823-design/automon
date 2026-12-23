@@ -71,3 +71,31 @@ test("Starfall's one-time Eclipse is telegraphed and cancelled pulses cannot fir
  assert.ok(cancelled);assert.equal(cancelled.resolved,undefined);
  assert.ok(!r.log.some(x=>x.type==="boss: "+cancelled.mechanic&&x.t===cancelled.impact));
 });
+
+test("enhanced guardians publish fixed readable target sets and their actual impact receipts",()=>{
+ for(let region=0;region<6;region++){
+  const enemy=E.bossTeam("targeted",10,region,"Classic");enemy.team[1].hp+=12000;
+  const p={trainer:4,team:[tank(6),tank(21),tank(24),tank(60),tank(0,13000,20),tank(12,13000,5)]};
+  const r=E.battle(p,enemy,"target-receipt-"+region),warnings=r.bossTelegraphs.filter(x=>x.resolved);
+  assert.ok(warnings.length);
+  for(const w of warnings){
+   assert.ok(w.description&&w.counter&&Array.isArray(w.targets));assert.equal(new Set(w.targets).size,w.targets.length);
+   assert.ok(w.targets.every(key=>/^[01]:[0-5]$/.test(key)));
+   if(w.mechanic!=="Eclipse"){
+    const impact=r.log.find(x=>x.t===w.impact&&x.type==="boss: "+w.mechanic);
+    assert.deepEqual(impact.targets,w.targets);assert.equal(Boolean(impact.countered),Boolean(w.countered));
+   }
+   if(region===3&&w.mechanic!=="Eclipse"){assert.ok(w.poisonTargets.length<=2);assert.ok(w.targets.includes(w.silenceTarget));}
+  }
+ }
+});
+
+test("Inferno shield protection alters pulse burn, not normal or legacy targeting",()=>{
+ const base=E.bossTeam("shield-pulse",10,1,"Classic"),enemy={...base,trainer:4,blessings:{},team:[null,{...tank(E.bosses[1].creature,10000,100),defense:100},null,null,null,null]};
+ const p={trainer:4,team:[{...tank(6,3500,0),defense:2000}]};
+ const shielded={...p,blessings:{"equip:11":1}};
+ const pulse=(owner,foe)=>{const r=E.battle(owner,foe,"shield-pulse"),i=r.log.findIndex(e=>e.type==="boss: Inferno");assert.ok(i>=0);return r.log.slice(i+1).find(e=>e.t===r.log[i].t&&e.from==="1:1"&&e.to==="0:0"&&e.type==="burn")?.n};
+ const unguarded=pulse(p,enemy),guarded=pulse(shielded,enemy);
+ assert.ok(unguarded>0&&guarded>0&&guarded<unguarded,[unguarded,guarded].join("/"));
+ const old={...enemy,bossCurveVersion:undefined};assert.equal(pulse(p,old),pulse(shielded,old));
+});

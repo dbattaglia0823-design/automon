@@ -163,11 +163,11 @@ async function checkGuardianWarning(page){
   const run=E.startExpedition("warning-ui",0,4);run.day=10;run.team[0]=E.unit(run,0);run.team[0].hp=10000;run.team[0].defense=70;
   const p=E.fight(run),first=p.result.bossTelegraphs.find(x=>x.cancelledAt===undefined);if(!first||!E.valid(run))throw Error("invalid guardian replay fixture");
   data.run=run;data.settings.speed=1;
-  await new Promise((ok,no)=>{const t=db.transaction("state","readwrite");t.objectStore("state").put(data,"active");t.oncomplete=ok;t.onerror=()=>no(t.error)});db.close();return first.mechanic;
+  await new Promise((ok,no)=>{const t=db.transaction("state","readwrite");t.objectStore("state").put(data,"active");t.oncomplete=ok;t.onerror=()=>no(t.error)});db.close();return {mechanic:first.mechanic,description:first.description,targets:first.targets};
  });
  await page.goto(url+"?guardian-warning=1",{waitUntil:"domcontentloaded"});await page.getByRole("button",{name:"Continue · Day 10"}).tap();
  const warning=page.locator("#boss-telegraph");await warning.waitFor({state:"visible",timeout:12000});
- assert.ok((await warning.textContent()).includes(cue));await page.locator("#battle-controls [data-act=skip]").tap();
+ assert.ok((await warning.textContent()).includes(cue.mechanic));assert.ok((await warning.textContent()).includes(cue.description));for(const key of cue.targets)assert.ok(await page.locator('[data-battlekey="'+key+'"].guardian-mark').count());await page.locator("#battle-controls [data-act=skip]").tap();
  await page.getByRole("button",{name:"Next round"}).waitFor();assert.equal(await warning.isVisible(),false);
 }
 async function checkGuardianReward(page){

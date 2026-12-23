@@ -910,32 +910,53 @@ let charges={};function recordCharge(x,t){if(x.ability==="train")return;let list
 let phase2=false,bossRevival=false,bossPulse=0;
 const enhancedBoss=!!boss&&e.bossCurveVersion===guardianCurveVersion,bossTelegraphs=[];
 let nextBossPulse=5,pulseWarning=null,eclipseWarning=null,bossArmorGained=0;
-const warn=(mechanic,start,impact)=>{const event={mechanic,start,impact};bossTelegraphs.push(event);return event};
+const guardianTargets=(mechanic,x)=>{
+  const foes=alive(0).sort((a,b)=>a.health/a.max-b.health/b.max||a.slot-b.slot);
+  const weak=alive(1).sort((a,b)=>a.health/a.max-b.health/b.max||a.slot-b.slot)[0];
+  const carry=[...foes].sort((a,b)=>b.atk-a.atk||a.slot-b.slot)[0];
+  const fallen=team[1].find(z=>z&&z!==x&&z.health<=0&&!z.revived);
+  const plan=(targets,counter,description,extra={})=>({targets:targets.filter(Boolean).map(z=>z.key),counter,description,...extra});
+  if(mechanic==="Eclipse")return plan(foes,"Ward or cleanse","All allies · Silence");
+  switch(boss.id){
+    case"root":return plan([weak,fallen],"Finish the marked ally","Marked ally · Heal / revive",{reviveTarget:fallen?.key||null});
+    case"pyre":return plan(foes,"Shield or cleanse","All allies · Burn");
+    case"frost":return plan([foes[0],x],"Break the guardian shield","Marked foe · Freeze / armor");
+    case"abyss":return plan([...new Set([...foes.slice(0,2),carry])],"Ward or cleanse","Weak allies / carry",{poisonTargets:foes.slice(0,2).map(z=>z.key),silenceTarget:carry?.key||null});
+    case"clock":return plan(foes.slice(0,3),"Slow the enemy","Marked foes · Chain");
+    case"star":return plan(foes,"Shield or sustain","All allies · Starfall");
+    default:return plan([],"Prepare defenses","Signature attack");
+  }
+};
+const warn=(mechanic,start,impact,x)=>{const event={mechanic,start,impact,...guardianTargets(mechanic,x)};bossTelegraphs.push(event);return event};
+const marked=key=>team.flat().find(z=>z?.key===key);
+const locked=warning=>(warning?.targets||[]).map(marked).filter(z=>z&&z.health>0);
+const guardianControlled=(x,t)=>!!(has(x,"freeze",t)||has(x,"stun",t)||has(x,"silence",t));
 const cancelWarning=(warning,t)=>{if(warning&&!warning.resolved&&warning.cancelledAt===undefined)warning.cancelledAt=t};
 let duration=0;for(let tick=1;tick<=240;tick++){let t=tick/4;duration=t;const hasteQueue=[];if(!alive(0).length||!alive(1).length)break;for(const x of team.flat().filter(z=>z&&z.health>0)){if(x.st.doom&&x.st.doom.end<=t){let d=x.st.doom,src=team.flat().find(z=>z?.key===d.source);delete x.st.doom;rec(t,src,x,0,"doom expired",{clear:"doom"});hit(src,x,d.v,t,"doom",false)}}if(boss){
   const x=team[1][1];
   if(x?.health>0){
     if(boss.id==="star"&&!phase2&&(x.health<=x.max*.5||enhancedBoss&&eclipseWarning)){
       if(enhancedBoss){
-        eclipseWarning??=warn("Eclipse",t,t+1.5);
-        if(t>=eclipseWarning.impact){phase2=true;eclipseWarning.resolved=true;status(x,x,"invulnerability",1,2,t);alive(0).forEach(y=>status(x,y,"silence",1,2,t));rec(t,x,x,0,"boss: Eclipse")}
+        eclipseWarning??=warn("Eclipse",t,t+1.5,x);
+        if(t>=eclipseWarning.impact){phase2=true;eclipseWarning.resolved=true;const countered=guardianControlled(x,t),length=countered?1.5:2;if(countered)eclipseWarning.countered=true;status(x,x,"invulnerability",1,length,t);locked(eclipseWarning).forEach(y=>status(x,y,"silence",1,length,t));rec(t,x,x,0,"boss: Eclipse",{countered})}
       }else{phase2=true;status(x,x,"invulnerability",1,2,t);alive(0).forEach(y=>status(x,y,"silence",1,2,t));rec(t,x,x,0,"boss: Eclipse")}
     }
-    if(enhancedBoss&&t>=nextBossPulse-1.5&&!pulseWarning)pulseWarning=warn(boss.mechanic,t,nextBossPulse);
+    if(enhancedBoss&&t>=nextBossPulse-1.5&&!pulseWarning)pulseWarning=warn(boss.mechanic,t,nextBossPulse,x);
     const pulseDue=enhancedBoss?t>=nextBossPulse:tick%(boss.id==="clock"&&bossPulse>=2?12:e.modifiers?.includes("Empowered")?12:20)===0;
     if(pulseDue){
       bossPulse++;
-      if(enhancedBoss){if(pulseWarning)pulseWarning.resolved=true;pulseWarning=null;nextBossPulse=t+(boss.id==="clock"&&bossPulse>=2?4:5)}
-      const foes=alive(0).sort((a,b)=>a.health/a.max-b.health/b.max),weak=alive(1).sort((a,b)=>a.health/a.max-b.health/b.max)[0];
+      const warning=pulseWarning,countered=enhancedBoss&&guardianControlled(x,t),strength=countered?.75:1;
+      if(enhancedBoss){if(warning){warning.resolved=true;if(countered)warning.countered=true}pulseWarning=null;nextBossPulse=t+(boss.id==="clock"&&bossPulse>=2?4:5)}
+      const foes=enhancedBoss?locked(warning).filter(y=>y.side===0):alive(0).sort((a,b)=>a.health/a.max-b.health/b.max),weak=enhancedBoss?marked(warning?.targets[0]):alive(1).sort((a,b)=>a.health/a.max-b.health/b.max)[0];
       const boundedDot=(y,limit)=>Math.min(limit,Math.max(1,whole(y.max*.02)),Math.max(4,whole(x.atk*.10)));
-      rec(t,x,x,0,"boss: "+boss.mechanic);
+      rec(t,x,x,0,"boss: "+boss.mechanic,enhancedBoss?{countered,targets:warning?.targets||[]}:{});
       switch(boss.id){
-      case"root":heal(x,weak,enhancedBoss?Math.min(weak.max*.10,x.atk*.6):x.atk*.6,t);status(x,x,"reflect",enhancedBoss?Math.min(10,Math.max(5,whole(x.atk*.06))):5,4,t);if(!bossRevival){const fallen=team[1].find(z=>z&&z!==x&&z.health<=0&&!z.revived);if(fallen){bossRevival=true;fallen.revived=true;fallen.health=whole(fallen.max*(enhancedBoss?.30:.4));fallen.st={};rec(t,x,fallen,fallen.health,"revive",{clearAll:true})}}break;
-      case"pyre":foes.forEach(y=>status(x,y,"burn",enhancedBoss?boundedDot(y,18):4,4,t));break;
-      case"frost":status(x,foes[0],"freeze",1,1.5,t);{let before=x.shield;x.shield=Math.min(x.max,x.shield+(enhancedBoss?Math.max(1,Math.min(whole(x.max*.08),whole(x.atk*.3))):14));rec(t,x,x,x.shield-before,"shield");const armor=enhancedBoss?Math.min(3,12-bossArmorGained):3;x.armor+=armor;bossArmorGained+=armor}break;
-      case"abyss":foes.slice(0,2).forEach(y=>{status(x,y,"poison",enhancedBoss?boundedDot(y,14):4,5,t);status(x,y,"curse",15,4,t)});status(x,[...foes].sort((a,b)=>b.atk-a.atk)[0],"silence",1,1.5,t);break;
-      case"clock":alive(1).forEach(y=>{status(x,y,"haste",3,4,t);y.at=Math.max(t+.25,y.at-.5);if(enhancedBoss)recordCharge(y,t)});foes.slice(0,3).forEach(y=>hit(x,y,enhancedBoss?Math.min(x.atk*.4,y.max*.08):x.atk*.4,t,"chain"));break;
-      case"star":foes.forEach(y=>hit(x,y,enhancedBoss?Math.min(x.atk*.4,y.max*.07):x.atk*.4,t,"starfall"));break
+      case"root":if(weak?.health>0)heal(x,weak,enhancedBoss?Math.min(weak.max*.10,x.atk*.6)*strength:x.atk*.6,t);status(x,x,"reflect",enhancedBoss?Math.min(10,Math.max(5,whole(x.atk*.06)))*strength:5,4,t);if(!bossRevival){const fallen=enhancedBoss?marked(warning?.reviveTarget):team[1].find(z=>z&&z!==x&&z.health<=0&&!z.revived);if(fallen&&fallen.health<=0&&!fallen.revived){bossRevival=true;fallen.revived=true;fallen.health=whole(fallen.max*(enhancedBoss?.30:.4));fallen.st={};rec(t,x,fallen,fallen.health,"revive",{clearAll:true})}}break;
+      case"pyre":foes.forEach(y=>status(x,y,"burn",enhancedBoss?Math.max(1,whole(boundedDot(y,18)*strength*(y.shield>0?.75:1))):4,4,t));break;
+      case"frost":status(x,foes[0],"freeze",1,1.5*strength,t);{let before=x.shield;x.shield=Math.min(x.max,x.shield+(enhancedBoss?Math.max(1,whole(Math.min(x.max*.08,x.atk*.3)*strength)):14));rec(t,x,x,x.shield-before,"shield");const armor=enhancedBoss?((bossPulse===1||before>0)?Math.min(3,12-bossArmorGained):0):3;x.armor+=armor;bossArmorGained+=armor}break;
+      case"abyss":(enhancedBoss?(warning?.poisonTargets||[]).map(marked).filter(y=>y?.health>0):foes.slice(0,2)).forEach(y=>{status(x,y,"poison",enhancedBoss?Math.max(1,whole(boundedDot(y,14)*strength)):4,5,t);status(x,y,"curse",15*strength,4,t)});status(x,enhancedBoss?marked(warning?.silenceTarget):[...foes].sort((a,b)=>b.atk-a.atk)[0],"silence",1,1.5*strength,t);break;
+      case"clock":alive(1).forEach(y=>{if(enhancedBoss&&(has(y,"slow",t)||has(y,"freeze",t)||has(y,"stun",t)))return;status(x,y,"haste",3,4,t);if(enhancedBoss){if(y.at>t)y.at=Math.max(t,y.at-.5*strength);recordCharge(y,t)}else y.at=Math.max(t+.25,y.at-.5)});foes.slice(0,3).forEach(y=>hit(x,y,enhancedBoss?Math.min(x.atk*.4,y.max*.08)*strength:x.atk*.4,t,"chain"));break;
+      case"star":foes.forEach(y=>hit(x,y,enhancedBoss?Math.min(x.atk*.4,y.max*.07)*strength:x.atk*.4,t,"starfall"));break
       }
     }
   }else if(enhancedBoss){cancelWarning(pulseWarning,t);cancelWarning(eclipseWarning,t)}
