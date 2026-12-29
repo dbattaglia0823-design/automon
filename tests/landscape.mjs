@@ -51,10 +51,17 @@ for(const [name,launcher,options] of engines){
      await click("home")
    }
    await click("new");await page.locator("#seed").fill("landscape-regression");await fit("mode",{finite:true,controls:[".mode-tile",".setup-actions button"]});
-   await click("setupnext");await fit("packs",{finite:true,controls:[".pack-tile",".setup-actions button"]});
-   await click("setupnext");await fit("trainer",{finite:true,controls:[".trainer-tile",".setup-actions button"]});
+   await click("setupnext");await fit("packs",{finite:true,controls:[".pack-tile",".setup-actions button","[data-act='packs:reroll']"]});
+   const packs=()=>page.locator("[data-pack-id]").evaluateAll(els=>els.map(el=>el.dataset.packId).sort());
+   const firstPacks=await packs();await click("packs:reroll");const rerolled=await packs();assert.equal(new Set(rerolled).size,4);assert.notDeepEqual(rerolled,firstPacks);
+   await fit("rerolled packs",{finite:true,controls:[".pack-tile",".setup-actions button","[data-act='packs:reroll']"]});
+   await click("setupback");assert.equal(await page.locator("#seed").inputValue(),"landscape-regression");await click("setupnext");assert.deepEqual(await packs(),rerolled);
+   await click("setupnext");await fit("trainer",{finite:true,controls:[".trainer-tile",".trainer-perk",".setup-actions button"]});
+   assert.equal(await page.locator(".trainer-perk:visible").count(),10);
+   assert.ok(await page.locator(".trainer-perk").evaluateAll(els=>els.every(e=>{const a=e.getBoundingClientRect(),b=e.closest(".trainer-tile").getBoundingClientRect();return e.textContent.trim().length>=8&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&e.scrollWidth<=e.clientWidth+1})));
    await click("trainer:0");await click("setupnext");await fit("region",{finite:true,controls:[".region-tile",".setup-actions button"]});
    await click("region:0");await click("setupnext");await page.locator(".unified-board").waitFor();
+   assert.ok(await page.evaluate(async ids=>{const {E}=await import("./engine.mjs");return [...document.querySelectorAll("#shop .recruit-offer [data-creature]")].every(el=>E.packCreature({packIds:ids},Number(el.dataset.creature)))},rerolled));
    await fit("team",{finite:true,controls:[".hud",".team-panel .prep-figure","#shop .offer",".round-actions button"]});
    await click("buy:0");await fit("team populated",{finite:true,controls:[".team-panel .prep-figure","#shop .offer",".round-actions button"]});
    const artBoxes=await page.locator("#shop .recruit-offer .slot > svg").evaluateAll(els=>els.map(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return {w:b.width,h:b.height,x:b.x,y:b.y,right:b.right,bottom:b.bottom,parent:{x:p.x,y:p.y,right:p.right,bottom:p.bottom}}}));assert.ok(artBoxes.length>0&&artBoxes.every(b=>b.w>=12&&b.h>=12&&b.x>=b.parent.x-1&&b.right<=b.parent.right+1&&b.y>=b.parent.y-1&&b.bottom<=b.parent.bottom+1), "merchant art visible "+JSON.stringify(artBoxes));

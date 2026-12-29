@@ -2,7 +2,7 @@
 
 A mobile-first, offline creature-collecting auto-battler built in the selected AutoMon repository.
 
-**Version:** 0.15.1 (Phone landscape layout).
+**Version:** 0.15.2 (Phone landscape, pack rerolls and elemental ability variety).
 
 - [Implementation, architecture, testing and limitations](docs/INDEX.md)
 - [GitHub Actions](../../actions)

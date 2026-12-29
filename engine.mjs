@@ -95,6 +95,13 @@ for(const c of catalog)c.rarity=rarity[c.stage===4?6:baseRanks.get(c.family)+c.s
 const growthSpecs=Object.freeze({"10":["hp","ahead","battle",5],"22":["attack","ahead","battle",1],"28":["power","element","victory",12],"33":["hp","strong","battle",8],"41":["power","element","battle",10],"46":["attack","self","victory",2],"53":["power","element","battle",8],"70":["hp","near","battle",4],"74":["hp","ahead","victory",14],"86":["power","element","victory",16],"113":["attack","ahead","battle",1],"129":["defense","self","battle",1],"143":["attack","strong","battle",2],"150":["hp","self","victory",7],"167":["power","element","victory",10],"172":["attack","self","victory",1],"198":["power","element","battle",8],"203":["defense","ahead","battle",1],"213":["attack","self","battle",1],"216":["power","element","victory",16],"189":["power","element","battle",12],"220":["attack","self","victory",4],"222":["attack","ahead","victory",5],"66":["hp","near","battle",5],"89":["defense","self","battle",1],"103":["hp","stronghp","battle",9],"165":["defense","stronghp","victory",2],"68":["power","element","battle",8],"92":["power","element","battle",8],"101":["power","element","victory",10],"116":["tempo","element","battle",3],"125":["power","element","battle",10],"148":["power","element","victory",12],"177":["power","element","victory",12]});
 const combatVariants=Object.freeze({"50":["spread",4],"52":["spread",6],"59":["heal",2],"62":["shield",2],"64":["slow",3],"88":["shock",3],"99":["shield",2],"111":["freeze",2],"121":["chain",4],"123":["slow",3],"135":["reflect",2],"147":["silence",2],"170":["shield",6],"182":["reflect",2],"196":["poison",3]});
 const growthLabels={attack:"ATK",defense:"DEF",hp:"HP",power:"ability power",tempo:"cooldown reduction"};
+// Small elemental accents differentiate otherwise identical ability lines.
+// Keep combat rarity bands and integer point caps authoritative.
+const elementalAbilityAccent=Object.freeze({Fire:0,Water:1,Nature:0,Electric:0,Earth:1,Ice:0,Wind:2,Metal:1,Psychic:1,Shadow:0,Light:2,Dragon:1,Venom:2,Spirit:2,Cosmic:2});
+// Awakenings inherit their original lineage accent, so no numeric stat falls on evolution.
+const baseElementByFamily=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,c.element]));
+const abilityAccent=c=>elementalAbilityAccent[baseElementByFamily.get(c.family)??c.element]??0;
+
 const maxPower=300,maxTempo=30;
 const scalableAbilities=new Set(["haste","revive","burn","spread","poison","curse","shield","heal","regen","reflect","slow","freeze","silence","shock","chain","crit","drain","multicast","rally","burst"]);
 const mentorCasts={41:["burn","spread"],189:["poison"],53:["heal","shield","regen"],68:["regen","poison","rally"],92:["shield","reflect","burst"],101:["freeze","slow"],125:["shield","reflect","rally"],148:["curse","drain","revive"],167:["heal","shield","revive"],198:["rally","revive"],86:["chain","shock","crit","burst"],177:["burst","crit","reflect"]};
@@ -113,7 +120,7 @@ function growthInfo(c){
   if(c?.ability!=="train"||!growthSpecs[c.family])return null;
   const [originalStat,target,trigger]=growthSpecs[c.family],stat=originalStat==="power"?"attack":originalStat==="tempo"?"defense":originalStat;
   const rank=rarity.indexOf(c.rarity),step=c.stage-1;
-  const amount=({attack:4+2*rank+Math.min(step,1),defense:3+2*rank+Math.min(step,1),hp:16+7*rank+2*Math.min(step,1)})[stat];
+  const accent=abilityAccent(c),amount=({attack:4+2*rank+Math.min(step,1)+Number(accent===2),defense:3+2*rank+Math.min(step,1)+Number(accent===2),hp:16+7*rank+2*Math.min(step,1)+accent})[stat];
   return {stat,target,trigger,amount};
 }
 function growthDescription(c){
@@ -161,7 +168,7 @@ for(const c of catalog){
   c.attack=atk+8*rank+step;
   c.defense=def+6*rank+step;
   c.hp=hp+flatHealthBonus-legacyFlatHealthBonus+44*rank+5*step;
-  c.cd=Math.round((5-.24*rank-.04*step)*1000)/1000;
+  c.cd=Math.round((5-.24*rank-.04*step+(["cleanse","slow","rally"].includes(c.ability)?abilityAccent(c)*.035:0))*1000)/1000;
 }
 const removedCreatureId=id=>Number.isInteger(id)&&(id>=132&&id<=134||id>=681&&id<=719);
 // Curated recruitment roster: six families per element, seven for Water, Ice, Wind and Light.
@@ -203,6 +210,13 @@ const packCreatureSets=new Map([...legacyCreaturePacks.map(p=>[p.id,new Set(acti
 // Uniform selection from all unordered four-element combinations; isolated RNG.
 const packGroups=Object.freeze(creaturePacks.flatMap((a,i)=>creaturePacks.slice(i+1).flatMap((b,j)=>creaturePacks.slice(i+j+2).flatMap((c,k)=>creaturePacks.slice(i+j+k+3).map(d=>Object.freeze([a.id,b.id,c.id,d.id].sort()))))));
 function drawPacks(seed){const random=rng("creature-packs:v2:"+String(seed));return [...packGroups[Math.floor(random()*packGroups.length)]]}
+function rerollPacks(seed,previous){
+ const key=Array.isArray(previous)?[...previous].sort().join("+"):"",index=packGroups.findIndex(group=>group.join("+")===key);
+ if(index<0)return drawPacks(seed);
+ const n=Math.floor(rng("creature-packs:reroll:v1:"+String(seed))()*(packGroups.length-1));
+ return [...packGroups[n>=index?n+1:n]];
+}
+
 // New expeditions have their own victory contract; missing target denotes a legacy ten-win run.
 const milestoneTiers=Object.freeze([
  Object.freeze([{id:"warbanner",name:"Banner of Might",key:"attack",amount:4,description:"All creatures gain +4 ATK."},{id:"stonepact",name:"Stone Covenant",key:"armor",amount:3,description:"All creatures gain +3 DEF."},{id:"lifebloom",name:"Life Bloom",key:"hp",amount:35,description:"All creatures gain +35 HP."}].map(Object.freeze)),
@@ -221,7 +235,8 @@ function startExpedition(seed,trainer=0,region=0,mode="Classic",fullRoster=false
   if(fullRoster&&mode!=="Sandbox")throw new RangeError("Full roster is available only in Sandbox");
   if(options.challenge!==undefined&&options.challenge!=="guardian"&&options.challenge!=="standard")throw new RangeError("Unknown challenge");
   if(mode==="Sandbox"&&(options.challenge==="guardian"||options.masteryEncounter===true))throw new RangeError("Challenges require Expedition");
-  let s=start(seed,trainer,region,mode,fullRoster?undefined:drawPacks(seed));s.encounterRevision=2;s.trainerLevel=mode==="Sandbox"?1:trainerProgress(options.profile,trainer).level;
+  if(options.packIds!==undefined&&(fullRoster||!validPackIds(options.packIds)||options.packIds.length!==4||!options.packIds.every(id=>id.startsWith("element-"))))throw new RangeError("Choose four distinct elemental packs");
+  let s=start(seed,trainer,region,mode,fullRoster?undefined:options.packIds??drawPacks(seed));s.encounterRevision=2;s.trainerLevel=mode==="Sandbox"?1:trainerProgress(options.profile,trainer).level;
   if(mode==="Classic"){s.winTarget=20;s.milestoneBlessings=[];s.xpCursor=0;s.recruitRanks=[];s.gearDiscoveries=[];s.itemDiscoveries=[];if(options.challenge==="guardian")s.challenge="guardian";if(options.masteryEncounter===true)s.masteryEncounter=true}
   return s
 }
@@ -751,35 +766,35 @@ const battleStatusEnd=61;
 function statusRemaining(until,time=0){return until===battleStatusEnd?"Until battle ends":formatDuration(Math.max(0,until-time))}
 // Rally is battle-only Strength: strongest base/invested ATK allies, non-stacking, never introduces a combatant.
 function coreValues(c,power,trainer=-1,boost=0,level=1){
- const perks=trainerPerks(trainer,level),q=power*perks.ability*(1+boost),shadow=trainer===13?1.5:1,spell=perks.ability*(1+boost),rank=rarityRank(c),step=c.stage-1;
- const duration=(base,per=.3)=>Math.round((base+rank*per+step*.05)*100)/100,percent=(base,per=12)=>base+rank*per+step*2;
+ const perks=trainerPerks(trainer,level),q=power*perks.ability*(1+boost),shadow=trainer===13?1.5:1,spell=perks.ability*(1+boost),rank=rarityRank(c),step=c.stage-1,accent=abilityAccent(c),point=Number(accent===2);
+ const duration=(base,per=.3)=>Math.round((base+rank*per+step*.05+accent*.025)*100)/100,percent=(base,per=12)=>base+rank*per+step*2+accent*2;
  // Higher rarities inherit the minimum coverage of the preceding band, while
  // specialized area variants retain larger coverage within each band.
  const area=(base)=>{const bounds={spread:[rank>=6?5:rank>=5?4:base,rank>=6?6:rank>=5?5:rank>=4?4:base],shield:[rank>=6?3:rank>=5?2:base,rank>=6?6:rank>=5?3:rank>=4?2:base],slow:[rank>=6?3:rank>=5?2:base,rank>=5?3:rank>=4?2:base],poison:[rank>=6?3:rank>=5?2:base,rank>=5?3:rank>=4?2:base],reflect:[rank>=5?2:base,rank>=4?2:base],freeze:[rank>=5?2:base,rank>=4?2:base],silence:[rank>=5?2:base,rank>=4?2:base]}[c.ability];return bounds?Math.min(bounds[1],Math.max(bounds[0],base,c.castCount||0)):Math.max(base,c.castCount||0)};
  switch(c.ability){
- case"burn":return {amount:whole((8+4*rank+step)*spell),duration:battleStatusEnd,targets:1};
- case"spread":return {amount:whole((7+4*rank+step)*spell),duration:battleStatusEnd,targets:area(rank>=5?4:rank>=2?3:2)};
- case"poison":return {amount:whole((6+4*rank+step)*shadow*spell),duration:battleStatusEnd,targets:area(rank>=6?3:1)};
- case"curse":return {amount:whole((25+6*rank+step)*shadow*spell),duration:battleStatusEnd};
- case"shield":return {amount:q*percent(150)/100,targets:area(rank>=6?2:rank>=5?2:1)};
- case"heal":return {amount:q*percent(170)/100,targets:area(rank>=5?2:1)};
- case"regen":return {amount:whole((7+4*rank+step)*spell),duration:battleStatusEnd};
- case"reflect":return {amount:whole((7+4*rank+step)*spell),duration:battleStatusEnd,targets:area(1)};
- case"haste":return {advance:Math.round((.7+.2*rank+.05*step)*100)/100,radius:rank>=3?2:1};
+ case"burn":return {amount:whole((8+4*rank+step+point)*spell),duration:battleStatusEnd,targets:1};
+ case"spread":return {amount:whole((7+4*rank+step+point)*spell),duration:battleStatusEnd,targets:area(rank>=5?4:rank>=2?3:2)};
+ case"poison":return {amount:whole((6+4*rank+step+point)*shadow*spell),duration:battleStatusEnd,targets:area(rank>=6?3:1)};
+ case"curse":return {amount:whole((25+6*rank+step+accent)*shadow*spell),duration:battleStatusEnd};
+ case"shield":return {amount:q*percent(150)/100+accent,targets:area(rank>=6?2:rank>=5?2:1)};
+ case"heal":return {amount:q*percent(170)/100+accent,targets:area(rank>=5?2:1)};
+ case"regen":return {amount:whole((7+4*rank+step+point)*spell),duration:battleStatusEnd};
+ case"reflect":return {amount:whole((7+4*rank+step+point)*spell),duration:battleStatusEnd,targets:area(1)};
+ case"haste":return {advance:Math.round((.7+.2*rank+.05*step+accent*.025)*100)/100,radius:rank>=3?2:1};
  case"freeze":return {amount:1,duration:duration(1.25,.2),targets:area(1)};
  case"slow":return {amount:Math.min(12,5+rank+Math.floor(step/2)),duration:battleStatusEnd,targets:area(1)};
  case"silence":return {amount:1,duration:duration(2.5,.3),targets:area(1)};
  case"cleanse":return {targets:Math.min(6,2+Math.floor((rank+1)/2))};
- case"chain":{const p=percent(85,9);return {amount:q*p/100,targets:area(rank>=5?4:3),percent:p}}
- case"crit":{const p=percent(200,12);return {amount:q*p/100,percent:p}}
- case"drain":return {amount:q*percent(140)/100,fraction:(55+rank*5+step)/100};
- case"grow":return {amount:3+4*rank+step};
- case"revive":return {fraction:(40+rank*5+step)/100,synergyFraction:(55+rank*5+step)/100};
- case"rally":return {amount:Math.min(45,whole((12+3*rank+step)*spell)+perks.rallyBonus),targets:rank>=3?2:1};
- case"multicast":return {amount:q*percent(100)/100,targets:2};
+ case"chain":{const p=percent(85,9);return {amount:q*p/100+accent,targets:area(rank>=5?4:3),percent:p}}
+ case"crit":{const p=percent(200,12);return {amount:q*p/100+accent,percent:p}}
+ case"drain":return {amount:q*percent(140)/100+accent,fraction:(55+rank*5+step+accent*.5)/100};
+ case"grow":return {amount:3+4*rank+step+point};
+ case"revive":return {fraction:(40+rank*5+step+accent*.5)/100,synergyFraction:(55+rank*5+step+accent*.5)/100};
+ case"rally":return {amount:Math.min(45,whole((12+3*rank+step+point)*spell)+perks.rallyBonus),targets:rank>=3?2:1};
+ case"multicast":return {amount:q*percent(100)/100+accent,targets:2};
  case"train":return {amount:growthInfo(c).amount};
- case"shock":return {amount:whole((14+5*rank+step)*spell),duration:battleStatusEnd,targets:area(3)};
- default:{const p=percent(240,12);return {amount:q*p/100,percent:p}}
+ case"shock":return {amount:whole((14+5*rank+step+accent)*spell),duration:battleStatusEnd,targets:area(3)};
+ default:{const p=percent(240,12);return {amount:q*p/100+accent,percent:p}}
  }
 }
 function awakeningSpecialty(c){if(!c?.branch)return "";const descriptions={burn:["Concentrated Burn","Dual-target Burn"],regen:["Stronger Regen","Regen to two allies"],freeze:["Longer Freeze","Freeze more enemies"],shield:["Stronger shields","Shield more allies"],grow:["Greater battle ATK","Battle ATK and shield"],multicast:["Stronger bolts","Three bolts"]};return descriptions[c.ability]?.[c.branch==="sun"?0:1]||"Awakened ability"}
@@ -1115,5 +1130,5 @@ function recordExpedition(profile,s,abandoned=false){
  return true
 }
 
-return{secretRecipes,secretRelicSets,secretAwakening,unlockSecretAwakening,guardianSigil,discoveryProgress,expeditionSummary,battleUnitContributions,hallOfFame,awakeningSpecialty,strategicRoster,battleStatusEnd,statusRemaining,skillTiming,normalAttackInterval,packRelicEligible,resolveEmptyGuardianReward,expeditionPressure,expeditionBudget,expeditionOpponent,openingBudgetIndex,guardianRewardChoices,chooseGuardianReward,maxTrainerLevel,trainerXPPerLevel,trainerProgress,trainerLevel,trainerPerks,trainerDescription,migrateTrainer,effectiveTrainer,specialMerchantAvailable,specialMerchantDay,specialMerchantStock,specialStoneTargets,canBuySpecial,buySpecial,markSpecialSeen,dismissEncounter,winTarget,isChampionship,milestoneEntries,milestoneChoices,chooseMilestone,profileLevel,profileProgress,trainerUnlocked,trainerUnlockLevels,cosmeticFor,selectCosmetic,validProfileProgress,syncProfile,recordExpedition,expeditionBossMode,growthInfo,growthPlan,growthCaps,maxPower,maxTempo,recruitmentAdvice,elementTrainingTarget,strategicFormation,strategicUnitValue,elementThemes,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,trainerIds,selectableTrainer,regionalEnemyPacks,opponentBudget,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,codexCreatures,legacyCodexCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
+return{secretRecipes,secretRelicSets,secretAwakening,unlockSecretAwakening,guardianSigil,discoveryProgress,expeditionSummary,battleUnitContributions,hallOfFame,awakeningSpecialty,strategicRoster,battleStatusEnd,statusRemaining,skillTiming,normalAttackInterval,packRelicEligible,resolveEmptyGuardianReward,expeditionPressure,expeditionBudget,expeditionOpponent,openingBudgetIndex,guardianRewardChoices,chooseGuardianReward,maxTrainerLevel,trainerXPPerLevel,trainerProgress,trainerLevel,trainerPerks,trainerDescription,migrateTrainer,effectiveTrainer,specialMerchantAvailable,specialMerchantDay,specialMerchantStock,specialStoneTargets,canBuySpecial,buySpecial,markSpecialSeen,dismissEncounter,winTarget,isChampionship,milestoneEntries,milestoneChoices,chooseMilestone,profileLevel,profileProgress,trainerUnlocked,trainerUnlockLevels,cosmeticFor,selectCosmetic,validProfileProgress,syncProfile,recordExpedition,expeditionBossMode,growthInfo,growthPlan,growthCaps,maxPower,maxTempo,recruitmentAdvice,elementTrainingTarget,strategicFormation,strategicUnitValue,elementThemes,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,rerollPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,trainerIds,selectableTrainer,regionalEnemyPacks,opponentBudget,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,codexCreatures,legacyCodexCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
 })();

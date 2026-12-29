@@ -276,12 +276,12 @@ test("single abilities and permanent training across the full roster",()=>{
 test("training is positional, capped, permanent and only settles once",()=>{
  const c=f=>E.catalog.find(c=>c.family===f&&c.stage===1);
  let s=E.start("train",4);s.team=Array(12).fill(null);s.team[0]=E.unit(s,c(3).id);s.team[2]=E.unit(s,c(113).id);s.team[4]=E.unit(s,c(10).id);s.team[6]=E.unit(s,c(222).id);
- let p=E.growthPlan(s,false);assert.ok(p.some(x=>x.source===2&&x.target===0&&x.stat==="attack"&&x.amount===4));assert.ok(p.some(x=>x.source===4&&x.target===2&&x.stat==="hp"));assert.ok(!p.some(x=>x.source>=6||x.target>=6));
+ const expectedTraining=E.growthInfo(c(113)).amount;let p=E.growthPlan(s,false);assert.ok(p.some(x=>x.source===2&&x.target===0&&x.stat==="attack"&&x.amount===expectedTraining));assert.ok(p.some(x=>x.source===4&&x.target===2&&x.stat==="hp"));assert.ok(!p.some(x=>x.source>=6||x.target>=6));
  const enemy={team:[makeUnit(3,-1,4000)],trainer:4},b=E.battle(s,enemy,"train");assert.ok(!b.log.some(e=>e.type==="cast"&&["0:2","0:4"].includes(e.from)));assert.deepEqual(b,E.battle(s,enemy,"train"));
- s.pending={enemy,result:b};s.phase="result";s=JSON.parse(JSON.stringify(s));let before=s.team[0].attack;assert.ok(E.valid(s));assert.ok(E.settle(s));assert.equal(s.team[0].attack,before+4);assert.equal(E.settle(s),false);assert.equal(s.team[0].attack,before+4);
+ s.pending={enemy,result:b};s.phase="result";s=JSON.parse(JSON.stringify(s));let before=s.team[0].attack;assert.ok(E.valid(s));assert.ok(E.settle(s));assert.equal(s.team[0].attack,before+expectedTraining);assert.equal(E.settle(s),false);assert.equal(s.team[0].attack,before+expectedTraining);
  let q=E.start("cap",4);q.team=Array(12).fill(null);q.team[0]=E.unit(q,c(3).id);for(let i=1;i<6;i++)q.team[i]=E.unit(q,c(143).id+2);
  let plan=E.growthPlan(q,true);assert.equal(Math.max(...q.team.slice(0,6).map((_,i)=>plan.filter(x=>x.target===i).reduce((n,x)=>n+x.amount,0))),30);
- let v=E.start("victory-growth",4);v.team[0]=E.unit(v,c(172).id);assert.equal(E.growthPlan(v,false).length,0);assert.equal(E.growthPlan(v,true)[0].amount,4);
+ let v=E.start("victory-growth",4);v.team[0]=E.unit(v,c(172).id);assert.equal(E.growthPlan(v,false).length,0);assert.equal(E.growthPlan(v,true)[0].amount,E.growthInfo(c(172)).amount);
  v.phase="result";v.pending={enemy,result:{win:true,hp:[1,0],duration:1,log:[]}};assert.ok(E.settle(v));assert.equal(v.team[0].attack,0,"old saved result grants no retroactive training");
 });
 test("trained stats remain when evolving or moving a carry",()=>{
@@ -403,11 +403,11 @@ test("mentorship gives permanent flat attack to adjacent allies and survives mer
  const base=f=>E.catalog.find(c=>c.family===f&&c.stage===1);
  const s=E.start("mentor",7);s.team=Array(12).fill(null);
  s.team[0]=E.unit(s,base(0).id);s.team[1]=E.unit(s,base(37).id);s.team[2]=E.unit(s,base(41).id);s.team[3]=E.unit(s,base(189).id);s.team[4]=E.unit(s,base(3).id);s.team[6]=E.unit(s,base(0).id);
- const plan=E.growthPlan(s,false);assert.deepEqual(plan.map(x=>[x.source,x.target,x.stat,x.amount]),[[2,0,"attack",6],[2,3,"attack",6],[2,4,"attack",6],[3,1,"attack",8],[3,2,"attack",8]]);
+ const first=E.growthInfo(base(41)).amount,second=E.growthInfo(base(189)).amount;const plan=E.growthPlan(s,false);assert.deepEqual(plan.map(x=>[x.source,x.target,x.stat,x.amount]),[[2,0,"attack",first],[2,3,"attack",first],[2,4,"attack",first],[3,1,"attack",second],[3,2,"attack",second]]);
  const enemy={team:[makeUnit(3,-1,8000)],trainer:4};const before=E.describeAbility(s.team[0].id,s.team[0],s);
- const result=E.battle(s,enemy,"mentor");s.phase="result";s.pending={enemy,result};const saved=JSON.parse(JSON.stringify(s));assert.ok(E.valid(saved));assert.ok(E.settle(saved));assert.equal(saved.team[0].attack,6);assert.equal(saved.team[1].attack,8);assert.equal(saved.team[4].attack,6);assert.equal(saved.team[6].attack,0);
+ const result=E.battle(s,enemy,"mentor");s.phase="result";s.pending={enemy,result};const saved=JSON.parse(JSON.stringify(s));assert.ok(E.valid(saved));assert.ok(E.settle(saved));assert.equal(saved.team[0].attack,first);assert.equal(saved.team[1].attack,second);assert.equal(saved.team[4].attack,first);assert.equal(saved.team[6].attack,0);
  assert.ok(E.describeAbility(saved.team[0].id,saved.team[0],saved)!==before);assert.equal(E.settle(saved),false);
- saved.phase="prep";saved.team[6].power=20;saved.team[7]=E.unit(saved,saved.team[0].id);assert.ok(E.merge(saved,0));assert.equal(saved.team[0].attack,6);assert.equal(saved.team[0].power,20);assert.ok(E.valid(saved));saved.team[0].power=301;assert.equal(E.valid(saved),false);
+ saved.phase="prep";saved.team[6].power=20;saved.team[7]=E.unit(saved,saved.team[0].id);assert.ok(E.merge(saved,0));assert.equal(saved.team[0].attack,first);assert.equal(saved.team[0].power,20);assert.ok(E.valid(saved));saved.team[0].power=301;assert.equal(E.valid(saved),false);
 });
 test("ability power and invested attack strengthen real damage and status casts",()=>{
  const burn=E.creatures[0],owner={trainer:4,team:[makeUnit(0,-1,5000)]},enemy={trainer:4,team:[makeUnit(3,-1,5000)]};
@@ -444,9 +444,9 @@ test("every element has a specialized mentor with available compatible recruits"
 test("wind mentorship grants flat defense and retains legacy cooldown investments",()=>{
  const mentor=E.activeCreatures.find(c=>c.family===116&&c.stage===1),target=E.activeCreatures.find(c=>c.stage===1&&E.elementTrainingTarget(mentor,c));
  let s=E.start("tempo",7);s.team[0]=E.unit(s,target.id);s.team[2]=E.unit(s,mentor.id);const before=E.creatureStats(s,s.team[0],0).cooldown;
- const growth=E.growthPlan(s,false);assert.ok(growth.some(x=>x.stat==="defense"&&x.target===0&&x.amount===9));
- s.phase="result";s.pending={enemy:{team:[],focus:"tempo"},result:{win:false,hp:[0,1],duration:1,log:[],growth}};assert.ok(E.settle(s));assert.equal(s.team[0].defense,9);
- assert.equal(E.creatureStats(s,s.team[0],0).cooldown,before);s.phase="prep";s.team[6]=E.unit(s,target.id);s.team[6].tempo=28;s.team[7]=E.unit(s,target.id);s.team[7].tempo=4;assert.ok(E.merge(s,0));assert.equal(s.team[0].tempo,30);assert.equal(s.team[0].defense,9);assert.ok(E.valid(JSON.parse(JSON.stringify(s))));s.team[0].tempo=31;assert.equal(E.valid(s),false);
+ const amount=E.growthInfo(mentor).amount;const growth=E.growthPlan(s,false);assert.ok(growth.some(x=>x.stat==="defense"&&x.target===0&&x.amount===amount));
+ s.phase="result";s.pending={enemy:{team:[],focus:"tempo"},result:{win:false,hp:[0,1],duration:1,log:[],growth}};assert.ok(E.settle(s));assert.equal(s.team[0].defense,amount);
+ assert.equal(E.creatureStats(s,s.team[0],0).cooldown,before);s.phase="prep";s.team[6]=E.unit(s,target.id);s.team[6].tempo=28;s.team[7]=E.unit(s,target.id);s.team[7].tempo=4;assert.ok(E.merge(s,0));assert.equal(s.team[0].tempo,30);assert.equal(s.team[0].defense,amount);assert.ok(E.valid(JSON.parse(JSON.stringify(s))));s.team[0].tempo=31;assert.equal(E.valid(s),false);
 });
 test("build relics reward a carry, improve Rally and protect rear allies",()=>{
  const c=f=>E.activeCreatures.find(c=>c.family===f&&c.stage===1);
@@ -621,7 +621,7 @@ test("twenty-win expeditions award one persistent milestone choice after each fi
 });
 test("flatter growth bands preserve all permanent training caps",()=>{
  for(const c of E.catalog){const v=E.growthInfo(c);if(!v)continue;const rank=E.rarity.indexOf(c.rarity),step=c.stage-1;
- const expected={attack:4+2*rank+Math.min(step,1),defense:3+2*rank+Math.min(step,1),hp:16+7*rank+2*Math.min(step,1)};assert.equal(v.amount,expected[v.stat]);}
+ const expected={attack:4+2*rank+Math.min(step,1),defense:3+2*rank+Math.min(step,1),hp:16+7*rank+2*Math.min(step,1)};assert.ok(v.amount>=expected[v.stat]&&v.amount<=expected[v.stat]+(v.stat==="hp"?2:1),c.name+" elemental training accent");}
  assert.deepEqual(E.growthCaps,{attack:30,defense:15,hp:100,power:40,tempo:8});
 });
 
@@ -891,4 +891,27 @@ test("contribution reports preserve stable unit identity, full-log independence 
  assert.equal(report.units.find(u=>u.uid===999).contribution,undefined);
  const newId=rally.id+1;const evolved=JSON.parse(JSON.stringify(tracked));evolved.battleSummary.units[0].id=newId;
  const multi=E.expeditionSummary([tracked,evolved]);assert.equal(multi.units.find(u=>u.uid===before[0].uid).id,newId);assert.equal(multi.units.find(u=>u.uid===before[0].uid).contribution.damage,before[0].contribution.damage*2);
+});
+
+test("pack rerolls are reproducible, always change the group and preserve world seed",()=>{
+ for(let n=0;n<80;n++){
+  const world="pack-variant-"+n,initial=E.drawPacks(world),rerolled=E.rerollPacks(world+":1",initial);
+  assert.equal(new Set(rerolled).size,4);assert.notDeepEqual(rerolled,initial);
+  assert.deepEqual(rerolled,E.rerollPacks(world+":1",[...initial].reverse()));
+  const run=E.startExpedition(world,0,0,"Classic",false,{packIds:rerolled});
+  assert.equal(run.seed,world);assert.deepEqual(run.packIds,rerolled);assert.ok(E.valid(run));
+  for(const offer of run.shop.filter(o=>o?.kind==="unit"))assert.ok(E.packCreature(run,offer.id));
+ }
+ for(const ids of [["element-fire"],["element-fire","element-fire","element-water","element-earth"],["wildfire","storm","venom","renewal"]])assert.throws(()=>E.startExpedition("invalid",0,0,"Classic",false,{packIds:ids}),RangeError);
+ assert.throws(()=>E.startExpedition("invalid",0,0,"Sandbox",true,{packIds:E.drawPacks("seed")}),RangeError);
+});
+test("cross-element ability accents differentiate comparable casts by visible amounts or timing",()=>{
+ const groups=new Map();
+ for(const c of E.activeCreatures){const key=[c.ability,c.rarity,c.stage,E.growthInfo(c)?.stat??""].join(":");const group=groups.get(key)||[];group.push(c);groups.set(key,group)}
+ const get=c=>{const p=E.abilityPreview({trainer:4},{id:c.id,equip:-1},c.attack);return [p.value,p.timing,p.detail].join("|")};
+ let total=0,distinct=0;
+ for(const group of groups.values())for(let i=0;i<group.length;i++)for(const b of group.slice(i+1)){const a=group[i];if(a.element===b.element)continue;total++;if(get(a)!==get(b))distinct++}
+ assert.ok(total>=170);assert.equal(distinct,total,"Cross-element same-rarity same-stage matches differ in displayed output, target, or cooldown");
+ const [water,light]=[12,489].map(i=>E.creatures[i]);assert.notEqual(get(water),get(light));
+ const [electric,wind,psychic]=[42,357,429].map(i=>E.creatures[i]);assert.equal(new Set([electric,wind,psychic].map(get)).size,3);
 });
