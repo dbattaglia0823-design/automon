@@ -863,3 +863,337 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 @media(min-width:650px){.contribution-values{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* Signature warning targets use an inset frame, never extra layout space. */
 .battleunit.guardian-mark{outline:2px dashed #ffd68d;outline-offset:-2px;box-shadow:inset 0 0 0 1px #7a401b}
+
+/* Phone landscape: use the full safe viewport, with fixed navigation and
+   scroll only inside genuinely long reference lists. Portrait is unchanged.
+   The existing battle layout remains height-driven and keeps 44px controls. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --landscape-top: env(safe-area-inset-top, 0px);
+    --landscape-right: env(safe-area-inset-right, 0px);
+    --landscape-bottom: env(safe-area-inset-bottom, 0px);
+    --landscape-left: env(safe-area-inset-left, 0px);
+    --landscape-height: 100vh;
+    --landscape-height: 100dvh;
+  }
+  :root:not([data-screen="battle"]) { font-size: 13px; }
+  :root.large:not([data-screen="battle"]) { font-size: 16px; }
+  html:not([data-screen="battle"]) #app {
+    height: var(--landscape-height);
+    min-height: 0;
+    padding: calc(var(--landscape-top) + 4px) calc(var(--landscape-right) + 6px)
+             calc(var(--landscape-bottom) + 4px) calc(var(--landscape-left) + 6px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  html:not([data-screen="battle"]) #app > main {
+    width: 100%; max-width: 1160px; min-height: 0; min-width: 0;
+    flex: 1 1 0; margin: 0 auto; padding: 3px; gap: 4px;
+    overflow: auto; overscroll-behavior: contain; align-content: start;
+  }
+  html:not([data-screen="battle"]) .panel { padding: 6px; gap: 5px; }
+  html:not([data-screen="battle"]) .page-heading { gap: 4px; }
+  html:not([data-screen="battle"]) .page-heading h2 { font-size: 1.3rem; }
+  html:not([data-screen="battle"]) button { min-height: 34px; padding: 4px 7px; }
+  html:not([data-screen="battle"]) input:not([type="checkbox"]):not([type="range"]),
+  html:not([data-screen="battle"]) select { min-height: 34px; padding: 4px 6px; }
+  html:not([data-screen="battle"]) .bottom {
+    position: static; transform: none; width: 100%; max-width: 1160px;
+    margin: 0 auto; padding: 3px; flex: none;
+  }
+  #toast { bottom: calc(var(--landscape-bottom) + 8px); max-width: 80vw; }
+
+  /* Home uses the quiet left side for art and level, right side for actions. */
+  #app > .home {
+    display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto; align-content: stretch;
+    align-items: stretch; gap: 6px;
+  }
+  .home .hero {
+    grid-column: 1; grid-row: 1 / 2; padding: 5px;
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 0;
+  }
+  .home .hero-crest svg { width: clamp(38px, 15vh, 92px); height: clamp(38px, 15vh, 92px); }
+  .home .hero h1 { font-size: clamp(24px, 4.5vw, 48px); }
+  .home .hero .sub { padding: 2px 0 5px; }
+  .home .home-progress { grid-column: 1; grid-row: 2; }
+  .home .home-actions {
+    grid-column: 2; grid-row: 1 / 3; align-content: center;
+    grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px;
+  }
+  .home .home-actions button { min-height: 35px; padding: 4px; }
+  .home .home-version { grid-column: 1 / -1; grid-row: 3; font-size: .7rem; }
+
+  /* Setup: compact horizontal progress, five trainer columns, six region
+     cards, and an in-flow footer that never covers the selection grid. */
+  [data-screen="setup"] #app > .dense-setup { display: grid; gap: 4px; }
+  .dense-setup .setup-header { gap: 3px; }
+  .dense-setup .setup-header > .row button { min-height: 28px; }
+  .dense-setup .setup-steps { gap: 3px; margin: 0; }
+  .dense-setup .setup-steps li { padding: 2px; }
+  .dense-setup .setup-steps li span { width: 17px; height: 17px; }
+  .dense-setup .setup-heading { gap: 2px; }
+  .dense-setup .setup-heading h1 { font-size: 1.4rem; }
+  .dense-setup .setup-heading .muted { font-size: .77rem; }
+  .dense-setup .mode-grid { gap: 5px; max-width: none; }
+  .dense-setup[data-setup-step="0"] .mode-tile { min-height: 64px; padding: 4px; gap: 2px; }
+  .dense-setup .mode-tile .tile-desc { display: none; }
+  .dense-setup .guardian-option { padding: 0; }
+  .dense-setup .seed-inline { gap: 3px; }
+  .dense-setup .pack-reveal { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+  .dense-setup .pack-reveal .pack-tile { padding: 4px; min-height: 0; gap: 2px; }
+  .dense-setup .pack-card-art { height: clamp(28px, 13vh, 66px); }
+  .dense-setup .pack-card-art svg,.dense-setup .pack-card-art img { max-height: 100%; }
+  .dense-setup .trainer-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; }
+  .dense-setup .trainer-tile {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; gap: 2px; padding: 3px; min-height: 52px; max-height: none;
+  }
+  .dense-setup .trainer-art { width: clamp(24px,9vh,44px); height: clamp(24px,9vh,44px); }
+  .dense-setup .trainer-tile b { font-size: .85rem; }
+  .dense-setup .trainer-perk { display: none; } /* full selected perk stays in footer */
+  .dense-setup .region-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  .dense-setup .region-scene { height: clamp(23px,9vh,44px); }
+  .dense-setup .region-copy { padding: 3px; gap: 2px; }
+  .dense-setup .region-copy .tile-desc,.dense-setup .region-guardian { display: none; }
+  .dense-setup .region-elements span { font-size: .66rem; padding: 1px 3px; }
+  #app > .setup-footer {
+    position: static; transform: none; flex: none; width: 100%; max-width: 1160px;
+    margin: 0 auto; padding: 4px; gap: 6px; grid-template-columns: minmax(0,1fr) minmax(160px,.7fr);
+    align-items: center; box-shadow: none;
+  }
+  .setup-footer .setup-actions button { min-height: 42px; padding: 4px; }
+  .setup-footer .selection-detail { gap: 2px; }
+  .setup-footer .selection-detail span { font-size: .75rem; }
+  .setup-footer .setup-pack-context { gap: 2px; }
+
+  /* Preparation stays one board, including both teams, all stock and Battle. */
+  html:not([data-screen="battle"]) .shell:has(.unified-board) {
+    grid-template-rows: auto minmax(0,1fr) auto;
+    align-content: stretch; padding: 0; gap: 3px;
+  }
+  .shell:has(.unified-board) .hud { position: static; gap: 3px; padding: 2px; }
+  .shell:has(.unified-board) .hud .hud-stat { padding: 2px 3px; display: flex; align-items: center; gap: 4px; }
+  .shell:has(.unified-board) .hud-settings { min-height: 36px; }
+  .unified-board { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px; min-height: 0; }
+  .unified-board .panel { padding: 3px; gap: 3px; min-height: 0; }
+  .unified-board .board-title { gap: 3px; min-height: 0; }
+  .unified-board .board-title .tag,.unified-board .board-title .special-shop-link { min-height: 26px; font-size: .72rem; padding: 2px 4px; }
+  .unified-board .team-panel { grid-template-rows: auto auto minmax(0,1fr) auto; align-content: stretch; }
+  .unified-board .team-panel .bench .prep-figure { min-height: 35px; max-height: 42px; padding: 8px 1px 1px; }
+  .unified-board .team-panel .bench .prep-sprite svg { max-height: 22px; }
+  .unified-board .team-panel .arena { display: grid; grid-template-rows: auto minmax(0,1fr); min-height: 0; padding: 2px; }
+  .unified-board .team-panel .arena .formation { min-height: 0; grid-template-rows: repeat(2,minmax(0,1fr)); gap: 2px; }
+  .unified-board .team-panel .arena .prep-figure { min-height: 0; padding: 9px 1px 1px; }
+  .unified-board .team-panel .arena .prep-sprite { min-height: 0; flex: 1 1 0; }
+  .unified-board .team-panel .arena .prep-sprite svg { max-height: 100%; height: 100%; }
+  .unified-board .team-meta { gap: 2px; flex-wrap: wrap; }
+  .unified-board .team-meta button { min-height: 28px; padding: 2px 4px; }
+  .unified-board .desktop-shop { min-height: 0; min-width: 0; }
+  .unified-board #shop { height: 100%; grid-template-rows: auto minmax(0,1fr) auto; align-content: stretch; }
+  .unified-board .shopgrid { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); min-height: 0; gap: 3px; }
+  .unified-board .offer { min-height: 0; padding: 2px; gap: 1px; grid-template-rows: minmax(0,1fr) auto auto; align-content: stretch; }
+  .unified-board .offer .slot { min-height: 0; padding: 8px 2px 1px; gap: 1px; overflow: hidden; }
+  .unified-board .offer .slot > svg { min-height: 0; height: 24px; max-height: 38%; }
+  .unified-board .offer .slot .name { font-size: .7rem; }
+  .unified-board .offer .buy,.unified-board .offer .lock { min-height: 28px; padding: 2px 3px; }
+  .unified-board .offer .recruit-advice,.unified-board .offer .scope-preview { min-height: 0; padding: 0 2px; font-size: .65rem; line-height: 1.1; }
+  .unified-board .shop-actions { gap: 2px; }
+  .unified-board .shop-actions button,.unified-board .income-preview { min-height: 28px; padding: 2px; }
+  .round-actions > .primary { min-height: 40px; }
+
+  /* Reference screens keep the title and controls above a bounded list.
+     Hundreds of creatures/records are not shrunk to unreadable text. */
+  [data-screen="codex"] .shell,[data-screen="records"] .shell,[data-screen="progression"] .shell {
+    grid-template-rows: auto minmax(0,1fr); align-content: stretch;
+  }
+  [data-screen="codex"] .shell > .panel,[data-screen="records"] .shell > .panel,
+  [data-screen="progression"] .shell > .panel { min-height: 0; display: flex; flex-direction: column; }
+  [data-screen="codex"] #catalog,[data-screen="records"] .records-grid,
+  [data-screen="progression"] .progress-content {
+    flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; align-content: start;
+  }
+  [data-screen="codex"] .catalog { grid-template-columns: repeat(auto-fit,minmax(84px,1fr)); gap: 4px; }
+  [data-screen="codex"] .catalog .slot { min-height: 88px; }
+  [data-screen="codex"] .catalog .slot > svg { height: 36px; }
+  [data-screen="codex"] #legacy-archive[open] { max-height: 45%; overflow: auto; }
+  [data-screen="records"] .mastery-summary { max-height: 40%; overflow: auto; margin-top: 0; }
+  [data-screen="records"] .records-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  [data-screen="progression"] .progress-tabs { gap: 3px; flex: none; }
+  [data-screen="progression"] .progress-tabs button { flex: 1 1 auto; min-height: 28px; }
+  .progress-content .progress-line { padding: 5px; gap: 3px; }
+  [data-screen="help"] .lesson-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  [data-screen="help"] .lesson { padding: 4px; }
+  [data-screen="help"] .lesson p { font-size: .82rem; line-height: 1.25; }
+  [data-screen="settings"] .settings-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  [data-screen="settings"] .settings-grid .settings-save { grid-column: auto; }
+  [data-screen="settings"] .settings-grid .volume-field { min-height: 26px; }
+  [data-screen="settings"] .settings-grid input[type=range] { min-height: 26px; }
+  [data-screen="settings"] .save-grid { grid-template-columns: 1fr; gap: 3px; }
+  [data-screen="settings"] .save-grid button { min-height: 29px; }
+  .milestone-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  .milestone-card { min-height: 80px; padding: 5px; }
+  .guardian-reward-hero svg { max-height: 44px; }
+
+  /* Modal header and Close remain reachable; long details scroll independently. */
+  dialog[open],dialog.creature-inspector[open],dialog.bonuses-dialog[open] {
+    position: fixed; inset: var(--landscape-top) var(--landscape-right) var(--landscape-bottom) var(--landscape-left);
+    margin: auto; width: min(720px,calc(100vw - var(--landscape-left) - var(--landscape-right) - 12px));
+    max-width: none; height: auto; min-height: 0;
+    max-height: calc(var(--landscape-height) - var(--landscape-top) - var(--landscape-bottom) - 12px);
+    padding: 7px; border-radius: 10px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  dialog[open] .dialog-heading { flex: none; padding-bottom: 3px; }
+  dialog[open] .dialog-heading button { min-height: 34px; }
+  dialog[open] .dialog-body { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; margin-top: 4px; gap: 4px; align-content: start; }
+  dialog.creature-inspector .bigart { height: 60px; }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  .dense-setup .trainer-art { width: 25px; height: 25px; }
+  .dense-setup .trainer-tile { min-height: 46px; }
+  .dense-setup .region-scene { height: 22px; }
+  .home .home-actions button { min-height: 30px; }
+  .unified-board .team-panel .bench .prep-figure { min-height: 32px; max-height: 34px; }
+  .unified-board .offer .slot > svg { height: 20px; }
+  .unified-board .offer .buy,.unified-board .offer .lock { min-height: 24px; }
+  .unified-board .team-meta button,.unified-board .shop-actions button,.unified-board .income-preview { min-height: 24px; }
+  .round-actions > .primary { min-height: 34px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Large text is an intentional accessibility exception: preserve readable
+     controls and permit the screen's internal scrolling fallback. */
+  .large .shell:has(.unified-board) { grid-template-rows: auto auto auto; }
+  .large .unified-board .team-panel .arena .prep-figure { min-height: 62px; }
+  .large .unified-board .shopgrid { grid-template-rows: auto auto; }
+  .large .unified-board .offer .slot { min-height: 70px; }
+}
+
+/* Keep the original custom simulation flow outside short landscape. */
+.custom-sides,.custom-side { display: contents; }
+@media (orientation:landscape) and (max-height:500px) {
+  .custom-sides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .custom-side { display:grid; gap:3px; min-width:0; align-content:start; }
+  .custom-side .formation { grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+  .custom-side .formation select { min-width:0; min-height:30px; }
+  .custom-side .inspect-section { min-width:0; }
+  [data-screen="custom"] #customresult:empty { display:none; }
+  html:not([data-screen="battle"]) .page-heading { position:sticky; top:0; z-index:3; background:var(--bg); }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .shell:has(.unified-board) .unified-board { align-items:stretch; }
+  .unified-board .team-panel { height:100%; }
+  .unified-board .team-panel .arena .prep-figure { height:100%; }
+  .unified-board .team-panel .arena .prep-sprite { width:100%; display:flex; align-items:center; justify-content:center; }
+  .unified-board .team-panel .arena .prep-sprite svg { width:auto; max-width:100%; }
+}
+@media (orientation:landscape) and (max-height:340px) {
+  [data-screen="help"] .lesson p { font-size:.76rem; line-height:1.18; }
+  [data-screen="help"] .lesson h3 { font-size:.91rem; margin:0; }
+  [data-screen="help"] .lesson { padding:3px; }
+  [data-screen="help"] .shell>.panel { padding:4px; gap:3px; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .dense-setup .setup-header { grid-template-columns: minmax(0,.57fr) minmax(0,1fr); align-items:center; column-gap:10px; }
+  .dense-setup .setup-header > .row { grid-column:1; grid-row:1; }
+  .dense-setup .setup-steps { grid-column:2; grid-row:1; }
+  .dense-setup .setup-heading { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:5px; }
+  .dense-setup .setup-heading .muted { margin:0; }
+  .unified-board .offer .slot > svg { height: clamp(20px,8vh,36px); max-height:52%; }
+}
+@media (orientation:landscape) and (max-height:340px) {
+  .dense-setup .setup-header > .row button { min-height:25px; }
+  .dense-setup .setup-heading h1 { font-size:1.2rem; }
+  .dense-setup .seed-inline { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; }
+  .dense-setup[data-setup-step="0"] .mode-tile { min-height:56px; }
+  .unified-board .offer .slot > svg { height:20px; max-height:44%; }
+}
+@media (orientation:landscape) and (max-height:340px) {
+  html:not([data-screen="battle"]) .page-heading button { min-height:30px; padding:3px 6px; }
+  [data-screen="settings"] .settings-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr); }
+  [data-screen="settings"] .settings-grid .panel { padding:4px; gap:3px; }
+  [data-screen="settings"] .save-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+  [data-screen="settings"] .save-grid button { min-height:29px; font-size:.73rem; padding:3px; }
+  [data-screen="settings"] .save-grid .reset-account { grid-column:1/-1; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .milestone-panel { max-width:100%; gap:4px; }
+  .guardian-reward-hero .boss-art { width:34px; height:34px; }
+  .guardian-reward-hero { gap:6px; }
+  .milestone-grid .milestone-card { min-height:75px; flex-direction:row; align-items:center; gap:4px; padding:4px; }
+  .milestone-grid .milestone-card>span:last-child { gap:2px; }
+  .milestone-grid .milestone-icon,.milestone-grid .guardian-relic-art { width:30px; height:30px; flex:none; }
+  .milestone-grid .milestone-card small { font-size:.76rem; line-height:1.18; }
+}
+@media (orientation:landscape) and (max-height:340px) {
+  .unified-board .offer .slot.creature-card,.unified-board .offer .slot.instant-item {
+    display:grid; grid-template-columns:22px minmax(0,1fr);
+    grid-template-rows:auto auto; align-content:center; justify-items:center;
+    padding:9px 1px 1px; column-gap:1px; row-gap:0;
+  }
+  .unified-board .offer .slot > svg { width:22px; height:22px; max-height:none; grid-column:1; grid-row:1/3; }
+  .unified-board .offer .slot .name { grid-column:2; grid-row:1; width:100%; font-size:.68rem; line-height:1.05; }
+  .unified-board .offer .slot .stats { grid-column:2; grid-row:2; min-width:0; max-width:100%; font-size:.58rem; }
+  .unified-board .offer .slot.creature-card>.battle-statline>span { font-size:.53rem; padding:0 1px; }
+}
+@media (orientation:landscape) and (max-height:340px) {
+  .unified-board .offer .slot.creature-card > .creature-badges { top:0; left:1px; gap:1px; }
+  .unified-board .offer .slot.creature-card .creature-icon,
+  .unified-board .offer .slot.creature-card .stage-badge { height:9px; min-width:9px; }
+  .unified-board .offer .slot.creature-card .creature-icon svg { width:7px; height:7px; }
+  .unified-board .offer .slot.creature-card .rarity-mark { top:0; right:1px; padding:0 1px; min-height:9px; font-size:.49rem; }
+  .unified-board .offer .slot.creature-card .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .guardian-reward-panel { grid-template-columns:minmax(0,1fr) auto; gap:3px; align-items:center; }
+  .guardian-reward-panel > .label { grid-column:1; grid-row:1; }
+  .guardian-reward-panel > h2 { grid-column:1; grid-row:2; }
+  .guardian-reward-panel > .guardian-reward-hero { grid-column:2; grid-row:1/3; }
+  .guardian-reward-panel > p,.guardian-reward-panel > .milestone-grid,.guardian-reward-panel > button { grid-column:1/-1; }
+  .guardian-reward-panel > p { font-size:.78rem; line-height:1.1; }
+}
+@media (orientation:landscape) and (max-height:340px) {
+  /* On the shortest Safari viewport, the HUD uses a side rail so the
+     board keeps enough height for every creature's art, name and stats. */
+  html:not([data-screen="battle"]):not(.large) .shell:has(.unified-board) {
+    grid-template-columns:72px minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto;
+  }
+  :root:not(.large) .shell:has(.unified-board) .hud { grid-column:1; grid-row:1; grid-template-columns:1fr; grid-template-rows:repeat(4,minmax(0,1fr)) auto; min-height:0; padding:2px; }
+  :root:not(.large) .shell:has(.unified-board) .hud .hud-stat { flex-direction:column; justify-content:center; gap:1px; padding:1px; min-height:0; }
+  :root:not(.large) .shell:has(.unified-board) .hud .hud-stat .label { font-size:.66rem; line-height:1.05; }
+  :root:not(.large) .shell:has(.unified-board) .hud-settings { min-height:33px; }
+  :root:not(.large) .shell:has(.unified-board) .unified-board { grid-column:2; grid-row:1; }
+  :root:not(.large) .shell:has(.unified-board) .round-actions { grid-column:1/-1; grid-row:2; }
+  .unified-board .board-title .tag,.unified-board .board-title .special-shop-link { min-height:23px; padding:2px; font-size:.64rem; }
+  .unified-board .board-title .section-glyph { display:none; }
+  .unified-board .team-meta button { min-height:24px; font-size:.67rem; }
+  .unified-board .offer .slot.creature-card,.unified-board .offer .slot.instant-item {
+    display:grid; padding:9px 1px 1px; gap:1px;
+  }
+  .unified-board .offer .slot > svg { width:20px; height:20px; max-height:none; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .unified-board .team-panel .arena .prep-sprite svg { width:100%; height:100%; max-height:65px; max-width:65px; }
+  .unified-board .team-panel .bench .prep-sprite { flex:0 0 16px; height:16px; }
+  .unified-board .team-panel .bench .prep-sprite svg { height:16px; width:100%; }
+}
+@media (orientation:landscape) and (max-height:340px) {
+  .unified-board .team-panel .arena .prep-figure.creature-card {
+    display:grid; grid-template-columns:24px minmax(0,1fr); grid-template-rows:auto auto;
+    align-content:center; justify-items:center; padding:9px 1px 1px; gap:1px;
+  }
+  .unified-board .team-panel .arena .prep-figure .prep-sprite { grid-column:1; grid-row:1/3; width:24px; height:24px; }
+  .unified-board .team-panel .arena .prep-sprite svg { width:24px; height:24px; }
+  .unified-board .team-panel .arena .prep-figure .name { grid-column:2; grid-row:1; width:100%; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-size:.69rem; }
+  .unified-board .team-panel .arena .prep-figure .stats { grid-column:2; grid-row:2; min-width:0; gap:1px; width:100%; }
+  .unified-board .team-panel .arena .prep-figure .battle-statline>span { font-size:.53rem; padding:0 1px; }
+  .unified-board .team-panel .bench .prep-sprite { flex-basis:13px; height:13px; }
+  .unified-board .team-panel .bench .prep-sprite svg { height:13px; }
+  .unified-board .team-panel .prep-figure > .creature-badges { top:0; left:1px; gap:1px; }
+  .unified-board .team-panel .prep-figure .creature-icon,.unified-board .team-panel .prep-figure .stage-badge { height:9px; min-width:9px; }
+  .unified-board .team-panel .prep-figure .creature-icon svg { width:7px; height:7px; }
+  .unified-board .team-panel .prep-figure .rarity-mark { top:0; right:1px; min-height:9px; padding:0 1px; }
+}
