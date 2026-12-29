@@ -84,6 +84,10 @@ const legacyFlatHealthBonus=40;
 // Preserve all deleted ID reservations before appending future content.
 creatures.length=Math.max(creatures.length,720);
 const catalog=Object.freeze(creatures.filter(Boolean));
+// One stable species name across all stages, including both awakening branches.
+// Keep original labels as search aliases for old screenshots, records and tooling.
+const familyNames=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,c.name]));
+for(const c of catalog){c.legacyName=c.name;c.name=familyNames.get(c.family)??c.name}
 
 // Recruitment rarity remains the stable shop/family sort key. Displayed rarity governs combat strength.
 const legacyRecruitRanks=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,rarity.indexOf(c.rarity)]));
@@ -177,10 +181,10 @@ const removedCreatureId=id=>Number.isInteger(id)&&(id>=132&&id<=134||id>=681&&id
 const activeFamilyIds=Object.freeze([0,1,4,5,8,11,14,15,16,17,18,19,20,21,23,24,25,28,29,30,31,32,35,36,38,39,41,43,46,52,53,55,57,59,64,66,68,70,72,78,80,82,86,88,89,92,99,101,103,104,111,113,115,116,121,123,125,127,129,135,136,139,141,147,148,150,153,159,162,164,165,167,170,172,174,176,177,180,185,187,189,191,194,196,198,200,202,203,208,211,213,215,216,220]);
 const activeFamilySet=new Set(activeFamilyIds);
 const activeCreatures=Object.freeze(catalog.filter(c=>activeFamilySet.has(c.family)));
-// Codex only: group by actual element, then whole family in base recruitment
-// rarity order. Stable family IDs break ties; evolution stage never splits a family.
+// Codex only: group by base element, then family in base recruitment rarity
+// order. Awakening branches stay with their family even when their element changes.
 const codexOrder=(a,b)=>
-  types.indexOf(a.element)-types.indexOf(b.element)||
+  types.indexOf(baseElementByFamily.get(a.family))-types.indexOf(baseElementByFamily.get(b.family))||
   a.baseRank-b.baseRank||a.family-b.family||
   a.stage-b.stage||rarity.indexOf(a.rarity)-rarity.indexOf(b.rarity)||a.id-b.id;
 const codexCreatures=Object.freeze([...activeCreatures].sort(codexOrder));
@@ -232,11 +236,11 @@ function chooseMilestone(s,id){if(!milestoneChoices(s).some(b=>b.id===id))return
 function validMilestones(s){if(s.winTarget===undefined)return s.milestoneBlessings===undefined&&s.phase!=="milestone";if(s.winTarget!==20||!["Classic","Endless"].includes(s.mode)||!Array.isArray(s.milestoneBlessings)||s.milestoneBlessings.length>3||!s.milestoneBlessings.every((id,i)=>milestoneTiers[i].some(b=>b.id===id)))return false;const earned=Math.min(3,Math.floor(s.wins/5));return s.phase==="milestone"?milestoneChoices(s).length===3&&s.milestoneBlessings.length===earned-1:s.phase==="guardianReward"&&[5,10,15].includes(s.wins)&&s.mode==="Classic"?s.milestoneBlessings.length===earned-1:s.milestoneBlessings.length===earned}
 function startExpedition(seed,trainer=0,region=0,mode="Classic",fullRoster=false,options={}){
   if(mode==="Expedition")mode="Classic";
-  if(fullRoster&&mode!=="Sandbox")throw new RangeError("Full roster is available only in Sandbox");
+  if(!modes.includes(mode))throw new RangeError("Mode is not available for new expeditions");
+  if(fullRoster)throw new RangeError("Expedition requires four elemental packs");
   if(options.challenge!==undefined&&options.challenge!=="guardian"&&options.challenge!=="standard")throw new RangeError("Unknown challenge");
-  if(mode==="Sandbox"&&(options.challenge==="guardian"||options.masteryEncounter===true))throw new RangeError("Challenges require Expedition");
   if(options.packIds!==undefined&&(fullRoster||!validPackIds(options.packIds)||options.packIds.length!==4||!options.packIds.every(id=>id.startsWith("element-"))))throw new RangeError("Choose four distinct elemental packs");
-  let s=start(seed,trainer,region,mode,fullRoster?undefined:options.packIds??drawPacks(seed));s.encounterRevision=2;s.trainerLevel=mode==="Sandbox"?1:trainerProgress(options.profile,trainer).level;
+  let s=start(seed,trainer,region,mode,options.packIds??drawPacks(seed));s.encounterRevision=2;s.trainerLevel=trainerProgress(options.profile,trainer).level;
   if(mode==="Classic"){s.winTarget=20;s.milestoneBlessings=[];s.xpCursor=0;s.recruitRanks=[];s.gearDiscoveries=[];s.itemDiscoveries=[];if(options.challenge==="guardian")s.challenge="guardian";if(options.masteryEncounter===true)s.masteryEncounter=true}
   return s
 }
@@ -348,9 +352,9 @@ const secretRelicSets=Object.freeze([
  {name:"Last Stand",ids:[54,55],key:"hp",amount:20,description:"All creatures gain +20 HP.",secret:true}
 ].map(Object.freeze));
 function activeRelicSets(s){return [...relicSets,...secretRelicSets].filter(set=>set.ids.every(id=>auraCount(s,"equip",id)>0))}
-const modes=["Classic","Sandbox"];
+const modes=["Classic"];
 // Retired modes remain valid in saved runs, but are not new-run choices.
-const savedModes=[...modes,"Draft","Boss Rush","Endless","Ranked Offline","Daily Challenge","Seeded Runs"];
+const savedModes=[...modes,"Sandbox","Draft","Boss Rush","Endless","Ranked Offline","Daily Challenge","Seeded Runs"];
 const statusInfo={burn:"Stacking damage each second; battle-long ticks capped at 12% of target max HP.",poison:"Stacking damage each second; battle-long ticks capped at 12% of target max HP.",curse:"Increases damage taken",freeze:"Prevents attacks and abilities",slow:"Delays attacks",silence:"Prevents abilities",haste:"Speeds attacks",regen:"Restores health each second; battle-long base healing capped at 8% of max HP.",reflect:"Returns damage to attacker; persistent reflection capped at 15% of attacker max HP before damage modifiers.",shield:"Absorbs damage"};
 Object.assign(statusInfo,{
 bleed:"Stacking damage every second; ignores armor",shock:"Adds electrical damage to the next direct hit",stun:"Cannot act for the duration",blind:"Chance to miss a normal attack (%)",weakness:"Reduces attack power (%)",strength:"Increases attack power (%)",armor:"Additional flat armor",taunt:"Draws enemy attacks, including assassins",stealth:"Cannot be targeted while another ally is visible",invulnerability:"Prevents direct damage and damage over time; not sudden death",multicast:"Adds a bonus ability bolt when casting",overcharge:"Reduces ability recharge time (%)",doom:"Delayed true damage when the curse expires",dodge:"Chance to evade direct attacks (%)",ward:"Blocks the next hostile status",lifesteal:"Restores a portion of direct damage dealt (%)",vulnerability:"Amplifies incoming damage (%)",thorns:"Reflects a flat amount of damage"
@@ -410,7 +414,7 @@ function refresh(s,force=false){
   });s.shopLayout=2;
 }
 
-function start(seed,trainer=0,region=0,mode="Classic",packIds){if(!modes.includes(mode))throw new RangeError("Mode is not available for new expeditions");if(packIds!==undefined&&!validPackIds(packIds))throw new RangeError("Choose up to four distinct elemental packs (or one or two legacy packs)");let s={v:1,...(packIds===undefined?{}:{packIds:[...packIds].sort()}),seed:String(seed),counter:0,uid:0,trainer,region,mode,day:1,lives:10,wins:0,economyVersion:2,gold:mode==="Sandbox"?199998:trainer===19?36:24,team:Array(12).fill(null),shop:[],shopLevel:0,free:trainer===12||trainer===0&&mode!=="Draft"?1:0,second:false,phase:"prep",history:[],inventory:[],blessings:{},discovered:[],frozen:false,draft:0};refresh(s);return s}
+function start(seed,trainer=0,region=0,mode="Classic",packIds){if(!modes.includes(mode))throw new RangeError("Mode is not available for new expeditions");if(packIds!==undefined&&!validPackIds(packIds))throw new RangeError("Choose up to four distinct elemental packs (or one or two legacy packs)");let s={v:1,...(packIds===undefined?{}:{packIds:[...packIds].sort()}),seed:String(seed),counter:0,uid:0,trainer,region,mode,day:1,lives:10,wins:0,economyVersion:2,gold:trainer===19?36:24,team:Array(12).fill(null),shop:[],shopLevel:0,free:trainer===12||trainer===0&&mode!=="Draft"?1:0,second:false,phase:"prep",history:[],inventory:[],blessings:{},discovered:[],frozen:false,draft:0};refresh(s);return s}
 // Automatic recruitment and expedition-wide purchases. Legacy inventory APIs remain for old saves.
 const mergeNeed=(s,id)=>creatures[id].stage===1?3:2;
 function evolutionReward(s){if(effectiveTrainer(s)===7&&s.evolutionRewardDay!==s.day){s.evolutionRewardDay=s.day;s.gold=Math.min(999999,s.gold+trainerPerks(7,trainerLevel(s)).evolutionGold)}}

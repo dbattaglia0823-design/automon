@@ -2,7 +2,7 @@
 
 A mobile-first, offline creature-collecting auto-battler built in the selected AutoMon repository.
 
-**Version:** 0.15.2 (Phone landscape, pack rerolls and elemental ability variety).
+**Version:** 0.15.3 (Three-step Expedition setup and family-grouped codex).
 
 - [Implementation, architecture, testing and limitations](docs/INDEX.md)
 - [GitHub Actions](../../actions)
@@ -25,4 +25,4 @@ The dependency-free static production site is in `dist`. Serve it over HTTPS or 
 
 ## Expedition & profile progression
 
-Expedition is the main game (Classic save ID), with an optional Guardian Gauntlet and Endless continuation. Sandbox and custom battles are practice-only. Settled battles award XP; trainers, regional cosmetics, mastery shrines and titles unlock through the Progression screen. Existing saves remain supported. See [development handoff](docs/INDEX.md).
+Expedition is the main game (Classic save ID), with an optional Guardian Gauntlet and Endless continuation. New runs start with four randomly drawn elemental packs, then trainer and region. Guardian Gauntlet is selected on the region screen. Seeds are generated automatically. Sandbox is retired; custom battles remain practice-only. Settled battles award XP; trainers, regional cosmetics, mastery shrines and titles unlock through the Progression screen. Existing saves remain supported. See [development handoff](docs/INDEX.md).

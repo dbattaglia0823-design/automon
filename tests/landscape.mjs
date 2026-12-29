@@ -44,23 +44,25 @@ for(const [name,launcher,options] of engines){
      await fit(act,{finite:["help","settings","install","custom"].includes(act),controls:[".page-heading"]});
      if(act==="progression")for(const tab of ["trainers","regions","elements","challenges","cosmetics","collection","discoveries","overview"]){await click("progresstab:"+tab);await fit("progression "+tab,{controls:[".progress-tabs button"]})}
      if(act==="codex"){
+       assert.equal(await page.locator("#catalog .codex-family").count(),94);
+       assert.equal(await page.locator("#catalog [data-family='0'] .creature-card").count(),5);
+       assert.ok(await page.locator("#catalog [data-family='0'] .codex-family-heading").isVisible());
        await page.locator("#query").fill("dragon");await fit("codex filtered",{controls:[".archive-filters"]});
        const creature=page.locator("#catalog .creature-card").first();if(await creature.count()){await creature.click();await fit("codex inspection",{modal:true,controls:["dialog .dialog-heading"]});await click("close")}
        for(const sub of ["db:trainers","db:equipment","db:items","db:status","synergies","bosses"]){await click(sub);await fit(sub,{controls:[".page-heading"]});await page.locator("main [data-act='codex']").first().click()}
      }
      await click("home")
    }
-   await click("new");await page.locator("#seed").fill("landscape-regression");await fit("mode",{finite:true,controls:[".mode-tile",".setup-actions button"]});
-   await click("setupnext");await fit("packs",{finite:true,controls:[".pack-tile",".setup-actions button","[data-act='packs:reroll']"]});
+   await click("new");assert.equal(await page.locator("#seed,.mode-tile,#guardian-challenge").count(),0);assert.deepEqual(await page.locator(".setup-steps li b").allTextContents(),["Packs","Trainer","Region"]);await fit("packs",{finite:true,controls:[".pack-tile",".setup-actions button","[data-act='packs:reroll']"]});
    const packs=()=>page.locator("[data-pack-id]").evaluateAll(els=>els.map(el=>el.dataset.packId).sort());
    const firstPacks=await packs();await click("packs:reroll");const rerolled=await packs();assert.equal(new Set(rerolled).size,4);assert.notDeepEqual(rerolled,firstPacks);
    await fit("rerolled packs",{finite:true,controls:[".pack-tile",".setup-actions button","[data-act='packs:reroll']"]});
-   await click("setupback");assert.equal(await page.locator("#seed").inputValue(),"landscape-regression");await click("setupnext");assert.deepEqual(await packs(),rerolled);
+   await click("setupnext");await click("setupback");assert.deepEqual(await packs(),rerolled);
    await click("setupnext");await fit("trainer",{finite:true,controls:[".trainer-tile",".trainer-perk",".setup-actions button"]});
    assert.equal(await page.locator(".trainer-perk:visible").count(),10);
    assert.ok(await page.locator(".trainer-perk").evaluateAll(els=>els.every(e=>{const a=e.getBoundingClientRect(),b=e.closest(".trainer-tile").getBoundingClientRect();return e.textContent.trim().length>=8&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&e.scrollWidth<=e.clientWidth+1})));
-   await click("trainer:0");await click("setupnext");await fit("region",{finite:true,controls:[".region-tile",".setup-actions button"]});
-   await click("region:0");await click("setupnext");await page.locator(".unified-board").waitFor();
+   await click("trainer:0");await click("setupnext");await fit("region",{finite:true,controls:[".region-tile",".guardian-option",".setup-actions button"]});
+   await page.locator("#guardian-challenge").check();await click("region:0");await click("setupback");await click("setupnext");assert.ok(await page.locator("#guardian-challenge").isChecked());await page.locator("#guardian-challenge").uncheck();await click("setupnext");await page.locator(".unified-board").waitFor();
    assert.ok(await page.evaluate(async ids=>{const {E}=await import("./engine.mjs");return [...document.querySelectorAll("#shop .recruit-offer [data-creature]")].every(el=>E.packCreature({packIds:ids},Number(el.dataset.creature)))},rerolled));
    await fit("team",{finite:true,controls:[".hud",".team-panel .prep-figure","#shop .offer",".round-actions button"]});
    await click("buy:0");await fit("team populated",{finite:true,controls:[".team-panel .prep-figure","#shop .offer",".round-actions button"]});
