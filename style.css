@@ -644,12 +644,7 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
   border-color:var(--rare);background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--rare) var(--rarity-tint),#283748),#121a28);
 }
 .offer.recruit-offer:not(.owned-match):not(.will-merge){border-color:var(--offer-rarity);background:linear-gradient(160deg,color-mix(in srgb,var(--offer-rarity) 22%,#263148),#151f30)}
-.rarity-mark{position:absolute;z-index:3;top:2px;right:2px;display:inline-flex;align-items:center;justify-content:center;min-width:14px;min-height:11px;padding:1px 3px;border-radius:3px;background:var(--rare);color:#111827;font:900 clamp(.49rem,1.25vw,.65rem)/1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 1px 2px #000b;pointer-events:none;white-space:nowrap}
-.rarity-index{display:none}
-.prep-figure .rarity-word,.battle-figure .rarity-word{display:none}
-.prep-figure .rarity-index,.battle-figure .rarity-index{display:inline}
-.prep-figure .rarity-mark,.battle-figure .rarity-mark{min-width:12px;padding:1px 2px}
-.unified-board .bench .prep-figure .rarity-mark{min-width:9px;min-height:9px;font-size:.48rem;right:1px;top:1px;padding:0 1px}
+
 .slot.creature-card[data-rarity] .stage-badge{border-color:var(--rare)}
 .slot.creature-card[data-rarity] .name{color:var(--rare);font-weight:850;text-shadow:0 1px 2px #000}
 .slot.creature-card[data-rarity] .name.shiny{color:#fff1ac}
@@ -661,24 +656,17 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
 .battleunit[data-rarity="Mythical"]:not(.fallen) .battle-figure,
 .battleunit[data-rarity="Celestial"]:not(.fallen) .battle-figure{box-shadow:inset 0 0 0 2px var(--rare),inset 0 -4px 0 var(--rare)}
 .battleunit[data-rarity] .battle-level{color:var(--rare)}
-.battleunit[data-rarity].fallen .rarity-mark{opacity:.5}
+
 .creature-inspector .inspect-hero[data-rarity]{border-color:var(--rare);background:radial-gradient(ellipse at 18% 45%,color-mix(in srgb,var(--rare) 43%,#233047),#151e2d 88%);box-shadow:inset 0 0 0 2px var(--rare),inset 0 3px 0 var(--rarity-light)}
 .inspect-hero[data-rarity] .inspect-rarity{display:inline-block;max-width:100%;background:var(--rare);color:#111827;font-weight:900;padding:3px 6px;border-radius:4px;line-height:1.15}
-@media(max-width:360px){.slot.creature-card .rarity-mark{font-size:.48rem;padding:1px 2px}.unified-board .bench .prep-figure .rarity-mark{padding:0 1px}}
-@media(orientation:landscape) and (max-height:340px){[data-screen="battle"] .battle-figure .rarity-mark{top:0;right:1px;min-height:9px;font-size:.49rem}}
+
 /* Keep the existing explicit keyboard/drag affordances on top of the rarity frame. */
 .slot.creature-card[data-rarity]:focus-visible,.battleunit[data-rarity] .battle-figure:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 
-/* v0.7.3: compact ability preview alongside attack and HP. */
+/* Compact attack and HP stat chips. */
 .battle-statline{min-width:0;align-items:center}
 .battle-statline>span{min-width:0;padding:1px 3px;font-variant-numeric:tabular-nums}
-.battle-statline .ability-stat{font-weight:850;background:#513b76;color:#f6e8ff;border-color:#b6a0e177;white-space:nowrap}
-.battle-statline .ability-dot{background:#8a4928;color:#ffead1;border-color:#eea45d88}
-.battle-statline .ability-poison{background:#496d23;color:#ecffc9;border-color:#a9d56d88}
-.battle-statline .ability-heal{background:#285e45;color:#d5ffe6;border-color:#83d4a088}
-.battle-statline .ability-guard{background:#304d80;color:#d9ecff;border-color:#8cbaf088}
-.battle-statline .ability-damage{background:#713e68;color:#ffe0f1;border-color:#e3a4c888}
-.battle-statline .ability-summon{background:#395b6f;color:#d7f6ff;border-color:#83c9dc88}
+
 .slot.creature-card>.battle-statline{max-width:100%;gap:1px;line-height:1.05}
 .offer .slot.creature-card>.battle-statline>span{padding:1px 2px;font-size:clamp(.46rem,1.15vw,.74rem)}
 .catalog .slot.creature-card>.battle-statline>span,.evolution-strip .slot.creature-card>.battle-statline>span{font-size:clamp(.49rem,1.25vw,.75rem);padding:1px 2px}
@@ -687,7 +675,7 @@ svg[data-illustrated-creature]{image-rendering:auto!important;shape-rendering:au
   .unified-board .team-panel .prep-figure .battle-statline>span{font-size:.49rem;padding:1px 1px}
   .unified-board .team-panel .bench .prep-figure .battle-statline,
   .battle-figure .battle-statline{display:grid;grid-template-columns:repeat(2,minmax(0,auto));justify-content:center;gap:1px;line-height:1}
-  .unified-board .team-panel .bench .prep-figure .ability-stat,.battle-figure .ability-stat{grid-column:1/-1}
+
   .unified-board .team-panel .bench .prep-figure .battle-statline>span{font-size:.48rem;padding:0 1px}
   .battle-figure .battle-statline>span{font-size:clamp(.48rem,1.5vw,.65rem);padding:1px 2px}
   .battle-figure .battle-sprite{flex:1 1 0;height:auto;min-height:0}
@@ -809,8 +797,7 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 .profile-trainer .trainer-xp-meter{margin-top:6px;min-height:6px}.profile-trainer .trainer-xp-meter+small{display:block;margin-top:3px}.trainer-info{white-space:nowrap}
 
 /* Distinguish basic attack timing from skill timing without adding a card row. */
-.ability-stat .skill-time{font-size:.82em;opacity:.82;font-weight:650}.battle-statline .ability-stat{min-width:0;overflow:hidden;text-overflow:ellipsis}.inspect-stats>div[data-stat="attack time"] b{color:#efbda2}.ability-heading .muted{color:#c8c4f6;font-size:.85em}
-@media(max-width:360px){.battle-statline .ability-stat{font-size:.47rem;letter-spacing:-.025em}.battle-statline .skill-time{font-size:.8em}}
+.inspect-stats>div[data-stat="attack time"] b{color:#efbda2}.ability-heading .muted{color:#c8c4f6;font-size:.85em}
 
 /* Small, non-layout-changing status and awakening cues. */
 .battle-status .persistent-mark{color:#f5dfa6;font-weight:900}.battle-status:has(.persistent-mark){border-color:#c8a75a}.stone-target .gold{color:#f0cc80;font-weight:750}.trainer-xp-meter+small{line-height:1.2}
@@ -845,7 +832,6 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
 .boss-banner [hidden]{display:none!important}
 .boss-banner.telegraph-active{background:#62331c;border-color:#ffd68d;color:#ffedcc;box-shadow:inset 0 0 0 1px #ffd68d;font-weight:800}
 .boss-banner #boss-telegraph{letter-spacing:.02em}
-
 
 /* Monster contribution report — one compact row per unit; no aggregate score. */
 .contribution-summary{font-weight:650;color:#e6d5b8;margin:0 0 8px;font-size:.9rem}
@@ -1143,7 +1129,7 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
   .unified-board .offer .slot.creature-card .creature-icon,
   .unified-board .offer .slot.creature-card .stage-badge { height:9px; min-width:9px; }
   .unified-board .offer .slot.creature-card .creature-icon svg { width:7px; height:7px; }
-  .unified-board .offer .slot.creature-card .rarity-mark { top:0; right:1px; padding:0 1px; min-height:9px; font-size:.49rem; }
+
   .unified-board .offer .slot.creature-card .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 }
 @media (orientation:landscape) and (max-height:500px) {
@@ -1195,7 +1181,7 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
   .unified-board .team-panel .prep-figure > .creature-badges { top:0; left:1px; gap:1px; }
   .unified-board .team-panel .prep-figure .creature-icon,.unified-board .team-panel .prep-figure .stage-badge { height:9px; min-width:9px; }
   .unified-board .team-panel .prep-figure .creature-icon svg { width:7px; height:7px; }
-  .unified-board .team-panel .prep-figure .rarity-mark { top:0; right:1px; min-height:9px; padding:0 1px; }
+
 }
 
 /* Trainer cards always show their actual level-scaled perk, even when locked.
@@ -1314,4 +1300,65 @@ dialog .boss-art.bigart{display:block;width:min(100%,240px);height:min(240px,35d
     position:static; font-size:.53rem; line-height:1.05; padding:0 2px;
     max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
+}
+
+/* Compact support-target language, occupying the former rarity text corner.
+   Ability numbers and rarity are available in the inspection view instead. */
+.support-target {
+  position:absolute; z-index:3; top:2px; right:2px; display:inline-flex; align-items:center; justify-content:center;
+  width:17px; height:17px; min-width:0; border:1px solid #78b6a6aa; border-radius:4px;
+  background:#102a28ed; color:#b9f5dc; pointer-events:none;
+}
+.slot .support-target svg,.battle-figure .support-target svg,.support-target svg {
+  width:100%; height:100%; max-width:none; max-height:none; flex:none; padding:1px;
+  filter:none; animation:none;
+}
+.support-target.support-reversed svg { transform:scaleX(-1); }
+.support-target.support-inline { position:static; width:20px; height:20px; vertical-align:middle; margin-right:5px; }
+.slot.creature-card .support-target~.gear { top:auto; bottom:2px; right:2px; }
+.unified-board .bench .prep-figure .support-target { top:1px; right:1px; width:12px; height:12px; border-radius:3px; }
+.unified-board .bench .prep-figure .support-target svg { padding:0; }
+.battleunit.fallen .support-target { opacity:.5; }
+@media(max-width:360px) {
+  .slot .support-target { width:13px; height:13px; top:1px; right:1px; }
+}
+@media(orientation:landscape) and (max-height:500px) {
+  .unified-board .offer .slot.creature-card .support-target,
+  .unified-board .team-panel .prep-figure .support-target { width:12px; height:12px; top:1px; right:1px; }
+  .unified-board .offer .slot.creature-card .support-target svg,
+  .unified-board .team-panel .prep-figure .support-target svg { padding:0; }
+}
+@media(orientation:landscape) and (max-height:390px) {
+  .unified-board .offer .slot.creature-card .support-target,
+  .unified-board .team-panel .prep-figure .support-target,
+  [data-screen="battle"] .battle-figure .support-target { width:10px; height:10px; top:0; right:1px; border-radius:3px; }
+  [data-screen="battle"] .battle-figure .support-target svg { padding:0; }
+}
+/* Reserve cards are narrower: fit metadata and target cue without overlap. */
+@media (max-width:899px) {
+  .unified-board .team-panel .bench .prep-figure > .creature-badges { top:1px; left:1px; gap:1px; }
+  .unified-board .team-panel .bench .prep-figure .creature-icon,
+  .unified-board .team-panel .bench .prep-figure .stage-badge { height:10px; min-width:10px; padding:0 1px; }
+  .unified-board .team-panel .bench .prep-figure .creature-icon svg { width:7px; height:7px; }
+  .unified-board .team-panel .bench .prep-figure .stage-badge { font-size:7px; gap:0; }
+  .unified-board .team-panel .bench .prep-figure .stage-badge>span { font-size:5px; }
+}
+@media (orientation:landscape) and (max-height:390px),(max-width:360px) {
+  .unified-board .team-panel .bench .prep-figure .creature-icon,
+  .unified-board .team-panel .bench .prep-figure .stage-badge { height:9px; min-width:9px; }
+  .unified-board .team-panel .bench .prep-figure .support-target { width:10px; height:10px; top:0; right:1px; }
+}
+@media(max-width:899px) {
+  .unified-board .team-panel .bench .prep-figure .support-target { top:12px; right:1px; }
+}
+@media(orientation:landscape) and (max-height:390px),(max-width:360px) {
+  .unified-board .team-panel .bench .prep-figure .support-target { top:11px; right:1px; }
+}
+@media(orientation:landscape) and (max-height:500px) {
+  .unified-board .offer .slot.creature-card .support-target,
+  .unified-board .team-panel .arena .prep-figure .support-target { width:14px; height:14px; }
+}
+@media(orientation:landscape) and (max-height:390px) {
+  .unified-board .offer .slot.creature-card .support-target,
+  .unified-board .team-panel .arena .prep-figure .support-target { width:12px; height:12px; }
 }

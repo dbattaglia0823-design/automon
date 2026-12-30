@@ -75,7 +75,7 @@ test("eight merchant tiers increase high rarity odds and preserve stock restrict
 test("owned family weighting includes active and bench, without affecting rarity or completed exclusion",()=>{let s=E.start("bias",0,0);let first=E.creatures[0],other=E.catalog.find(c=>c.stage===1&&c.rarity===first.rarity&&c.family!==first.family);s.team[6]=E.unit(s,first.id);assert.equal(E.recruitWeight(s,first),1.4);assert.equal(E.recruitWeight(s,other),1);let odds=E.shopOdds(s);s.team[0]=s.team[6];s.team[6]=null;assert.equal(E.recruitWeight(s,first),1.4);assert.deepEqual(E.shopOdds(s),odds);let a=E.start("bias-sample",0,0),b=E.start("bias-sample",0,0);b.team[6]=E.unit(b,first.id);b.counter=a.counter;let base=0,biased=0;for(let i=0;i<1800;i++){E.refresh(a,true);E.refresh(b,true);base+=a.shop.filter(o=>o?.kind==="unit"&&o.id===first.id).length;biased+=b.shop.filter(o=>o?.kind==="unit"&&o.id===first.id).length}assert.ok(biased>base,"owned recruit count must increase");b.team[6].id=2;E.refresh(b,true);assert.ok(b.shop.every(o=>o?.kind!=="unit"||E.creatures[o.id].family!==first.family))});
 test("Endless pressure is shared across regions and advances on every completed battle, not only wins",()=>{let p=E.start("pressure",0,1),q=E.ai("fixed",15,1);p.team[0]=E.unit(p,0);p.day=15;assert.equal(E.endlessDifficulty(p),100);let base=E.scaleOpponent(q,1);p.mode="Endless";p.endlessBaseline={wins:10,battles:12};p.history=Array(12).fill({win:true});assert.equal(E.endlessRound(p),1);assert.equal(E.endlessDifficulty(p),140);let first=E.scaleOpponent(q,1,E.endlessDifficulty(p));assert.ok(first.team[0].hp>base.team[0].hp);let prior=first.team[0].hp;for(let i=0;i<20;i++){p.history.push({win:false});let x=E.scaleOpponent(q,1,E.endlessDifficulty(p));assert.ok(x.team[0].hp>prior);prior=x.team[0].hp}assert.equal(E.endlessDifficulty(p),640);let fight=E.fight(p);assert.equal(fight.enemy.endlessDifficulty,640);assert.equal(fight.enemy.difficulty,undefined);let legacy=E.start("legacy-endless");legacy.mode="Endless";legacy.day=20;assert.equal(E.endlessRound(legacy),10);assert.ok(E.endlessDifficulty(legacy)>140);});
 
-test("all 222 families retain their base ability through every evolution and both awakenings",()=>{let families=new Map;for(let c of E.catalog){let l=families.get(c.family)||[];l.push(c);families.set(c.family,l)}assert.equal(families.size,222);let improved=new Set;for(let l of families.values()){let base=l.find(c=>c.stage===1);for(let c of l){assert.equal(c.ability,base.ability,c.name);assert.ok(c.cd>0);if(c.stage===1)continue;let previous=l.find(x=>x.stage===c.stage-1),old=E.abilityValues(previous,previous.attack+20,4),now=E.abilityValues(c,c.attack+20,4);assert.ok(Object.keys(old).every(k=>now[k]>=old[k]),c.name);assert.ok(Object.keys(old).some(k=>now[k]>old[k])||c.cd<previous.cd,c.name);assert.ok(c.attack>previous.attack&&c.defense>previous.defense&&c.hp>previous.hp&&c.cd<previous.cd,c.name);improved.add(c.ability)}}assert.equal(improved.size,Object.keys(E.ability).length);for(let id of [2,26,56,77,110,119]){let c=E.creatures[id],forms=E.apexOptions(id);assert.equal(forms.length,2);for(let a of forms){assert.equal(a.ability,c.ability);assert.equal(a.stage,4);assert.ok(a.cd<=c.cd)}}});
+test("all 222 families retain their base ability through every evolution and both awakenings",()=>{let families=new Map;for(let c of E.catalog){let l=families.get(c.family)||[];l.push(c);families.set(c.family,l)}assert.equal(families.size,222);let improved=new Set;for(let l of families.values()){let base=l.find(c=>c.stage===1);for(let c of l){assert.equal(c.ability,base.ability,c.name);assert.ok(c.cd>0);if(c.stage===1)continue;let previous=l.find(x=>x.stage===c.stage-1),old=E.abilityValues(previous,previous.attack+20,4),now=E.abilityValues(c,c.attack+20,4);assert.ok(Object.keys(old).every(k=>now[k]>=old[k]),c.name);assert.ok(Object.keys(old).some(k=>now[k]>old[k])||c.cd<previous.cd,c.name);assert.ok(c.attack>previous.attack&&c.defense>previous.defense&&c.hp>previous.hp&&(c.rarity===previous.rarity?c.cd<=previous.cd:c.cd<previous.cd),c.name);improved.add(c.ability)}}assert.equal(improved.size,Object.keys(E.ability).length);for(let id of [2,26,56,77,110,119]){let c=E.creatures[id],forms=E.apexOptions(id);assert.equal(forms.length,2);for(let a of forms){assert.equal(a.ability,c.ability);assert.equal(a.stage,4);assert.ok(a.cd<=c.cd)}}});
 test("evolution retains a single status or cleanse effect",()=>{
  const c=E.creatures[120],v=E.abilityValues(c,c.attack,4),p={team:[makeUnit(c.id,-1,4000)],trainer:4},q={team:[makeUnit(3,-1,4000)],trainer:4},b=E.battle(p,q,"apex-burn");
  assert.ok(b.log.some(x=>x.from==="0:0"&&x.type==="burn"&&x.statusUntil&&x.n===v.amount&&x.statusUntil===E.battleStatusEnd));
@@ -912,9 +912,42 @@ test("cross-element ability accents differentiate comparable casts by visible am
  const groups=new Map();
  for(const c of E.activeCreatures){const key=[c.ability,c.rarity,c.stage,E.growthInfo(c)?.stat??""].join(":");const group=groups.get(key)||[];group.push(c);groups.set(key,group)}
  const get=c=>{const p=E.abilityPreview({trainer:4},{id:c.id,equip:-1},c.attack);return [p.value,p.timing,p.detail].join("|")};
- let total=0,distinct=0;
- for(const group of groups.values())for(let i=0;i<group.length;i++)for(const b of group.slice(i+1)){const a=group[i];if(a.element===b.element)continue;total++;if(get(a)!==get(b))distinct++}
- assert.ok(total>=170);assert.equal(distinct,total,"Cross-element same-rarity same-stage matches differ in displayed output, target, or cooldown");
+ let total=0,distinct=0,roundedTies=[];
+ for(const group of groups.values())for(let i=0;i<group.length;i++)for(const b of group.slice(i+1)){const a=group[i];if(a.element===b.element)continue;total++;if(get(a)!==get(b))distinct++;else roundedTies.push([a.id,b.id].sort((x,y)=>x-y).join(":"))}
+ assert.ok(total>=170);assert.equal(distinct,total-7);assert.deepEqual(roundedTies.sort(),["33:393","35:395","51:471","52:472","53:473","60:618","206:383"].sort(),"Only equal effects created by tenths cooldown rounding may tie");
  const [water,light]=[12,489].map(i=>E.creatures[i]);assert.notEqual(get(water),get(light));
  const [electric,wind,psychic]=[42,357,429].map(i=>E.creatures[i]);assert.equal(new Set([electric,wind,psychic].map(get)).size,3);
+});
+
+test("card support indicators follow all actual growth and supportive cast target rules",()=>{
+ const growthKinds=new Set(),combatKinds=new Set();
+ for(const c of E.catalog){
+   const g=E.growthInfo(c),s=E.supportTargetInfo(c);
+   if(g){assert.equal(s.kind,g.target);growthKinds.add(s.kind);assert.ok(s.label.length>=4);}
+   else {
+     const expected={grow:"self",drain:"self",reflect:E.abilityValues(c,c.attack).targets>1?"frontline":"self",haste:"nearby",rally:"strong",heal:"weak",regen:"weak",shield:"weak",cleanse:"affected",revive:"fallen"}[c.ability];
+     assert.equal(s?.kind,expected,c.name);if(s)combatKinds.add(s.kind);
+   }
+   assert.equal(E.supportTargetInfo(c,"burst"),null);
+ }
+ assert.deepEqual([...growthKinds].sort(),["ahead","element","near","self","strong","stronghp"]);
+ assert.deepEqual([...combatKinds].sort(),["affected","fallen","frontline","nearby","self","strong","weak"]);
+});
+test("skill cooldowns floor exactly once to a tenth and retain timing in new battle charges",()=>{
+ assert.equal(E.floorCooldown(4.96),4.9);assert.equal(E.floorCooldown(4.9),4.9);assert.equal(E.floorCooldown(5),5);
+ assert.equal(E.effectiveCooldown(.3),.5);assert.equal(E.effectiveCooldown(4.96,10),4.4);assert.equal(E.formatCooldown(4.96),"4.9s");
+ for(const c of E.catalog){
+   assert.equal(c.cd*10,Math.round(c.cd*10),c.name);
+   for(const trainer of [4,16,3]){
+      const u={id:c.id,equip:-1,tempo:17},o={trainer,trainerLevel:3,team:[u]},raw=E.openingStats(o,u,0).cd,stats=E.creatureStats(o,u,0);
+      assert.equal(stats.cooldown%100,0);
+      assert.equal(stats.cooldown,Math.round(E.effectiveCooldown(raw)*1000));
+   }
+ }
+ const u=makeUnit(3,-1,10000),p={trainer:16,team:[u]},q={trainer:4,team:[makeUnit(3,-1,10000)]};
+ const result=E.battle(p,q,"tenths-charge");
+ const initial=result.initial["0:0"].cooldown;
+ assert.equal(initial%100,0);
+ assert.equal(Math.round(result.charges["0:0"][0].ready*1000),initial);
+ for(const event of result.charges["0:0"])if(event.start===event.t)assert.ok(Math.abs((event.ready-event.start)*10-Math.round((event.ready-event.start)*10))<1e-7);
 });

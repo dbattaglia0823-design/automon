@@ -8,8 +8,9 @@ test("individual and multi-caster shields skip a full shield without changing ap
  const shields=r.log.filter(x=>x.type==="shield"&&x.from?.startsWith("0:"));
  const cast=E.whole(E.abilityValues(E.creatures[id],r.initial["0:0"].attack,4).amount),remaining=r.initial["0:0"].maxHealth-r.initial["0:0"].shield-cast;
  assert.ok(remaining>0&&remaining<cast);
- assert.deepEqual(shields.slice(0,2).map(x=>[x.t,x.to,x.n]),[[5,"0:0",cast],[5,"0:0",remaining]]);
- assert.deepEqual(shields.slice(2,4).map(x=>[x.t,x.to,x.n]),[[10,"0:1",cast],[10,"0:1",cast]]);
+ const tickCast=Math.ceil(r.initial["0:0"].cooldown/250)*.25;
+ assert.deepEqual(shields.slice(0,2).map(x=>[x.t,x.to,x.n]),[[tickCast,"0:0",cast],[tickCast,"0:0",remaining]]);
+ assert.deepEqual(shields.slice(2,4).map(x=>[x.t,x.to,x.n]),[[tickCast*2,"0:1",cast],[tickCast*2,"0:1",cast]]);
  assert.ok(shields.every(x=>x.n>0));assert.ok(Object.values(r.final).every(u=>u.stats.shield<=u.stats.maxHealth));
  assert.match(E.describeAbility(id),/without a full shield/);assert.deepEqual(E.battle(p,q,"shield-cap"),r);
 });
