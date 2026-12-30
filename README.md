@@ -2,7 +2,7 @@
 
 A mobile-first, offline creature-collecting auto-battler built in the selected AutoMon repository.
 
-**Version:** 0.15.6 (Fixed family rarity and clear level badges).
+**Version:** 0.15.7 (Interactive stat targeting and effect icons).
 
 - [Implementation, architecture, testing and limitations](docs/INDEX.md)
 - [GitHub Actions](../../actions)

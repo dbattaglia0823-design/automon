@@ -961,3 +961,36 @@ test("skill cooldowns floor exactly once to a tenth and retain timing in new bat
  assert.equal(Math.round(result.charges["0:0"][0].ready*1000),initial);
  for(const event of result.charges["0:0"])if(event.start===event.t)assert.ok(Math.abs((event.ready-event.start)*10-Math.round((event.ready-event.start)*10))<1e-7);
 });
+
+test("stat target previews exactly reconcile every training form's next-battle grants without mutating the owner",()=>{
+ const forms=E.catalog.filter(E.growthInfo);
+ for(const c of forms)for(let source=0;source<6;source++){
+  const s=E.start("target-"+c.id+"-"+source,4);s.team=Array(12).fill(null);
+  for(let i=0;i<6;i++)if(i!==1)s.team[i]=E.unit(s,i===5?0:12);
+  s.team[source]=E.unit(s,c.id);s.team[6]=E.unit(s,c.id);
+  const original=JSON.stringify(s),preview=E.statTargetPreview(s,source),actual=E.growthPlan(s,true).filter(v=>v.source===source);
+  assert.deepEqual(preview.targets.filter(t=>t.state==="ready").map(t=>({slot:t.slot,amount:t.amount})),actual.map(t=>({slot:t.target,amount:t.amount})),c.name);
+  assert.ok(preview.targets.every(t=>t.slot<6&&t.slot>=0));
+  assert.ok(preview.targets.filter(t=>t.state==="empty").every(t=>!s.team[t.slot]));
+  assert.deepEqual(E.statTargetPreview(s,6),{source:6,stat:E.growthInfo(c).stat,trigger:E.growthInfo(c).trigger,kind:E.growthInfo(c).target,active:false,targets:[]});
+  assert.equal(JSON.stringify(s),original);
+ }
+});
+test("stat target preview follows ahead, adjacent, element and conditional cast rules",()=>{
+ const find=(kind)=>E.catalog.find(c=>c.stage===1&&E.growthInfo(c)?.target===kind);
+ const s=E.start("preview-targets",4);s.team=Array(12).fill(null);
+ const ahead=find("ahead");s.team[2]=E.unit(s,ahead.id);
+ assert.deepEqual(E.statTargetPreview(s,2).targets,[{slot:0,state:"empty",amount:0}]);
+ s.team[0]=E.unit(s,0);assert.equal(E.statTargetPreview(s,2).targets[0].state,"ready");
+ s.team[0].hp=s.team[0].attack=s.team[0].defense=100000;
+ assert.equal(E.statTargetPreview(s,2).targets[0].state,"capped");
+ const mentor=find("element");s.team[2]=E.unit(s,mentor.id);s.team[0]=E.unit(s,0);
+ const same=E.catalog.find(c=>c.stage===1&&c.element===mentor.element&&c.id!==mentor.id);
+ s.team[5]=E.unit(s,same.id);
+ const m=E.statTargetPreview(s,2);assert.ok(m.targets.some(x=>x.slot===0&&x.state==="ready"));assert.ok(m.targets.some(x=>x.slot===5&&x.state==="ready"));assert.ok(m.targets.some(x=>x.slot===3&&x.state==="empty"));
+ const healer=E.catalog.find(c=>c.stage===1&&c.ability==="heal");s.team[2]=E.unit(s,healer.id);
+ assert.ok(E.statTargetPreview(s,2).targets.every(t=>t.state==="conditional"));
+ const grow=E.catalog.find(c=>c.ability==="grow");s.team[2]=E.unit(s,grow.id);
+ assert.deepEqual(E.statTargetPreview(s,2).targets,[{slot:2,state:"ready",amount:null}]);
+ assert.equal(E.statTargetPreview(s,12),null);
+});

@@ -135,18 +135,58 @@ function abilityName(c){
   const v=growthInfo(c);if(v)return v.target==="element"?"Mentorship":v.stat==="attack"?"Power Training":v.stat==="defense"?"Armor Training":"Vitality Training";
   return c.ability==="grow"?"Battle Growth":c.ability;
 }
+// Use the same positional eligibility for the battle settlement and the
+// formation preview. Empty positions are preview-only, never grants.
+function growthTargetSlots(units,source,c,v,includeEmpty=false){
+  if(!v||source<0||source>=6||!units[source])return [];
+  const slots=Array.from({length:6},(_,i)=>i);
+  if(v.target==="self")return [source];
+  if(v.target==="ahead")return depth(source)>0&&(units[source-2]||includeEmpty)?[source-2]:[];
+  if(v.target==="element"||v.target==="near")return slots.filter(i=>i!==source&&(
+    units[i]?(v.target==="element"?elementTrainingTarget(c,creatures[units[i].id],source,i):distance(i,source)===1)
+      :includeEmpty&&distance(i,source)===1));
+  if(v.target==="strong"||v.target==="stronghp"){
+    const k=v.target==="strong"?"attack":"hp";
+    return slots.filter(i=>units[i]&&i!==source).sort((a,b)=>creatures[units[b].id][k]+(units[b][k]||0)-creatures[units[a].id][k]-(units[a][k]||0)||a-b).slice(0,1);
+  }
+  return [];
+}
+function hasStatTargetPreview(c){return !!c&&["train","rally","grow","reflect","shield","heal","regen","haste","drain"].includes(c.ability)}
+function statTargetPreview(owner,source){
+  if(!owner?.team||!Number.isInteger(source)||source<0||source>=owner.team.length)return null;
+  const unit=owner.team[source],c=creatures[unit?.id];
+  if(!hasStatTargetPreview(c))return null;
+  const info=growthInfo(c),stat=info?.stat||({rally:"attack",grow:"attack",reflect:"thorns",shield:"shield",heal:"heal",regen:"regen",haste:"haste",drain:"heal"}[c.ability]),trigger=info?.trigger||"cast";
+  const result={source,stat,trigger,kind:info?.target||supportTargetInfo(c)?.kind,active:source<6,targets:[]};
+  if(!result.active)return result;
+  const units=owner.team.slice(0,6);
+  if(info){
+    const actual=new Map(growthPlan(owner,true).filter(x=>x.source===source).map(x=>[x.target,x.amount]));
+    result.targets=growthTargetSlots(units,source,c,info,true).map(slot=>({slot,state:!units[slot]?"empty":actual.has(slot)?"ready":"capped",amount:actual.get(slot)||0}));
+  }else if(["grow","drain"].includes(c.ability))result.targets=[{slot:source,state:"ready",amount:null}];
+  else if(c.ability==="reflect"){
+    const v=abilityValues(c,c.attack);result.targets=v.targets>1?units.flatMap((u,slot)=>u&&frontSlot(slot)?[{slot,state:"conditional",amount:null}]:[]):[{slot:source,state:"ready",amount:null}];
+  }else if(c.ability==="haste"){
+    const radius=abilityValues(c,c.attack).radius;result.targets=units.flatMap((u,slot)=>u&&creatures[u.id].ability!=="train"&&distance(slot,source)<=radius?[{slot,state:"ready",amount:null}]:[]);
+  }else if(["heal","regen","shield"].includes(c.ability)){
+    // Health/active shield can change before the cast. Highlight candidates,
+    // never pretend current opening health predicts future weakest recipients.
+    result.targets=units.flatMap((u,slot)=>u?[{slot,state:"conditional",amount:null}]:[]);
+  }else{
+    // Rally chooses living allies at cast time. Show opening-ATK ordering,
+    // not a promise about later combat state, and include self only if alone.
+    const count=abilityValues(c,c.attack).targets;
+    const others=units.flatMap((u,i)=>u&&i!==source?[i]:[]).sort((a,b)=>openingStats(owner,units[b],b).attack-openingStats(owner,units[a],a).attack||a-b);
+    result.targets=(others.length?others:[source]).slice(0,count).map(slot=>({slot,state:"conditional",amount:null}));
+  }
+  return result;
+}
 function growthPlan(owner,won){
   const units=owner.team.slice(0,6),used=new Map,out=[];
   for(let source=0;source<units.length;source++){
     const u=units[source],c=creatures[u?.id],v=growthInfo(c);
     if(!v||v.trigger==="victory"&&!won)continue;
-    let targets=[];
-    if(v.target==="self")targets=[source];
-    else if(v.target==="ahead"){if(depth(source)>0&&units[source-2])targets=[source-2];}
-    else if(v.target==="element")targets=units.flatMap((z,i)=>z&&i!==source&&elementTrainingTarget(c,creatures[z.id],source,i)?[i]:[]);
-    else if(v.target==="near")targets=units.flatMap((z,i)=>z&&i!==source&&distance(i,source)===1?[i]:[]);
-    else if(v.target==="strong")targets=units.flatMap((z,i)=>z&&i!==source?[i]:[]).sort((a,b)=>creatures[units[b].id].attack+(units[b].attack||0)-creatures[units[a].id].attack-(units[a].attack||0)||a-b).slice(0,1);
-    else if(v.target==="stronghp")targets=units.flatMap((z,i)=>z&&i!==source?[i]:[]).sort((a,b)=>creatures[units[b].id].hp+(units[b].hp||0)-creatures[units[a].id].hp-(units[a].hp||0)||a-b).slice(0,1);
+    const targets=growthTargetSlots(units,source,c,v);
     for(const target of targets){
       const z=units[target],key=target+":"+v.stat,already=used.get(key)||0;
       const amount=Math.max(0,Math.min(Math.round(v.amount*(v.target==="element"&&distance(source,target)>1?.5:1)*(championTraining(owner,target)?1.25:1)*(auraCount(owner,"equip",53)?1.15:1)),growthCaps[v.stat]-already,growthLimit(v.stat)-(z[v.stat]||0)-already));
@@ -1163,5 +1203,5 @@ function recordExpedition(profile,s,abandoned=false){
  return true
 }
 
-return{secretRecipes,secretRelicSets,secretAwakening,unlockSecretAwakening,guardianSigil,discoveryProgress,expeditionSummary,battleUnitContributions,hallOfFame,awakeningSpecialty,strategicRoster,battleStatusEnd,statusRemaining,skillTiming,normalAttackInterval,packRelicEligible,resolveEmptyGuardianReward,expeditionPressure,expeditionBudget,expeditionOpponent,openingBudgetIndex,guardianRewardChoices,chooseGuardianReward,maxTrainerLevel,trainerXPPerLevel,trainerProgress,trainerLevel,trainerPerks,trainerDescription,migrateTrainer,effectiveTrainer,specialMerchantAvailable,specialMerchantDay,specialMerchantStock,specialStoneTargets,canBuySpecial,buySpecial,markSpecialSeen,dismissEncounter,winTarget,isChampionship,milestoneEntries,milestoneChoices,chooseMilestone,profileLevel,profileProgress,trainerUnlocked,trainerUnlockLevels,cosmeticFor,selectCosmetic,validProfileProgress,syncProfile,recordExpedition,expeditionBossMode,growthInfo,growthPlan,growthCaps,maxPower,maxTempo,recruitmentAdvice,elementTrainingTarget,supportTargetInfo,strategicFormation,strategicUnitValue,elementThemes,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,rerollPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,trainerIds,selectableTrainer,regionalEnemyPacks,opponentBudget,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,floorCooldown,effectiveCooldown,formatCooldown,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,codexCreatures,legacyCodexCreatures,activeCreature,activeCollectionCount,rarity,levelPowerRank,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
+return{secretRecipes,secretRelicSets,secretAwakening,unlockSecretAwakening,guardianSigil,discoveryProgress,expeditionSummary,battleUnitContributions,hallOfFame,awakeningSpecialty,strategicRoster,battleStatusEnd,statusRemaining,skillTiming,normalAttackInterval,packRelicEligible,resolveEmptyGuardianReward,expeditionPressure,expeditionBudget,expeditionOpponent,openingBudgetIndex,guardianRewardChoices,chooseGuardianReward,maxTrainerLevel,trainerXPPerLevel,trainerProgress,trainerLevel,trainerPerks,trainerDescription,migrateTrainer,effectiveTrainer,specialMerchantAvailable,specialMerchantDay,specialMerchantStock,specialStoneTargets,canBuySpecial,buySpecial,markSpecialSeen,dismissEncounter,winTarget,isChampionship,milestoneEntries,milestoneChoices,chooseMilestone,profileLevel,profileProgress,trainerUnlocked,trainerUnlockLevels,cosmeticFor,selectCosmetic,validProfileProgress,syncProfile,recordExpedition,expeditionBossMode,growthInfo,growthPlan,growthTargetSlots,hasStatTargetPreview,statTargetPreview,growthCaps,maxPower,maxTempo,recruitmentAdvice,elementTrainingTarget,supportTargetInfo,strategicFormation,strategicUnitValue,elementThemes,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,rerollPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,trainerIds,selectableTrainer,regionalEnemyPacks,opponentBudget,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,floorCooldown,effectiveCooldown,formatCooldown,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,codexCreatures,legacyCodexCreatures,activeCreature,activeCollectionCount,rarity,levelPowerRank,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
 })();
