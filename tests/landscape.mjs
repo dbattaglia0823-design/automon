@@ -34,11 +34,12 @@ for(const [name,launcher,options] of engines){
     if(await page.locator(".unified-board").count()){
       const badCards=await page.locator(".unified-board .creature-card").evaluateAll(cards=>cards.flatMap(card=>{
         const marker=card.querySelector(".support-target"),badges=card.querySelector(".creature-badges"),stats=card.querySelector(".battle-statline");
-        const r=card.getBoundingClientRect(),m=marker?.getBoundingClientRect(),b=badges?.getBoundingClientRect();
+        const r=card.getBoundingClientRect(),m=marker?.getBoundingClientRect(),b=badges?.getBoundingClientRect(),level=card.querySelector(".stage-badge");
         const overlaps=q=>m&&q&&m.left<q.right-.5&&m.right>q.left+.5&&m.top<q.bottom-.5&&m.bottom>q.top+.5;
         const overlap=overlaps(b)||overlaps(card.querySelector(".name")?.getBoundingClientRect())||overlaps(stats?.getBoundingClientRect());
         const out=m&&(m.left<r.left-1||m.right>r.right+1||m.top<r.top-1||m.bottom>r.bottom+1);
-        return !stats||stats.children.length!==2||card.querySelector(".rarity-mark,.ability-stat")||overlap||out?[{id:card.dataset.creature,overlap,out,marker:m?.toJSON(),badges:b?.toJSON()}]:[];
+        const badgesOut=!b||b.left<r.left-1||b.right>r.right+1||b.top<r.top-1;
+        return !stats||stats.children.length!==2||!level||!/^Lv\. [1-4]$/.test(level.textContent)||badgesOut||card.querySelector(".rarity-mark,.ability-stat")||overlap||out?[{id:card.dataset.creature,overlap,out,marker:m?.toJSON(),badges:b?.toJSON()}]:[];
       }));
       assert.deepEqual(badCards,[],msg+" compact card target overlap");
 

@@ -6,7 +6,7 @@ const builds={
  defense:{families:[25,170,180,57,59,162],gear:[0,13,44,44]},
  fast:{families:[25,99,82,176,215,57],gear:[3,3,42,55]},
 };
-function equivalentForm(f,rank=5){const forms=E.activeCreatures.filter(c=>c.family===f&&c.stage<4);return forms.sort((a,b)=>Math.abs(E.rarity.indexOf(a.rarity)-rank)-Math.abs(E.rarity.indexOf(b.rarity)-rank)||b.stage-a.stage)[0];}
+function equivalentForm(f,rank=5){const forms=E.activeCreatures.filter(c=>c.family===f&&c.stage<4);return forms.sort((a,b)=>Math.abs(E.levelPowerRank(a)-rank)-Math.abs(E.levelPowerRank(b)-rank)||b.stage-a.stage)[0];}
 function player(name,gear=true){let b=builds[name],ids=b.families.map(f=>equivalentForm(f,4).id),team=ids.map((id,i)=>({id,uid:i+1,attack:name==="carry"?(i===2?140:20):40,defense:20,hp:100,equip:-1,spent:0}));return {trainer:4,team,blessings:gear?Object.fromEntries(b.gear.map(id=>["equip:"+id,b.gear.filter(x=>x===id).length])):{}}}
 function totals(result,type){let log=result.log.filter(e=>e.type===type&&e.from?.startsWith("0:")&&e.to?.startsWith("1:")&&!e.statusUntil);return log.reduce((n,e)=>n+e.n,0)}
 const out={};

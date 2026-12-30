@@ -22,7 +22,7 @@ const rarity=["Common","Uncommon","Rare","Epic","Legendary","Mythical","Celestia
 const ability={burn:"Stack burn on a foe this battle.",reflect:"Gain retaliatory thorns this battle.",spread:"Burn two enemies.",burst:"Deal 2.4× attack to a foe.",heal:"Restore the weakest ally.",chain:"Hit up to three foes.",shield:"Shield the weakest ally without a full shield.",slow:"Delay a foe's attacks.",regen:"Restore health over time.",poison:"Stack poison this battle.",rally:"Boost the strongest living allies’ ATK for this battle.",crit:"Deal a powerful critical strike.",haste:"Advance nearby allies’ ability timers.",freeze:"Disable a foe briefly.",cleanse:"Remove harmful statuses from allies.",silence:"Disable enemy abilities.",curse:"Amplify damage taken.",drain:"Deal damage and heal self.",revive:"Restore a fallen ally once.",grow:"Increase own attack for this battle.",multicast:"Cast two bolts.",train:"Grant permanent stats after battle or victory.",shock:"Apply shock to enemies."};
 // Explicit legacy base rarity preserves existing saves, prices and creature identities.
 const legacyBaseRanks=[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4];
-const creatures=raw.flatMap(([name,e,role,a,shape],family)=>[1,2,3].map(stage=>({id:family*3+stage-1,family,stage,name:name+[""," Ascendant"," Sovereign"][stage-1],element:types[e],shape,role,ability:a,rarity:rarity[Math.min(6,legacyBaseRanks[family]+stage-1)],attack:(role==="damage"||role==="assassin"?14:10)+family%4*2+(stage-1)*9,defense:(role==="tank"?7:2)+stage*2,hp:(role==="tank"?78:52)+family%5*5+(stage-1)*39,cd:5-family%3*.5-(stage-1)*.5,lore:`A ${types[e].toLowerCase()} creature from the ${["old wilds","forgotten sanctuaries","outer rift"][family%3]}. Its ${a} ability grows stronger with every evolution.`})));
+const creatures=raw.flatMap(([name,e,role,a,shape],family)=>[1,2,3].map(stage=>({id:family*3+stage-1,family,stage,name:name+[""," Ascendant"," Sovereign"][stage-1],element:types[e],shape,role,ability:a,rarity:rarity[legacyBaseRanks[family]],attack:(role==="damage"||role==="assassin"?14:10)+family%4*2+(stage-1)*9,defense:(role==="tank"?7:2)+stage*2,hp:(role==="tank"?78:52)+family%5*5+(stage-1)*39,cd:5-family%3*.5-(stage-1)*.5,lore:`A ${types[e].toLowerCase()} creature from the ${["old wilds","forgotten sanctuaries","outer rift"][family%3]}. Its ${a} ability grows stronger with every evolution.`})));
 // Append-only IDs keep all v0.1 saves compatible. Branches are explicit, not ID arithmetic.
 const apexSpecs=[
 [0,"Solflare Kitsune","Fire","sun"],[0,"Eclipsed Kitsune","Shadow","moon"],
@@ -31,7 +31,7 @@ const apexSpecs=[
 [25,"Aegis Colossus","Metal","sun"],[25,"Null Carapace","Psychic","moon"],
 [36,"Worldscale","Dragon","sun"],[36,"Voidscale","Cosmic","moon"],
 [39,"Astral Leviathan","Cosmic","sun"],[39,"Nightsea Leviathan","Shadow","moon"]];
-for(const [family,name,element,branch] of apexSpecs){let c=creatures[family*3+2];creatures.push({...c,id:creatures.length,stage:4,name,element,branch,rarity:"Celestial",attack:c.attack+11,defense:c.defense+4,hp:c.hp+55,cd:Math.max(1.5,c.cd-.5),lore:"An awakened form of "+c.name+", retaining and strengthening its ancestral "+c.ability+" ability."})}
+for(const [family,name,element,branch] of apexSpecs){let c=creatures[family*3+2];creatures.push({...c,id:creatures.length,stage:4,name,element,branch,attack:c.attack+11,defense:c.defense+4,hp:c.hp+55,cd:Math.max(1.5,c.cd-.5),lore:"An awakened form of "+c.name+", retaining and strengthening its ancestral "+c.ability+" ability."})}
 // IDs 132–134 are permanently reserved for deleted content; never reuse them.
 creatures.length=135;
 let nextFamily=41;
@@ -69,7 +69,7 @@ for(const [element,prefixList,shapeList,abilityList] of catalogThemes){
       newNames.add(name);
       for(let stage=1;stage<=3;stage++)creatures.push({
         id:creatures.length,family,stage,name:name+[""," Ascendant"," Sovereign"][stage-1],element,shape,role,ability:a,
-        rarity:rarity[Math.min(6,rank+stage-1)],attack:(role==="damage"||role==="assassin"?14:10)+rank+index%3+(stage-1)*9,
+        rarity:rarity[rank],attack:(role==="damage"||role==="assassin"?14:10)+rank+index%3+(stage-1)*9,
         defense:(role==="tank"?7:2)+stage*2+Math.floor(rank/2),hp:(role==="tank"?78:52)+rank*3+index%4*3+(stage-1)*39,
         cd:5-index%3*.5-(stage-1)*.5,lore:"A "+element.toLowerCase()+" creature of the "+prefixes[index].toLowerCase()+" lineage. Its "+a+" ability strengthens through evolution."
       });
@@ -89,10 +89,10 @@ const catalog=Object.freeze(creatures.filter(Boolean));
 const familyNames=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,c.name]));
 for(const c of catalog){c.legacyName=c.name;c.name=familyNames.get(c.family)??c.name}
 
-// Recruitment rarity remains the stable shop/family sort key. Displayed rarity governs combat strength.
+// Rarity identifies the family, not the creature’s level. Preserve the existing recruitable base ranks and IDs.
 const legacyRecruitRanks=new Map(catalog.filter(c=>c.stage===1).map(c=>[c.family,rarity.indexOf(c.rarity)]));
 const baseRanks=new Map([...legacyRecruitRanks].map(([family,rank])=>[family,Math.min(4,rank)]));
-for(const c of catalog)c.rarity=rarity[c.stage===4?6:baseRanks.get(c.family)+c.stage-1];
+for(const c of catalog)c.rarity=rarity[baseRanks.get(c.family)];
 
 // Explicit round-end training replaces a monster's combat cast, not adds
 // a hidden passive. Fixed bonuses never scale with accumulated attack.
@@ -123,7 +123,7 @@ for(const c of catalog){
 function growthInfo(c){
   if(c?.ability!=="train"||!growthSpecs[c.family])return null;
   const [originalStat,target,trigger]=growthSpecs[c.family],stat=originalStat==="power"?"attack":originalStat==="tempo"?"defense":originalStat;
-  const rank=rarity.indexOf(c.rarity),step=c.stage-1;
+  const rank=levelPowerRank(c),step=c.stage-1;
   const accent=abilityAccent(c),amount=({attack:4+2*rank+Math.min(step,1)+Number(accent===2),defense:3+2*rank+Math.min(step,1)+Number(accent===2),hp:16+7*rank+2*Math.min(step,1)+accent})[stat];
   return {stat,target,trigger,amount};
 }
@@ -161,19 +161,21 @@ function applyGrowth(owner,plan){for(const v of plan){const u=owner.team[v.targe
 function enemyCountText(v){return v.targets>1?"each of up to "+v.targets+" enemies":"one enemy"}
 function allyCountText(v,fallback){return v.targets>1?"each of up to "+v.targets+" weakest allies":fallback}
 
-// Non-overlapping displayed-rarity bands: no intrinsic lower-rarity form exceeds
-// a higher-rarity form in ATK, DEF, HP or cooldown efficiency. Role offsets and
-// stage bonuses fit within each band, including Celestial awakenings.
+// Rarity supplies the base strength; level supplies growth independently.
+// Preserve the established per-level ATK/DEF/HP, cast potency and awakening
+// boosts, without changing the family rarity or color.
 const roleStats={tank:[12,6,123],damage:[15,4,103],assassin:[15,4,101],controller:[13,4,103],healer:[12,4,105],support:[12,4,103]};
 function rarityRank(c){return Math.max(0,rarity.indexOf(c.rarity))}
+// Internal level-adjusted power coefficient, never a rarity, shop tier or UI label.
+function levelPowerRank(c){return c.stage===4?6:Math.min(6,rarityRank(c)+c.stage-1)}
 // Floor once after all cooldown modifiers; epsilon only guards exact tenths
 // represented slightly below their mathematical value in binary floats.
 function floorCooldown(seconds){return Math.floor(seconds*10+1e-8)/10}
-function rawCooldown(c){return Math.round((5-.24*rarityRank(c)-.04*(c.stage-1)+(["cleanse","slow","rally"].includes(c.ability)?abilityAccent(c)*.035:0))*1000)/1000}
+function rawCooldown(c){return Math.round((5-.24*levelPowerRank(c)-.04*(c.stage-1)+(["cleanse","slow","rally"].includes(c.ability)?abilityAccent(c)*.035:0))*1000)/1000}
 function effectiveCooldown(seconds,overcharge=0){return floorCooldown(Math.max(.5,seconds*(1-overcharge/100)))}
 function formatCooldown(seconds){return String(floorCooldown(seconds))+"s"}
 for(const c of catalog){
-  const rank=rarityRank(c),[atk,def,hp]=roleStats[c.role],step=c.stage-1;
+  const rank=levelPowerRank(c),[atk,def,hp]=roleStats[c.role],step=c.stage-1;
   c.baseRank=baseRanks.get(c.family);
   c.attack=atk+8*rank+step;
   c.defense=def+6*rank+step;
@@ -551,7 +553,7 @@ function strategicFormation(units,trainer=0,effort=2){
 }
 function recruitmentAdvice(s,id){const c=creatures[id],p=purchasePreview(s,id);if(!c||!p)return null;const mentors=[],targets=[],adjacentMentors=[],adjacentTargets=[];for(const u of s.team.slice(0,6)){if(!u)continue;const a=creatures[u.id];if(growthInfo(a)?.target==="element"){adjacentMentors.push(a.name);if(elementTrainingTarget(a,c))mentors.push(a.name)}if(growthInfo(c)?.target==="element"){adjacentTargets.push(a.name);if(elementTrainingTarget(c,a))targets.push(a.name)}}const next=creatures[p.id];return {mentors,targets,adjacentMentors,adjacentTargets,merges:p.merges,stage:p.stage,delta:{attack:next.attack-c.attack,defense:next.defense-c.defense,hp:next.hp-c.hp}}}
 function strategicRoster(units,limit,trainer,focus,day){const pool=units.filter(Boolean),chosen=[];while(pool.length&&chosen.length<limit){let best=-1,value=-Infinity;for(let i=0;i<pool.length;i++){const u=pool[i],c=creatures[u.id],g=growthInfo(c),roles=chosen.map(x=>creatures[x.id].role),mentorTargets=g?.target==="element"?Math.min(3,chosen.length)+Math.max(0,chosen.filter(z=>elementTrainingTarget(c,creatures[z.id])).length-3)*.5:chosen.filter(z=>g?.target!=="self").length;const score=strategicUnitValue(u)+(roles.filter(r=>r==="tank").length<2&&c.role==="tank"?24:0)+(!roles.includes("healer")&&c.role==="healer"?20:0)+(c.ability===focus?18:0)+(day>=5&&g&&g.target!=="self"&&chosen.filter(z=>growthInfo(creatures[z.id])?.target!=="self"&&growthInfo(creatures[z.id])).length<2?15+mentorTargets*4:0)+(chosen.some(z=>growthInfo(creatures[z.id])?.target==="element")?12:0)+(chosen.some(z=>growthInfo(creatures[z.id])?.target==="element"&&elementTrainingTarget(creatures[z.id],c))?3:0);if(score>value){best=i;value=score}}chosen.push(pool.splice(best,1)[0])}return strategicFormation(chosen,trainer,day>=12?3:2)}
-function strategicUnitValue(u){const c=creatures[u.id],g=growthInfo(c);return rarityRank(c)*8+c.stage*4+c.attack+(u.attack||0)*1.5+(u.defense||0)*2+(u.hp||0)*.13+(u.power||0)*.5+(u.tempo||0)*2+(g&&g.target!=="self"?7:0)}
+function strategicUnitValue(u){const c=creatures[u.id],g=growthInfo(c);return levelPowerRank(c)*8+c.stage*4+c.attack+(u.attack||0)*1.5+(u.defense||0)*2+(u.hp||0)*.13+(u.power||0)*.5+(u.tempo||0)*2+(g&&g.target!=="self"?7:0)}
 // Regional doctrine is complementary effects, not six copies of a single skill.
 // Each slot is a preference list; small early pools can fall back to useful roles.
 const enemyDoctrines=Object.freeze([
@@ -741,7 +743,7 @@ function standardGuardian(seed,day,b){
   const strength=i=>{const z=creatureStats(ordinary,team[i],i);return z.attack*4+z.maxHealth+z.armor*2};
   const slot=pool.sort((a,b)=>strength(b)-strength(a)||a-b)[0];
   const previous=team[slot],old=creatures[previous.id],family=creatures[b.creature].family;
-  const stage=catalog.filter(c=>c.family===family&&c.stage<=3).sort((a,z)=>Math.abs(rarityRank(a)-rarityRank(old))-Math.abs(rarityRank(z)-rarityRank(old))||a.stage-z.stage)[0];
+  const stage=catalog.filter(c=>c.family===family&&c.stage<=3).sort((a,z)=>Math.abs(levelPowerRank(a)-levelPowerRank(old))-Math.abs(levelPowerRank(z)-levelPowerRank(old))||a.stage-z.stage)[0];
   const main={...previous,id:stage.id,attack:Math.max(0,Math.min(100000,previous.attack+old.attack-stage.attack)),
     defense:Math.max(0,Math.min(100000,previous.defense+old.defense-stage.defense)),
     hp:Math.max(0,Math.min(100000,Math.round((old.hp+previous.hp)*1.12)-stage.hp))};
@@ -769,14 +771,14 @@ function statChanges(before,after,keys=["attack","armor","maxHealth","shield","a
 function formatDuration(seconds){return String(whole(seconds*1000)/1000)+"s"}
 // Every ability scales intrinsically with stage, even at the same attack power.
 // Stage 1 behavior is retained; the shared resolver drives combat and descriptions.
-// Same-ability potency is monotone across displayed rarity, then evolution.
+// Same-ability potency grows with base rarity and level.
 // Target count variants remain distinct but never penalize per-target magnitude.
 // Finite sentinel beyond the 60-second battle horizon, safe in JSON replays.
 const battleStatusEnd=61;
 function statusRemaining(until,time=0){return until===battleStatusEnd?"Until battle ends":formatDuration(Math.max(0,until-time))}
 // Rally is battle-only Strength: strongest base/invested ATK allies, non-stacking, never introduces a combatant.
 function coreValues(c,power,trainer=-1,boost=0,level=1){
- const perks=trainerPerks(trainer,level),q=power*perks.ability*(1+boost),shadow=trainer===13?1.5:1,spell=perks.ability*(1+boost),rank=rarityRank(c),step=c.stage-1,accent=abilityAccent(c),point=Number(accent===2);
+ const perks=trainerPerks(trainer,level),q=power*perks.ability*(1+boost),shadow=trainer===13?1.5:1,spell=perks.ability*(1+boost),rank=levelPowerRank(c),step=c.stage-1,accent=abilityAccent(c),point=Number(accent===2);
  const duration=(base,per=.3)=>Math.round((base+rank*per+step*.05+accent*.025)*100)/100,percent=(base,per=12)=>base+rank*per+step*2+accent*2;
  // Higher rarities inherit the minimum coverage of the preceding band, while
  // specialized area variants retain larger coverage within each band.
@@ -811,7 +813,7 @@ function awakeningSpecialty(c){if(!c?.branch)return "";const descriptions={burn:
 function abilityValues(c,power,trainer=-1,boost=0,permanentPower=0,level=1){
  const bonus=Math.min(maxPower,Math.max(0,permanentPower||0))/100;
  const v=coreValues(c,power,trainer,boost+bonus,level);
- // Intrinsic attack is already priced into rarity; only actual investment amplifies statuses again.
+ // Intrinsic attack is already accounted for in base rarity and level; only actual investment amplifies statuses again.
  const invested=1+Math.min(3,Math.max(0,power-c.attack)*.025);
  if(["burn","spread","poison","regen","reflect","shock","curse"].includes(c.ability))v.amount=whole(Math.min(c.ability==="curse"?90:1000,v.amount*invested));
  if(c.ability==="slow")v.amount=Math.min(12,whole(v.amount*(1+Math.min(.75,(invested-1)+bonus))));
@@ -1161,5 +1163,5 @@ function recordExpedition(profile,s,abandoned=false){
  return true
 }
 
-return{secretRecipes,secretRelicSets,secretAwakening,unlockSecretAwakening,guardianSigil,discoveryProgress,expeditionSummary,battleUnitContributions,hallOfFame,awakeningSpecialty,strategicRoster,battleStatusEnd,statusRemaining,skillTiming,normalAttackInterval,packRelicEligible,resolveEmptyGuardianReward,expeditionPressure,expeditionBudget,expeditionOpponent,openingBudgetIndex,guardianRewardChoices,chooseGuardianReward,maxTrainerLevel,trainerXPPerLevel,trainerProgress,trainerLevel,trainerPerks,trainerDescription,migrateTrainer,effectiveTrainer,specialMerchantAvailable,specialMerchantDay,specialMerchantStock,specialStoneTargets,canBuySpecial,buySpecial,markSpecialSeen,dismissEncounter,winTarget,isChampionship,milestoneEntries,milestoneChoices,chooseMilestone,profileLevel,profileProgress,trainerUnlocked,trainerUnlockLevels,cosmeticFor,selectCosmetic,validProfileProgress,syncProfile,recordExpedition,expeditionBossMode,growthInfo,growthPlan,growthCaps,maxPower,maxTempo,recruitmentAdvice,elementTrainingTarget,supportTargetInfo,strategicFormation,strategicUnitValue,elementThemes,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,rerollPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,trainerIds,selectableTrainer,regionalEnemyPacks,opponentBudget,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,floorCooldown,effectiveCooldown,formatCooldown,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,codexCreatures,legacyCodexCreatures,activeCreature,activeCollectionCount,rarity,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
+return{secretRecipes,secretRelicSets,secretAwakening,unlockSecretAwakening,guardianSigil,discoveryProgress,expeditionSummary,battleUnitContributions,hallOfFame,awakeningSpecialty,strategicRoster,battleStatusEnd,statusRemaining,skillTiming,normalAttackInterval,packRelicEligible,resolveEmptyGuardianReward,expeditionPressure,expeditionBudget,expeditionOpponent,openingBudgetIndex,guardianRewardChoices,chooseGuardianReward,maxTrainerLevel,trainerXPPerLevel,trainerProgress,trainerLevel,trainerPerks,trainerDescription,migrateTrainer,effectiveTrainer,specialMerchantAvailable,specialMerchantDay,specialMerchantStock,specialStoneTargets,canBuySpecial,buySpecial,markSpecialSeen,dismissEncounter,winTarget,isChampionship,milestoneEntries,milestoneChoices,chooseMilestone,profileLevel,profileProgress,trainerUnlocked,trainerUnlockLevels,cosmeticFor,selectCosmetic,validProfileProgress,syncProfile,recordExpedition,expeditionBossMode,growthInfo,growthPlan,growthCaps,maxPower,maxTempo,recruitmentAdvice,elementTrainingTarget,supportTargetInfo,strategicFormation,strategicUnitValue,elementThemes,abilityName,flatHealthBonus,rerollCost,victoryBonus,resaleRate,itemPrice,creaturePacks,drawPacks,rerollPacks,startExpedition,validPackIds,packCreature,runCreatures,packNames,endlessModifiers,enhanceEndless,relicRarity,relicPrice,relicSets,activeRelicSets,arrangeTeam,formationOrder,depth,lane,distance,positionName,trainerIds,selectableTrainer,regionalEnemyPacks,opponentBudget,scaleOpponent,ownedFamily,whole,statLabels,openingStats,creatureStats,preparationStats,statChanges,formatDuration,floorCooldown,effectiveCooldown,formatCooldown,abilityValues,abilityPreview,describeAbility,completedFamilies,recruitEligible,reconcileShop,automaticTier,shopTier,nextTierDay,shopOdds,recruitWeight,endlessRound,endlessDifficulty,creaturePrice,investedGold,sellValue,auraLimit,stockEligible,baseIncome,incomeBreakdown,syncEconomy,purchasePreview,canBuy,canGrant,grant,migrate,autoMerge,effectValue,itemScope,auraEntries,auraCount,synergies,synergyIds,bosses,bossFor,bossTeam,types,creatures,catalog,removedCreatureId,migrateRemoved,activeFamilyIds,activeCreatures,codexCreatures,legacyCodexCreatures,activeCreature,activeCollectionCount,rarity,levelPowerRank,ability,trainers,regions,equipment,items,modes,statusInfo,apexOptions,awaken,describeItem,encounters,regionalEncounters,encounterInfo,canEncounter,rng,start,unit,refresh,buy,sell,move,merge,use,reroll,upgrade,ai,battle,fight,settle,encounter,chance,canEndless,endless,valid};
 })();

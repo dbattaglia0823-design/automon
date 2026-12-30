@@ -29,7 +29,7 @@ test("every automatic purchase applies or rejects without mutation; old pack mig
 // Construct an archived save without exposing a new Sandbox entry point.
 function legacySandbox(seed,trainer=0,region=0){const s=E.start(seed,trainer,region);s.mode="Sandbox";s.gold=199998;s.trainerLevel=1;return s}
 function legacyDraft(seed,trainer=0,region=0,packIds){const s=E.start(seed,trainer,region,"Classic",packIds);s.mode="Draft";s.free=0;s.draft=0;E.refresh(s,true);return s}
-test("automatic shop tiers, rarity pricing, weighted stock and frozen offers",()=>{let s=E.start("economy");assert.equal(E.shopTier(s),0);assert.equal(E.nextTierDay(s),3);let ranks=new Set;for(let [day,tier] of [[1,0],[2,0],[3,1],[5,2],[7,3],[9,4],[11,5],[13,6],[15,7]]){s.day=day;for(let i=0;i<60;i++){E.refresh(s,true);assert.equal(s.shopLevel,tier);for(let o of s.shop.filter(o=>o.kind==="unit")){let rank=E.rarity.indexOf(E.creatures[o.id].rarity);assert.ok(rank<=tier+1);assert.equal(o.price,E.creaturePrice(o.id));ranks.add(rank)}}}assert.equal(ranks.size,5);let prices=E.rarity.map(r=>E.creaturePrice(E.catalog.find(c=>c.rarity===r).id));assert.deepEqual(prices,[6,8,12,16,20,26,32]);let d=legacyDraft("draft");d.day=10;E.refresh(d);assert.ok(d.shop.every(o=>o.price===0));s=E.start("frozen",2);s.day=2;s.frozen=true;let offers=JSON.stringify(s.shop);s.phase="result";s.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1}};assert.ok(E.settle(s));assert.equal(s.day,3);assert.equal(s.shopLevel,1);assert.equal(JSON.stringify(s.shop),offers);assert.equal(E.nextTierDay(s),5)});
+test("automatic shop tiers, rarity pricing, weighted stock and frozen offers",()=>{let s=E.start("economy");assert.equal(E.shopTier(s),0);assert.equal(E.nextTierDay(s),3);let ranks=new Set;for(let [day,tier] of [[1,0],[2,0],[3,1],[5,2],[7,3],[9,4],[11,5],[13,6],[15,7]]){s.day=day;for(let i=0;i<60;i++){E.refresh(s,true);assert.equal(s.shopLevel,tier);for(let o of s.shop.filter(o=>o.kind==="unit")){let rank=E.rarity.indexOf(E.creatures[o.id].rarity);assert.ok(rank<=tier+1);assert.equal(o.price,E.creaturePrice(o.id));ranks.add(rank)}}}assert.equal(ranks.size,5);let prices=E.rarity.slice(0,5).map(r=>E.creaturePrice(E.catalog.find(c=>c.stage===1&&c.rarity===r).id));assert.deepEqual(prices,[6,8,12,16,20]);let d=legacyDraft("draft");d.day=10;E.refresh(d);assert.ok(d.shop.every(o=>o.price===0));s=E.start("frozen",2);s.day=2;s.frozen=true;let offers=JSON.stringify(s.shop);s.phase="result";s.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1}};assert.ok(E.settle(s));assert.equal(s.day,3);assert.equal(s.shopLevel,1);assert.equal(JSON.stringify(s.shop),offers);assert.equal(E.nextTierDay(s),5)});
 test("increasing income, bonuses, one-time settlement and legacy economy migration",()=>{assert.deepEqual([1,2,4,7,10,17,20].map(E.baseIncome),[16,20,28,40,52,80,80]);let s=E.start("income",0);s.gold=20;s.team[0]=E.unit(s,0);assert.ok(E.grant(s,"item",23));assert.ok(E.grant(s,"item",23));assert.ok(E.grant(s,"item",23));assert.equal(E.grant(s,"item",23),false);let n=E.incomeBreakdown(s,true);assert.deepEqual(n,{base:16,interest:4,victory:6,trainer:3,relics:0,fortune:12,total:41});s.phase="result";s.pending={enemy:{focus:"test"},result:{win:true,hp:[1,0],duration:1}};assert.ok(E.settle(s));assert.equal(s.gold,61);assert.equal(E.settle(s),false);let old=E.start("old",2);old.day=7;old.shopLevel=0;delete old.economyVersion;old.shop[0].price=1;old.shop[0].locked=true;assert.ok(E.migrate(old));assert.equal(old.shopLevel,3);assert.equal(old.shop[0].price,E.creaturePrice(old.shop[0].id));assert.ok(old.shop[0].locked);assert.equal(E.migrate(old),false);assert.ok(E.valid(old));let paid=E.start("paid");paid.shopLevel=3;delete paid.economyVersion;E.migrate(paid);assert.equal(paid.shopLevel,3)});
 
 test("completed families disappear immediately, including locked offers, and return after selling",()=>{let s=E.start("completed",7);s.gold=100;s.team[0]=E.unit(s,1);s.team[6]=E.unit(s,0);s.team[7]=E.unit(s,0);s.shop[0]={kind:"unit",id:0,price:3,locked:false};s.shop[1]={kind:"unit",id:0,price:3,locked:true};let unrelated={kind:"unit",id:3,price:3,locked:true};s.shop[2]=unrelated;assert.ok(E.buy(s,0));assert.equal(s.team[0].id,2);assert.equal(s.team[6],null);assert.equal(E.recruitEligible(s,0),false);assert.ok(s.shop.every(o=>o?.kind!=="unit"||E.creatures[o.id].family!==0));assert.equal(s.shop[2],unrelated);let q=JSON.parse(JSON.stringify(s));q.shop[0]={kind:"unit",id:0,price:3,locked:true};let before=JSON.stringify(q);assert.equal(E.buy(q,0),false);assert.equal(JSON.stringify(q),before);assert.ok(E.migrate(q));assert.ok(q.shop.every(o=>o?.kind!=="unit"||E.creatures[o.id].family!==0));for(let i=0;i<60;i++){E.refresh(s);assert.ok(s.shop.every(o=>o?.kind!=="unit"||E.creatures[o.id].family!==0))}s.team[6]=E.unit(s,120);assert.ok(E.sell(s,0));assert.equal(E.recruitEligible(s,0),false);assert.ok(E.sell(s,6));assert.equal(E.recruitEligible(s,0),true);let seen=false;for(let i=0;i<1000&&!seen;i++){E.refresh(s,true);seen||=s.shop.some(o=>o?.kind==="unit"&&o.id===0)}assert.ok(seen,"sold family must return to the expanded shop pool")});
@@ -273,7 +273,7 @@ test("single abilities and permanent training across the full roster",()=>{
    const text=E.describeAbility(c.id);assert.ok(!/Signature|Family passive|undefined|NaN/.test(text),c.name);
    const next=E.catalog.find(z=>z.family===c.family&&z.stage===c.stage+1);if(next&&E.growthInfo(c))assert.ok(E.growthInfo(next).amount>=E.growthInfo(c).amount);
  }
- for(const a of E.catalog)for(const b of E.catalog)if(E.rarity.indexOf(a.rarity)<E.rarity.indexOf(b.rarity))assert.ok(a.attack<b.attack&&a.defense<b.defense&&a.hp<b.hp&&a.cd>b.cd);
+ for(const a of E.catalog)for(const b of E.catalog)if(E.levelPowerRank(a)<E.levelPowerRank(b))assert.ok(a.attack<b.attack&&a.defense<b.defense&&a.hp<b.hp&&a.cd>b.cd);
 });
 test("training is positional, capped, permanent and only settles once",()=>{
  const c=f=>E.catalog.find(c=>c.family===f&&c.stage===1);
@@ -305,7 +305,7 @@ test("every four-element expedition offers a growth option and high-tier area ef
 test("large flat health is intrinsic at every stage and does not multiply stored upgrades",()=>{
  const base={tank:123,damage:103,assassin:101,controller:103,healer:105,support:103,summoner:103};
  for(const c of E.catalog){
-   const previous=base[c.role]+44*E.rarity.indexOf(c.rarity)+5*(c.stage-1);
+   const previous=base[c.role]+44*E.levelPowerRank(c)+5*(c.stage-1);
    assert.equal(c.hp,previous+100,c.name);
    const owner={trainer:4,team:[makeUnit(c.id,-1,17)]};
    assert.equal(E.creatureStats(owner,owner.team[0],0).maxHealth,c.hp+17);
@@ -576,17 +576,17 @@ test("haste clips to remaining charge without pushing a ready ally back",()=>{
  for(const a of b.log.filter(x=>x.type==="cast advance"))assert.ok(a.readyBefore>a.t&&a.readyAfter<=a.readyBefore);
 });
 
-test("every rarity band strictly dominates lower intrinsic stats and cooldown, including legacy forms",()=>{
+test("level-adjusted power bands retain the established intrinsic strength and cooldown ordering",()=>{
  for(let rank=0;rank<6;rank++){
-  const lower=E.catalog.filter(c=>E.rarity.indexOf(c.rarity)===rank),higher=E.catalog.filter(c=>E.rarity.indexOf(c.rarity)===rank+1);
+  const lower=E.catalog.filter(c=>E.levelPowerRank(c)===rank),higher=E.catalog.filter(c=>E.levelPowerRank(c)===rank+1);
   for(const key of ["attack","defense","hp"])assert.ok(Math.max(...lower.map(c=>c[key]))<Math.min(...higher.map(c=>c[key])),E.rarity[rank]+" "+key);
   assert.ok(Math.min(...lower.map(c=>c.cd))>Math.max(...higher.map(c=>c.cd)));
  }
 });
-test("same-ability and same-stat training potency never drops at higher rarity, with equal investments",()=>{
+test("same-ability potency and training retain level-adjusted power ordering with equal investments",()=>{
  for(const extra of [0,20,100])for(const power of [0,50,300]){
   const groups=new Map();
-  for(const c of E.catalog){const key=c.ability==="train"?"train:"+E.growthInfo(c).stat:c.ability,rows=groups.get(key)||[];rows.push({c,rank:E.rarity.indexOf(c.rarity),values:E.abilityValues(c,c.attack+extra,4,0,power)});groups.set(key,rows)}
+  for(const c of E.catalog){const key=c.ability==="train"?"train:"+E.growthInfo(c).stat:c.ability,rows=groups.get(key)||[];rows.push({c,rank:E.levelPowerRank(c),values:E.abilityValues(c,c.attack+extra,4,0,power)});groups.set(key,rows)}
   for(const rows of groups.values())for(const a of rows)for(const b of rows)if(a.rank<b.rank)for(const k of Object.keys(a.values))assert.ok(a.values[k]<=b.values[k]+1e-8,a.c.name+" > "+b.c.name+" "+k);
  }
 });
@@ -623,7 +623,7 @@ test("twenty-win expeditions award one persistent milestone choice after each fi
  const sandbox=legacySandbox("sandbox-milestone");assert.deepEqual(E.milestoneChoices(sandbox),[]);assert.equal(E.chooseMilestone(sandbox,"warbanner"),false);
 });
 test("flatter growth bands preserve all permanent training caps",()=>{
- for(const c of E.catalog){const v=E.growthInfo(c);if(!v)continue;const rank=E.rarity.indexOf(c.rarity),step=c.stage-1;
+ for(const c of E.catalog){const v=E.growthInfo(c);if(!v)continue;const rank=E.levelPowerRank(c),step=c.stage-1;
  const expected={attack:4+2*rank+Math.min(step,1),defense:3+2*rank+Math.min(step,1),hp:16+7*rank+2*Math.min(step,1)};assert.ok(v.amount>=expected[v.stat]&&v.amount<=expected[v.stat]+(v.stat==="hp"?2:1),c.name+" elemental training accent");}
  assert.deepEqual(E.growthCaps,{attack:30,defense:15,hp:100,power:40,tempo:8});
 });
@@ -700,9 +700,19 @@ test("expedition enemy pressure and resources increase across the twenty-win run
  assert.equal(E.expeditionPressure({day:1,mode:"Classic"}),100);assert.ok(E.expeditionPressure({day:20,mode:"Classic"})>200);
 });
 
-test("Celestial rarity is exclusive to final forms; all standard merges increase rarity",()=>{
- for(const c of E.catalog){const rank=E.rarity.indexOf(c.rarity);if(c.stage===1)assert.ok(rank<=4);if(c.stage===2)assert.ok(rank<=5);if(rank===6)assert.ok(c.stage>=3);
- if(c.stage<3){const next=E.creatures[c.id+1];assert.equal(E.rarity.indexOf(next.rarity),rank+1);assert.ok(next.attack-c.attack>=9);assert.ok(next.defense-c.defense>=7);assert.ok(next.hp-c.hp>=49)}}
+test("all families keep their recruitment rarity across levels and awakenings while leveling still increases strength",()=>{
+ const bases=new Map(E.catalog.filter(c=>c.stage===1).map(c=>[c.family,c]));
+ for(const c of E.catalog){
+   const base=bases.get(c.family),rank=E.rarity.indexOf(base.rarity);
+   assert.equal(c.rarity,base.rarity,c.id+" family rarity");assert.ok(rank<=4);
+   assert.equal(E.levelPowerRank(c),c.stage===4?6:rank+c.stage-1);
+   if(c.stage<3){const next=E.creatures[c.id+1];assert.equal(next.rarity,c.rarity);assert.ok(next.attack-c.attack>=9);assert.ok(next.defense-c.defense>=7);assert.ok(next.hp-c.hp>=49);assert.ok(next.cd<c.cd);}
+ }
+ const s0=E.start("common-lineup",4);s0.team=Array(12).fill(null);
+ s0.team[0]=E.unit(s0,0);s0.team[1]=E.unit(s0,1);s0.team[2]=E.unit(s0,2);
+ assert.ok(E.synergyIds(s0).includes("common"),"Common synergies persist after evolution");
+ s0.team[2]=E.unit(s0,120);assert.ok(E.synergyIds(s0).includes("common"),"Awakened family remains Common");
+
  for(let day of [1,7,13,15,30]){let s=E.start("recruit-cap");s.day=day;for(let i=0;i<40;i++){E.refresh(s,true);assert.ok(s.shop.filter(o=>o?.kind==="unit").every(o=>E.rarity.indexOf(E.creatures[o.id].rarity)<=4));assert.ok(E.shopOdds(s).every(o=>o.rank<=4))}}
  const s=E.start("legacy-price");const c=E.activeCreatures.find(c=>c.stage===1&&c.name==="SupernovaStag");s.day=15;s.shop[0]={kind:"unit",id:c.id,price:26,locked:true};s.team[0]=E.unit(s,c.id,26);assert.ok(E.migrate(s));assert.equal(s.shop[0].price,20);assert.ok(s.shop[0].locked);assert.equal(s.team[0].spent,26);assert.ok(E.valid(s));assert.equal(E.migrate(s),false);
 });
@@ -910,7 +920,7 @@ test("pack rerolls are reproducible, always change the group and preserve world 
 });
 test("cross-element ability accents differentiate comparable casts by visible amounts or timing",()=>{
  const groups=new Map();
- for(const c of E.activeCreatures){const key=[c.ability,c.rarity,c.stage,E.growthInfo(c)?.stat??""].join(":");const group=groups.get(key)||[];group.push(c);groups.set(key,group)}
+ for(const c of E.activeCreatures){const key=[c.ability,E.levelPowerRank(c),c.stage,E.growthInfo(c)?.stat??""].join(":");const group=groups.get(key)||[];group.push(c);groups.set(key,group)}
  const get=c=>{const p=E.abilityPreview({trainer:4},{id:c.id,equip:-1},c.attack);return [p.value,p.timing,p.detail].join("|")};
  let total=0,distinct=0,roundedTies=[];
  for(const group of groups.values())for(let i=0;i<group.length;i++)for(const b of group.slice(i+1)){const a=group[i];if(a.element===b.element)continue;total++;if(get(a)!==get(b))distinct++;else roundedTies.push([a.id,b.id].sort((x,y)=>x-y).join(":"))}
