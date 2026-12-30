@@ -12,7 +12,7 @@ await mkdir("reports",{recursive:true});
 try{
 for(const [name,launcher,options] of engines){
  const browser=await launcher.launch({headless:true,...options});try{
- for(const viewport of [{width:874,height:402},{width:667,height:320},{width:874,height:320}].filter(v=>!process.env.LANDSCAPE_SIZE||process.env.LANDSCAPE_SIZE===v.width+"x"+v.height)) {
+ for(const viewport of [{width:874,height:402},{width:874,height:360},{width:667,height:320},{width:874,height:320}].filter(v=>!process.env.LANDSCAPE_SIZE||process.env.LANDSCAPE_SIZE===v.width+"x"+v.height)) {
   const context=await browser.newContext({viewport,hasTouch:true}); const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
   const click=act=>page.locator('[data-act="'+act+'"]').first().click();
   const safe=viewport.width===874?{left:62,right:62,bottom:21,top:0}:{left:0,right:0,bottom:0,top:0};
@@ -31,6 +31,18 @@ for(const [name,launcher,options] of engines){
     const within=b=>b.x>=safe.left-1&&b.right<=g.iw-safe.right+1&&b.y>=safe.top-1&&b.bottom<=g.ih-safe.bottom+1&&b.w>0&&b.h>0;
     for(const [sel,boxes] of g.controls){assert.ok(boxes.length,msg+" missing "+sel);for(const b of boxes)assert.ok(within(b),msg+" clipped "+sel)}
     if(modal)assert.ok(g.dialog&&within(g.dialog),msg);
+    if(await page.locator(".unified-board").count()){
+      const names=await page.locator("#shop .recruit-offer .creature-card, .team-panel .arena .prep-figure.creature-card").evaluateAll(cards=>cards.map(card=>{
+        const name=card.querySelector(".name"),stats=card.querySelector(".battle-statline"),art=card.querySelector(".prep-sprite, :scope > svg");
+        const n=name.getBoundingClientRect(),s=stats.getBoundingClientRect(),c=card.getBoundingClientRect(),a=art.getBoundingClientRect();
+        const line=parseFloat(getComputedStyle(name).lineHeight);
+        const badge=card.closest(".offer")?.querySelector(".owned-preview,.merge-preview")?.getBoundingClientRect();
+        const badgeCoversName=badge&&badge.left<n.right&&badge.right>n.left&&badge.top<n.bottom&&badge.bottom>n.top;
+        return {name:name.textContent,nameHeight:n.height,line,nameTop:n.top,nameBottom:n.bottom,statsTop:s.top,statsBottom:s.bottom,cardTop:c.top,cardBottom:c.bottom,artHeight:a.height,badgeCoversName};
+      }));
+      assert.ok(names.length>0&&names.every(n=>n.nameHeight>=n.line-.75&&n.nameBottom<=n.statsTop+.5&&n.nameTop>=n.cardTop&&n.statsBottom<=n.cardBottom+.5&&n.artHeight>=10&&!n.badgeCoversName),msg+" creature name clipped or overlapped "+JSON.stringify(names));
+    }
+
     if(["home","trainer","team","full warband","battle","guardian reward","milestone","codex","settings"].includes(label)){
       if(label==="full warband")await page.evaluate(async()=>{const urls=[...document.querySelectorAll(".team-panel svg image,#shop svg image")].map(e=>e.getAttribute("href")).filter(Boolean);await Promise.all([...new Set(urls)].map(src=>{const i=new Image();i.src=src;return i.decode()}));});
       await page.screenshot({path:"reports/landscape-"+name+"-"+viewport.width+"x"+viewport.height+"-"+label+".png"});
