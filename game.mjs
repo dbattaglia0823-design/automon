@@ -539,7 +539,11 @@ document.addEventListener("focusin",e=>{
 document.addEventListener("focusout",e=>{
   const card=statPreviewSource(e.target);if(card&&!statPreview?.pinned&&statPreview?.index===Number(card.dataset.slot)&&!card.contains(e.relatedTarget))clearStatTargetPreview();
 });
-document.addEventListener("click",e=>{if(statPreview?.pinned&&!statPreviewSource(e.target))clearStatTargetPreview()},true);
+// Mobile Safari may not synthesize a click on a non-interactive background.
+function dismissStatPreviewOutside(e){if(statPreview?.pinned&&!statPreviewSource(e.target))clearStatTargetPreview()}
+document.addEventListener("touchstart",dismissStatPreviewOutside,{capture:true,passive:true});
+document.addEventListener("pointerdown",dismissStatPreviewOutside,true);
+document.addEventListener("click",dismissStatPreviewOutside,true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&statPreview)clearStatTargetPreview()});
 window.addEventListener("resize",()=>{if(statPreview){const {index,pinned}=statPreview;showStatTargetPreview(index,pinned)}});
 // Touch owns its gesture from touchstart; mouse/pen use Pointer Events.

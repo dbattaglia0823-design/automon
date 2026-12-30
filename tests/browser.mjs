@@ -138,7 +138,9 @@ async function checkPlaybackControls(page){
   await restorePortraitBattle(page);
   for(let speed of [1,2,4]){
     await tap("speed:"+speed);assert.equal(await controls.locator("[data-act='speed:"+speed+"']").getAttribute("aria-pressed"),"true");
-    let rate=await page.evaluate(async()=>{let clock=document.querySelector("#clock"),a=Number(clock.dataset.elapsed),start=performance.now();await new Promise(r=>setTimeout(r,550));return (Number(clock.dataset.elapsed)-a)/((performance.now()-start)/1000)});
+    // Sample completed animation frames, not arbitrary timer wakeups, so a
+    // slow hosted renderer cannot falsely report a stale displayed clock.
+    let rate=await page.evaluate(async()=>{const clock=document.querySelector("#clock"),next=()=>new Promise(resolve=>requestAnimationFrame(resolve));let start=await next(),a=Number(clock.dataset.elapsed),end=start;while(end-start<750)end=await next();return (Number(clock.dataset.elapsed)-a)/((end-start)/1000)});
     assert.ok(Math.abs(rate-speed)<.35*speed+.15,"expected "+speed+"x, measured "+rate);
   }
   assert.ok(await page.evaluate(()=>window.__originalBattleSprite===document.querySelector(".native-battle-sprite")),"battle sprite identity survives playback and rotation");await tap("pause");frozen=await elapsed();await page.waitForTimeout(300);assert.equal(await elapsed(),frozen);
@@ -219,6 +221,10 @@ async function checkStatTargetPreview(page,engine){
  await slot(4).tap();await page.locator("dialog.creature-inspector[open]").waitFor();assert.equal(await page.locator(".stat-preview-source").count(),0);await page.getByRole("button",{name:"Close"}).click();
  await slot(6).locator(".support-target").tap();assert.match(await page.locator(".stat-preview-live").textContent(),/Reserve/);assert.equal(await page.locator(".stat-preview-links").count(),0);assert.equal(await page.locator(".stat-preview-ready").count(),0);
  await page.locator(".hud").tap();assert.equal(await page.locator(".stat-preview-source").count(),0);
+ // A non-interactive Safari background can emit touchstart with no click.
+ await slot(6).locator(".support-target").tap();assert.equal(await page.locator(".stat-preview-source").count(),1);
+ await page.locator(".hud").evaluate(el=>{const e=new Event("touchstart",{bubbles:true,cancelable:true});Object.defineProperties(e,{touches:{value:[{}]},changedTouches:{value:[{}]}});el.dispatchEvent(e)});
+ assert.equal(await page.locator(".stat-preview-source").count(),0);
  await page.goto(url+"?statTargets=checked",{waitUntil:"domcontentloaded"});await page.locator(".home-actions").waitFor();
 }
 async function checkAccountReset(page){
