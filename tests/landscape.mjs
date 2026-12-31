@@ -1,3 +1,4 @@
+import {verifyRandomSelection} from "./setup-random.mjs";
 import {chromium,webkit} from "playwright";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
@@ -84,8 +85,8 @@ for(const [name,launcher,options] of engines){
    await click("setupnext");await fit("trainer",{finite:true,controls:[".trainer-tile",".trainer-perk",".setup-actions button"]});
    assert.equal(await page.locator(".trainer-perk:visible").count(),10);
    assert.ok(await page.locator(".trainer-perk").evaluateAll(els=>els.every(e=>{const a=e.getBoundingClientRect(),b=e.closest(".trainer-tile").getBoundingClientRect();return e.textContent.trim().length>=8&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&e.scrollWidth<=e.clientWidth+1})));
-   await click("trainer:0");await click("setupnext");await fit("region",{finite:true,controls:[".region-tile",".guardian-option",".setup-actions button"]});
-   await page.locator("#guardian-challenge").check();await click("region:0");await click("setupback");await click("setupnext");assert.ok(await page.locator("#guardian-challenge").isChecked());await page.locator("#guardian-challenge").uncheck();await click("setupnext");await page.locator(".unified-board").waitFor();
+   await verifyRandomSelection(page,"trainer",{touch:true});await fit("random trainer",{finite:true,controls:[".trainer-tile",".setup-actions button"]});await click("trainer:0");await click("setupnext");await fit("region",{finite:true,controls:[".region-tile",".guardian-option",".setup-actions button"]});
+   await page.locator("#guardian-challenge").check();await verifyRandomSelection(page,"region",{touch:true});await fit("random region",{finite:true,controls:[".region-tile",".guardian-option",".setup-actions button"]});for(let id=0;id<6;id++){await click("region:"+id);await fit("selected region "+id,{finite:true,controls:[".region-tile",".guardian-option",".setup-actions button"]});assert.ok(await page.locator(".region-tile").evaluateAll(els=>els.every(el=>el.getBoundingClientRect().bottom<=document.querySelector(".setup-footer").getBoundingClientRect().top+1)),"Region options must not be hidden behind navigation")}await click("region:0");await click("setupback");await click("setupnext");assert.ok(await page.locator("#guardian-challenge").isChecked());await page.locator("#guardian-challenge").uncheck();await click("setupnext");await page.locator(".unified-board").waitFor();
    assert.ok(await page.evaluate(async ids=>{const {E}=await import("./engine.mjs");return [...document.querySelectorAll("#shop .recruit-offer [data-creature]")].every(el=>E.packCreature({packIds:ids},Number(el.dataset.creature)))},rerolled));
    await fit("team",{finite:true,controls:[".hud",".team-panel .prep-figure","#shop .offer",".round-actions button"]});
    await click("buy:0");await fit("team populated",{finite:true,controls:[".team-panel .prep-figure","#shop .offer",".round-actions button"]});
